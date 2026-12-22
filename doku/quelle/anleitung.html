@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Der Schlaumeier – Anleitung</title>
+<style>
+@font-face { font-family: "Nunito"; src: url("fonts/Nunito.ttf"); font-weight: 200 1000; }
+@page { size: A4; margin: 13mm 15mm 12mm 15mm; }
+* { box-sizing: border-box; }
+body { font-family: "Nunito", "DejaVu Sans", sans-serif; font-size: 13pt; line-height: 1.4; color: #2b2b30; margin: 0; }
+h1 { font-size: 34pt; font-weight: 900; margin: 0 0 2mm; color: #3949ab; letter-spacing: -0.5pt; }
+h2 { font-size: 21pt; font-weight: 900; margin: 0 0 4mm; padding: 2mm 5mm; border-radius: 6mm; color: white; display: inline-block; }
+.page { page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+.blue h2 { background: #3949ab; } .green h2 { background: #43a047; } .orange h2 { background: #fb8c00; }
+.purple h2 { background: #8e24aa; } .red h2 { background: #e53935; } .teal h2 { background: #00897b; }
+section { margin-bottom: 6mm; break-inside: avoid; }
+.lead { font-size: 15.5pt; }
+.row { display: flex; gap: 6mm; align-items: center; }
+.box { border-radius: 6mm; padding: 4mm 5mm; background: #f3f4fb; }
+.green .box { background: #edf7ee; } .orange .box { background: #fff4e5; } .purple .box { background: #f6ecf8; }
+.red .box { background: #fdeceb; } .teal .box { background: #e6f4f2; }
+.steps { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.step { display: flex; gap: 4mm; align-items: center; background: #f3f4fb; border-radius: 6mm; padding: 3mm 4mm; }
+.num { flex: 0 0 11mm; height: 11mm; border-radius: 50%; background: #3949ab; color: white; font-weight: 900; font-size: 17pt; display: flex; align-items: center; justify-content: center; }
+.step img { width: 26mm; }
+.step p { margin: 0; }
+.faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; text-align: center; }
+.faces img { width: 38mm; }
+.small-faces img { width: 32mm; }
+.faces b { display: block; font-size: 14pt; }
+.faces span { font-size: 12pt; color: #555; }
+.ideas { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.idea { border-radius: 5mm; padding: 3mm 4mm; background: #fff4e5; }
+.idea b { display: block; }
+.idea i { color: #8a4b00; font-style: normal; }
+.say { font-weight: 800; color: #3949ab; }
+.btn { display: inline-block; width: 8mm; height: 8mm; border-radius: 50%; color: white; font-weight: 900; text-align: center; line-height: 8mm; font-size: 12pt; vertical-align: middle; margin-right: 2mm; }
+.g { background: #43a047; } .r { background: #e53935; }
+ul { margin: 2mm 0; padding-left: 6mm; } li { margin-bottom: 1.5mm; }
+.small { font-size: 11pt; color: #666; }
+.fix { display: flex; gap: 5mm; align-items: center; margin-bottom: 3mm; }
+.fix img { width: 24mm; flex: 0 0 24mm; }
+.fix p { margin: 0; }
+.parents { border: 1.2mm dashed #b0b4cc; border-radius: 6mm; padding: 4mm 5mm; font-size: 11.5pt; }
+.parents h3 { margin: 0 0 2mm; font-size: 13pt; }
+
+.keys { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; }
+.key { background: white; border-radius: 4mm; padding: 2.5mm 4mm; }
+.key b.how { display: block; color: #2e7d32; font-size: 12.5pt; margin-bottom: 1mm; }
+.key.red b.how { color: #c62828; }
+.key ul { margin: 0; }
+.tones { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 6mm; }
+.tones div { padding-left: 0; }
+.tones b { color: #8e24aa; }
+.hist { display: flex; gap: 5mm; align-items: center; }
+.hist img { width: 30mm; }
+.faces.small-faces { row-gap: 5mm; }
+
+body { font-size: 12pt; line-height: 1.35; }
+h1 { font-size: 30pt; }
+h2 { font-size: 18pt; margin-bottom: 3mm; padding: 1.5mm 5mm; }
+section { margin-bottom: 4.5mm; }
+.lead { font-size: 14pt; }
+.lead + p { margin-bottom: 0; }
+.box { padding: 3mm 5mm; }
+.key { padding: 2mm 3.5mm; font-size: 11.5pt; }
+.key ul { padding-left: 5mm; } .key li { margin-bottom: 0.6mm; }
+.steps { gap: 3.5mm; }
+.step { padding: 2.5mm 3.5mm; }
+.step img { width: 23mm; }
+.faces img { width: 31mm; }
+.small-faces img { width: 31mm; }
+.faces b { font-size: 13pt; } .faces span { font-size: 11pt; }
+.ideas { gap: 2.5mm; }
+.idea { padding: 2mm 3.5mm; font-size: 11.5pt; }
+.fix img { width: 22mm; flex-basis: 22mm; }
+</style>
+</head>
+<body>
+
+<!-- Seite 1 -->
+<div class="page blue">
+  <h1>Das ist der Schlaumeier!</h1>
+  <div class="row">
+    <img src="img/geraet.png" style="width:52mm">
+    <div>
+      <p class="lead">Der Schlaumeier ist ein kleiner Computer, der zuhört und antwortet. Er weiß ganz schön viel, ist manchmal ein bisschen vorlaut und kann im Internet nachschauen.</p>
+      <p>Auf seinem Bildschirm stehen die Uhrzeit und die Einkaufsliste. Oben rechts siehst du, wie voll sein Akku ist. Wenn du mit ihm sprichst, zeigt er ein Gesicht. Daran erkennst du, was er gerade macht.</p>
+    </div>
+  </div>
+
+  <section class="green" style="margin-top:2mm">
+    <h2>Die zwei Knöpfe</h2>
+    <div class="box">
+      <p style="margin-top:0"><span class="btn g">1</span><b>Sprechknopf</b> (der obere) &nbsp; <span class="btn r">2</span><b>An/Aus-Knopf</b> (der untere)</p>
+      <div class="keys">
+        <div class="key"><b class="how">1 · gedrückt halten, bis es klickt oder piept</b>
+          <ul>
+            <li>eine Frage stellen, ohne „Hallo ESP“ zu sagen</li>
+            <li>ihn stoppen, wenn er zu viel redet</li>
+            <li>den Wecker ausmachen, wenn es klingelt</li>
+            <li>zurück zur Uhr</li>
+          </ul></div>
+        <div class="key"><b class="how">1 · kurz antippen</b>
+          <ul>
+            <li>lange Antwort: zur nächsten Seite blättern</li>
+            <li>auf dem Startbildschirm: weiterblättern zu Terminen, Listen und den letzten Anzeigen</li>
+          </ul></div>
+        <div class="key red"><b class="how">2 · Einschalten</b>
+          <ul><li>einmal drücken</li></ul></div>
+        <div class="key red"><b class="how">2 · Ausschalten</b>
+          <ul><li>eine Sekunde festhalten, bis er „Gute Nacht!“ zeigt</li>
+          <li>Kurzes Antippen macht nichts. So geht er nicht aus Versehen aus.</li></ul></div>
+      </div>
+      <p class="small">Tipp: Ein grüner Punkt auf dem Sprechknopf und ein roter auf dem An/Aus-Knopf helfen, die beiden auseinanderzuhalten.</p>
+    </div>
+  </section>
+  <section class="teal">
+    <h2>Sei schlau mit dem Schlaumeier</h2>
+    <div class="box">
+      <ul>
+        <li>Was du ihm sagst, schickt er übers Internet an einen Computer, der die Antwort ausdenkt. Verrate ihm deshalb <b>keine Geheimnisse</b>: keine Passwörter, keine Adresse und keine Telefonnummer.</li>
+        <li>Er kann sich irren. Wenn dir eine Antwort komisch vorkommt, frag lieber noch jemanden.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- Seite 2 -->
+<div class="page blue">
+  <section>
+    <h2>So fragst du ihn etwas</h2>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><img src="img/face_idle.png"><p>Sag laut und deutlich:<br><span class="say">„Hallo ESP“</span><br><span class="small">oder halte den Sprechknopf gedrückt.</span></p></div>
+      <div class="step"><div class="num">2</div><img src="img/listening.png"><p>Es piept, und er macht große Ohren. Jetzt stellst du deine Frage.</p></div>
+      <div class="step"><div class="num">3</div><img src="img/thinking.png"><p>Er denkt nach. Das dauert nur einen Moment.</p></div>
+      <div class="step"><div class="num">4</div><img src="img/speaking.png"><p>Er antwortet. Gut zuhören!</p></div>
+      <div class="step"><div class="num">5</div><img src="img/answer.png"><p>Danach steht die Antwort auf dem Bildschirm.</p></div>
+      <div class="step"><div class="num">6</div><div><p><b>Noch eine Frage?</b> Wenn es noch einmal piept, sprich einfach weiter, ohne „Hallo ESP“. Fertig bist du mit <span class="say">„Danke“</span> oder <span class="say">„Tschüss“</span>, oder du sagst ein paar Sekunden lang nichts.</p></div></div>
+    </div>
+  </section>
+
+  <section class="purple">
+    <h2>Was die Töne bedeuten</h2>
+    <div class="box tones">
+      <div><b>Piep:</b> Jetzt kannst du sprechen.</div>
+      <div><b>Tiefer Ton:</b> Er hört nicht mehr zu.</div>
+      <div><b>Klick:</b> Der Knopf hat geklappt.</div>
+      <div><b>Kleine Melodie:</b> Tschüss! Das Gespräch ist zu Ende, oder er geht aus.</div>
+      <div><b>Klingeln:</b> Ein Timer ist um oder eine Erinnerung ist fällig.</div>
+    </div>
+  </section>
+
+  <section class="purple">
+    <h2>Gut zu wissen</h2>
+    <div class="box">
+      <ul>
+        <li>Er hört nicht zu, während er selbst spricht. Warte, bis er fertig ist, oder halte den Sprechknopf gedrückt.</li>
+        <li>Sprich nicht zu leise und nicht von zu weit weg. Eine Armlänge Abstand ist gut.</li>
+        <li>„Äh“, Husten und Geräusche im Hintergrund überhört er einfach.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- Seite 3 -->
+<div class="page purple">
+  <section>
+    <h2>Was sein Gesicht dir sagt</h2>
+    <div class="faces">
+      <div><img src="img/face_idle.png"><b>Wartet</b><span>Er ist bereit für „Hallo ESP“.</span></div>
+      <div><img src="img/listening.png"><b>Hört zu</b><span>Jetzt kannst du sprechen.</span></div>
+      <div><img src="img/thinking.png"><b>Denkt nach</b><span>Kurz warten.</span></div>
+      <div><img src="img/speaking.png"><b>Spricht</b><span>Gut zuhören.</span></div>
+      <div><img src="img/sleeping.png"><b>Schläft</b><span>Ruhezeit, er hört nicht zu.</span></div>
+      <div><img src="img/sad.png"><b>Traurig</b><span>Etwas hat nicht geklappt.</span></div>
+    </div>
+  </section>
+
+  <section class="orange">
+    <h2>Das kannst du ihn fragen</h2>
+    <div class="ideas">
+      <div class="idea"><b>🧠 Alles, was du wissen willst</b><i>„Wie groß ist ein Blauwal?“</i></div>
+      <div class="idea"><b>🔎 Im Internet nachschauen</b><i>„Wann hat der Zoo heute offen?“</i></div>
+      <div class="idea"><b>🖼️ Bilder zeigen</b><i>„Zeig mir ein Bild von einem Otter.“</i></div>
+      <div class="idea"><b>🚋 Bus und Bahn</b><i>„Wann fährt die nächste Bahn?“</i></div>
+      <div class="idea"><b>⏱️ Timer stellen</b><i>„Stell einen Timer auf zwei Minuten fürs Zähneputzen.“</i></div>
+      <div class="idea"><b>⏰ An etwas erinnern</b><i>„Erinnere mich um vier an die Hausaufgaben.“</i></div>
+      <div class="idea"><b>☀️ Wetter</b><i>„Wie wird das Wetter morgen?“</i></div>
+      <div class="idea"><b>🛒 Einkaufsliste</b><i>„Setz Kakao auf die Einkaufsliste.“</i></div>
+      <div class="idea"><b>📝 Sich etwas merken</b><i>„Merk dir, dass ich dienstags Schwimmen habe.“</i></div>
+      <div class="idea"><b>🔊 Lauter oder leiser</b><i>„Sprich lauter.“ oder „Leiser, bitte.“</i></div>
+      <div class="idea"><b>🎭 Anders klingen</b><i>„Sprich mit einer anderen Stimme.“</i></div>
+      <div class="idea"><b>🤫 Ruhe bitte</b><i>„Sei still bis morgen.“</i></div>
+    </div>
+  </section>
+</div>
+
+<!-- Seite 4 -->
+<div class="page orange">
+  <section>
+    <h2>Das zeigt er dir an</h2>
+    <div class="faces small-faces">
+      <div><img src="img/timer.png"><b>Timer</b><span>Der Balken füllt sich, bis die Zeit um ist.</span></div>
+      <div><img src="img/wetter.png"><b>Wetter</b><span>Heute und die nächsten Tage.</span></div>
+      <div><img src="img/alarm.png"><b>Erinnerung</b><span>Es klingelt. Sprechknopf drücken!</span></div>
+      <div><img src="img/abfahrten.png"><b>Bus und Bahn</b><span>Die Minuten zählen von selbst herunter.</span></div>
+      <div><img src="img/bild.png"><b>Bild</b><span>Ein Foto, in Schwarz-Weiß.</span></div>
+      <div><img src="img/pages.png"><b>Lange Antwort</b><span>Unten steht „1/3“. Er blättert selbst, oder du tippst kurz auf den Sprechknopf.</span></div>
+    </div>
+  </section>
+
+  <section class="teal">
+    <h2>Was war das noch mal?</h2>
+    <div class="box hist">
+      <img src="img/idle.png">
+      <div>
+        <p style="margin-top:0">Die Anzeige ist schon wieder weg? Tipp auf dem Startbildschirm kurz auf den <b>Sprechknopf</b>. Zuerst kommen die Termine und Listen (wenn es welche gibt), dann die letzten Anzeigen.</p>
+        <p>Jedes Tippen geht eine Seite weiter, bei den Anzeigen bis zu zehn zurück. Bus und Bahn holt er dabei frisch aus dem Internet. Danach kommt wieder die Uhr.</p>
+        <p style="margin-bottom:0">Gleich zurück zur Uhr: Sprechknopf gedrückt halten.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Seite 5 -->
+<div class="page red">
+  <section>
+    <h2>Wenn etwas nicht klappt</h2>
+    <div class="fix"><img src="img/limit.png"><p><b>„Feierabend“:</b> Er beantwortet nur eine bestimmte Zahl von Fragen am Tag. Morgen ist er wieder da.</p></div>
+    <div class="fix"><img src="img/ruhe.png"><p><b>„Ruhe“:</b> Jemand hat ihm gesagt, dass er still sein soll. Wenn du ihn wecken möchtest, drück den Sprechknopf.</p></div>
+    <div class="fix"><img src="img/fehler.png"><p><b>„Hoppla“:</b> Er hat gerade keine Verbindung. Warte kurz und versuch es noch einmal.</p></div>
+    <div class="fix"><img src="img/akku.png"><p><b>„Akku“:</b> Er ist müde und muss an das Ladekabel. Wenn der Akku ganz leer ist, schaltet er sich von selbst aus.</p></div>
+    <div class="fix"><img src="img/gutenacht.png"><p><b>„Gute Nacht!“:</b> Er ist aus. Zum Einschalten einmal den An/Aus-Knopf drücken.</p></div>
+    <div class="box"><b>Er reagiert gar nicht?</b> Sag „Hallo ESP“ etwas lauter und deutlicher, oder halte den Sprechknopf gedrückt. Hilft das nicht, schalte ihn aus (An/Aus-Knopf eine Sekunde festhalten) und wieder ein.</div>
+  </section>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,22 @@
+#pragma once
+#include <stdbool.h>
+#include "cJSON.h"
+
+// Skills: Textdateien skills/<id>.txt im Flash-Speicher, bearbeitet auf der Konfigseite.
+//   Name: Einmaleins-Quiz
+//   Wann: Wenn jemand das Einmaleins ueben will.
+//   ---
+//   Anweisungen ...
+// Das Modell sieht nur Name und "Wann" und laedt die Anweisungen mit dem Werkzeug "skill".
+
+#define SKILL_DIR     "skills"
+#define SKILL_ID_MAX  24
+#define SKILL_MAX     20
+#define SKILL_FILE_MAX (8 * 1024)
+
+void skills_init(void);                    // legt beim ersten Start einen Beispielskill an
+bool skills_valid_id(const char *id);      // a-z, 0-9, _ und -, hoechstens SKILL_ID_MAX Zeichen
+bool skills_valid_path(const char *path);  // "skills/<id>.txt"
+char *skills_summary(void);                // Liste fuer die Anweisungen ans Modell (NULL, wenn keine)
+cJSON *skills_tool(void);                  // Werkzeug "skill" (NULL, wenn keine Skills da sind)
+char *skills_load(const char *id);         // Ergebnis des Werkzeugs als JSON-Text

@@ -1,0 +1,111 @@
+![Schlaumeier](logo/banner.png)
+
+# Schlaumeier
+
+**Ein kleiner, etwas vorlauter Sprachassistent mit E-Paper-Gesicht, für das Waveshare ESP32-S3-ePaper-1.54 V2.**
+
+*🇬🇧 English version: [README.md](README.md)*
+
+Du sagst „Hallo ESP“, stellst deine Frage, und der Schlaumeier antwortet über den Lautsprecher. Auf dem Display
+erscheinen dabei ein Gesicht und danach die Antwort, ein Bild, ein Timer oder die nächste Bahn. Einen eigenen Server
+braucht er nicht: Er hängt im WLAN und spricht direkt mit dem KI-Anbieter deiner Wahl. Bis zum Wake Word verlässt
+kein Ton das Gerät.
+
+## Was er kann
+
+| | |
+|---|---|
+| **Sprechen** | Wake Word auf dem Chip, gesprochene Antworten, Rückfragen ohne Wake Word |
+| **KI-Anbieter** | OpenAI, Google Gemini oder Mistral, mit eigenem API-Key |
+| **Websuche** | Schlägt nach, wenn eine Frage aktuelle Informationen braucht |
+| **Startbildschirm** | Uhr, Datum, Termine, Einkaufs- und Todo-Liste, Fragen und Kosten |
+| **Kalender** | Liest bis zu fünf iCal-Adressen (Google, Nextcloud, iCloud, Outlook, Müllabfuhr) |
+| **Bus und Bahn** | Abfahrten an deinen Haltestellen, über [Transitous](https://transitous.org) |
+| **Bilder** | Fotos aus der Wikipedia, eigene Bilder und ein Bilderrahmen im Ruhezustand |
+| **Alltag** | Timer, Erinnerungen, Listen, Wetter, Notizen („Merk dir, dass ...“) |
+| **Skills** | Bring ihm mit einer kleinen Textdatei Neues bei, ganz ohne Programmieren |
+| **Kosten im Blick** | Tageslimit und Monatskosten auf dem Display |
+
+Anzeige, Gespräch und Einrichtungsseite gibt es auf Deutsch, Englisch, Spanisch, Französisch und Italienisch.
+Bilder findest du in der [englischen Fassung](README.md#what-it-looks-like) und in der
+[Anleitung](doku/Schlaumeier-Anleitung.pdf).
+
+## Was du brauchst
+
+- **Waveshare ESP32-S3-ePaper-1.54 V2** (ESP32-S3-PICO-1-N8R8, 8 MB Flash, 8 MB PSRAM). Die V1 mit 4 MB Flash geht
+  nicht.
+- Einen kleinen **Lautsprecher** für den MX1.25-Anschluss
+- Wenn du magst: einen **LiPo-Akku**. Der Ladestand steht oben rechts.
+- Einen **API-Key** von OpenAI (Standard, am besten getestet), Google Gemini oder Mistral. Setz dort am besten ein
+  Ausgabenlimit. Beim kostenlosen Gemini-Key darf Google deine Daten zum Training nutzen. Mit Mistral dauern die
+  Antworten etwas länger.
+
+Eine SD-Karte braucht er nicht.
+
+## Bauen und flashen
+
+Ein fertiges Image gibt es noch nicht. Du brauchst
+[ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s3/get-started/index.html) **5.5** (getestet mit
+5.5.1):
+
+    git clone https://github.com/NikolaiRadke/Schlaumeier.git
+    cd Schlaumeier
+    idf.py set-target esp32s3
+    idf.py build
+    idf.py -p /dev/ttyACM0 flash monitor
+
+Beim ersten Build werden alle Komponenten geladen. Falls das Board nicht in den Flash-Modus geht: BOOT gedrückt
+halten, kurz RESET drücken, BOOT loslassen. `idf.py flash` lässt deine Einstellungen unberührt, nur
+`idf.py erase-flash` löscht sie.
+
+## Einrichten
+
+1. Schließ den Schlaumeier per USB an und öffne `tools/schlaumeier.html` aus dem geladenen Ordner in **Chrome** oder
+   **Edge**.
+2. Klick auf **Verbinden**.
+3. Trag unter **Einstellungen** WLAN und API-Key ein und unter **Ort und Termine** deinen Ort.
+4. Klick auf **Einstellungen speichern** und starte den Schlaumeier neu.
+
+Passwörter, Keys und Kalenderadressen werden nie vom Gerät zurückgelesen. Die Seite belegt den USB-Port. Trenn sie
+deshalb, bevor du `idf.py flash` aufrufst.
+
+## Bedienung
+
+| | |
+|---|---|
+| **Etwas fragen** | „Hallo ESP“ oder die obere Taste gedrückt halten |
+| **Rückfrage** | Nach dem Piep etwa 8 Sekunden lang einfach weitersprechen |
+| **Fertig** | „Danke“, „Tschüss“ oder nichts sagen |
+| **Obere Taste, kurz** | Nächste Seite: Termine, Listen, letzte Anzeigen; blättert auch lange Antworten um |
+| **Obere Taste, lang** | Abbrechen, Alarm ausschalten, zurück zum Startbildschirm |
+| **Untere Taste, 1 Sekunde** | Ausschalten. Noch einmal drücken schaltet ein. |
+
+Während er spricht, hört er nicht zu. Unterbrechen kannst du ihn mit der oberen Taste.
+
+Mehr dazu:
+
+- [Anleitung](doku/Schlaumeier-Anleitung.pdf) (PDF), auch für Kinder verständlich
+- [Skills](doku/Skills.md): Neues beibringen, mit [Beispiel](doku/beispiele/skill-einmaleins.txt)
+- [Kalender](doku/Kalender.md): woher du die iCal-Adresse bekommst
+- [Bilder](doku/Bilder.md): eigene Bilder und Bilderrahmen
+
+## Kosten
+
+Mit `gpt-realtime-2.1-mini` von OpenAI kostet eine typische Frage (5 Sekunden Frage, 15 Sekunden Antwort) rund
+0,7 US-Cent, zehn Fragen am Tag also etwa 2 Dollar im Monat. Eine Websuche kostet etwa 1 Cent extra. Nach 10 Fragen am
+Tag macht er Feierabend; das Limit änderst du auf der Einrichtungsseite. Die Anzeige rechnet mit den Preisen vom
+Dezember 2026 aus `main/usage.c` und ist eine Schätzung. Es zählt die Abrechnung deines Anbieters.
+
+## Datenschutz
+
+- Das Wake Word erkennt der Chip selbst. Ton geht erst nach dem Wake Word oder einem Tastendruck raus.
+- Danach geht deine Stimme an den gewählten KI-Anbieter, zusammen mit den letzten Wortwechseln und deinen Notizen.
+- Wetter und Ortssuche kommen von Open-Meteo, Abfahrten von Transitous, Bilder aus der Wikipedia.
+- WLAN-Passwort und API-Keys liegen **unverschlüsselt** im Flash. Wer das Gerät hat, kann sie auslesen.
+
+## Mehr
+
+Eigenes Wake Word, Aufbau des Codes, Quellen und Lizenzen stehen in der [englischen Fassung](README.md). Der
+Schlaumeier steht unter der **GNU General Public License, Version 3 oder neuer**, siehe [LICENSE](LICENSE).
+
+💙 Wenn er dir gefällt: [Ko-fi](https://ko-fi.com/nikolairadke) · [GitHub Sponsors](https://github.com/sponsors/NikolaiRadke)

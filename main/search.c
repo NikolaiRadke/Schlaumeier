@@ -1,0 +1,229 @@
+// Websuche: Die Realtime-API kann selbst nicht suchen. Deshalb fragt das
+// Werkzeug "suche" die Responses-API mit eingebauter Websuche und gibt das
+// Ergebnis an das Gespraech zurueck.
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "esp_log.h"
+#include "esp_heap_caps.h"
+#include "esp_http_client.h"
+#include "esp_crt_bundle.h"
+#include "cJSON.h"
+#include "config.h"
+#include "usage.h"
+#include "search.h"
+#include "lang.h"
+
+static const char *search_instructions(void)
+{
+    static char buf[220];
+    snprintf(buf, sizeof(buf), "Search the web and answer in %s in at most two short sentences that can be read aloud. "
+             "Facts only, no introduction, no links in the text.", lang_name_en());
+    if (lang() == LANG_DE)
+        return "Suche im Netz und antworte auf Deutsch in höchstens zwei kurzen Sätzen, "
+               "die man vorlesen kann. Nur die Fakten, keine Einleitung, keine Links im Text.";
+    return buf;
+}
+
+static const char *TAG = "suche";
+
+#define BODY_MAX (96 * 1024)
+
+// Preise fuer gpt-6-luna (US-Dollar): pro Suche plus Tokens pro 1 Mio.
+#define PRICE_CALL   0.010f
+#define PRICE_IN     0.10f
+#define PRICE_OUT    0.50f
+
+static char *post_json(const char *url, const char *key, const char *body, int *status)
+{
+    char auth[230];
+    snprintf(auth, sizeof(auth), "Bearer %s", key);
+    esp_http_client_config_t c = {
+        .url = url,
+        .method = HTTP_METHOD_POST,
+        .crt_bundle_attach = esp_crt_bundle_attach,
+        .timeout_ms = 25000,
+        .buffer_size = 4096,
+        .buffer_size_tx = 2048,
+    };
+    esp_http_client_handle_t h = esp_http_client_init(&c);
+    if (!h) return NULL;
+    esp_http_client_set_header(h, "Authorization", auth);
+    esp_http_client_set_header(h, "Content-Type", "application/json");
+    char *resp = NULL;
+    int len = strlen(body);
+    if (esp_http_client_open(h, len) == ESP_OK && esp_http_client_write(h, body, len) == len) {
+        esp_http_client_fetch_headers(h);
+        *status = esp_http_client_get_status_code(h);
+        resp = heap_caps_malloc(BODY_MAX, MALLOC_CAP_SPIRAM);
+        int got = 0, r;
+        while (resp && (r = esp_http_client_read(h, resp + got, BODY_MAX - 1 - got)) > 0) {
+            got += r;
+            if (got >= BODY_MAX - 1) break;
+        }
+        if (resp) resp[got] = 0;
+    } else {
+        ESP_LOGW(TAG, "Verbindung fehlgeschlagen");
+    }
+    esp_http_client_cleanup(h);
+    return resp;
+}
+
+// Mistral: Conversations-API mit eingebauter Websuche
+static bool search_mistral(const char *query, char *answer, int answer_len, char *source, int source_len)
+{
+    cJSON *req = cJSON_CreateObject();
+    cJSON_AddStringToObject(req, "model", g_cfg.mistral_modell);
+    cJSON_AddStringToObject(req, "instructions",
+        search_instructions());
+    char q[400];
+    snprintf(q, sizeof(q), M("%s (Ort: %s)", "%s (location: %s)"), query, g_cfg.ort_name);
+    cJSON_AddStringToObject(req, "inputs", q);
+    cJSON_AddBoolToObject(req, "store", false);
+    cJSON *tools = cJSON_AddArrayToObject(req, "tools");
+    cJSON *ws = cJSON_CreateObject();
+    cJSON_AddStringToObject(ws, "type", "web_search");
+    cJSON_AddItemToArray(tools, ws);
+    char *body = cJSON_PrintUnformatted(req);
+    cJSON_Delete(req);
+    if (!body) return false;
+    ESP_LOGI(TAG, "Suche (Mistral): %s", query);
+    int status = 0;
+    char *resp = post_json("https://api.mistral.ai/v1/conversations", g_cfg.mistral_key, body, &status);
+    free(body);
+    if (!resp) { snprintf(answer, answer_len, "%s", M("Suche nicht erreichbar", "search unreachable")); return false; }
+    cJSON *j = cJSON_Parse(resp);
+    if (status != 200 || !j) {
+        ESP_LOGW(TAG, "HTTP %d: %.300s", status, resp);
+        free(resp);
+        cJSON_Delete(j);
+        snprintf(answer, answer_len, M("Suche fehlgeschlagen (HTTP %d)", "search failed (HTTP %d)"), status);
+        return false;
+    }
+    free(resp);
+    const cJSON *item;
+    cJSON_ArrayForEach(item, cJSON_GetObjectItemCaseSensitive(j, "outputs")) {
+        const cJSON *type = cJSON_GetObjectItemCaseSensitive(item, "type");
+        if (!cJSON_IsString(type) || strcmp(type->valuestring, "message.output")) continue;
+        const cJSON *content = cJSON_GetObjectItemCaseSensitive(item, "content");
+        if (cJSON_IsString(content)) {
+            int n = strlen(answer);
+            snprintf(answer + n, answer_len - n, "%s", content->valuestring);
+            continue;
+        }
+        const cJSON *part;
+        cJSON_ArrayForEach(part, content) {
+            const cJSON *pt = cJSON_GetObjectItemCaseSensitive(part, "type");
+            const cJSON *t = cJSON_GetObjectItemCaseSensitive(part, "text");
+            if (cJSON_IsString(pt) && !strcmp(pt->valuestring, "text") && cJSON_IsString(t)) {
+                int n = strlen(answer);
+                snprintf(answer + n, answer_len - n, "%s", t->valuestring);
+            } else if (cJSON_IsString(pt) && !strcmp(pt->valuestring, "tool_reference") && !source[0]) {
+                const cJSON *title = cJSON_GetObjectItemCaseSensitive(part, "title");
+                const cJSON *url = cJSON_GetObjectItemCaseSensitive(part, "url");
+                if (cJSON_IsString(title)) snprintf(source, source_len, "%s", title->valuestring);
+                else if (cJSON_IsString(url)) snprintf(source, source_len, "%s", url->valuestring);
+            }
+        }
+    }
+    // Kosten: Tokens zu Preisen von Mistral Small 4 (die Gebuehr je Suche ist nicht enthalten)
+    const cJSON *u = cJSON_GetObjectItemCaseSensitive(j, "usage");
+    const cJSON *in = cJSON_GetObjectItemCaseSensitive(u, "prompt_tokens");
+    const cJSON *out = cJSON_GetObjectItemCaseSensitive(u, "completion_tokens");
+    float cost = ((cJSON_IsNumber(in) ? in->valuedouble : 0) * 0.15f + (cJSON_IsNumber(out) ? out->valuedouble : 0) * 0.60f) / 1e6f;
+    usage_add_cost(cost);
+    ESP_LOGI(TAG, "Ergebnis (%.4f $): %s [%s]", cost, answer, source);
+    cJSON_Delete(j);
+    return answer[0] != 0;
+}
+
+bool search_web(const char *query, char *answer, int answer_len, char *source, int source_len)
+{
+    answer[0] = 0;
+    source[0] = 0;
+    if (!query || !query[0]) {
+        snprintf(answer, answer_len, "%s", M("keine Suchanfrage", "no search query"));
+        return false;
+    }
+    if (config_provider() == PROV_MISTRAL) return search_mistral(query, answer, answer_len, source, source_len);
+    if (!g_cfg.openai_key[0]) { snprintf(answer, answer_len, "%s", M("Websuche braucht einen OpenAI-Key", "web search needs an OpenAI key")); return false; }
+
+    cJSON *req = cJSON_CreateObject();
+    cJSON_AddStringToObject(req, "model", g_cfg.suchmodell);
+    cJSON_AddStringToObject(req, "instructions",
+        search_instructions());
+    cJSON_AddStringToObject(req, "input", query);
+    cJSON_AddNumberToObject(req, "max_output_tokens", 1500);
+    cJSON *tools = cJSON_AddArrayToObject(req, "tools");
+    cJSON *ws = cJSON_CreateObject();
+    cJSON_AddStringToObject(ws, "type", "web_search");
+    cJSON_AddStringToObject(ws, "search_context_size", "low");
+    cJSON *loc = cJSON_AddObjectToObject(ws, "user_location");
+    cJSON_AddStringToObject(loc, "type", "approximate");
+    cJSON_AddStringToObject(loc, "country", "DE");
+    cJSON_AddStringToObject(loc, "city", g_cfg.ort_name);
+    cJSON_AddItemToArray(tools, ws);
+    char *body = cJSON_PrintUnformatted(req);
+    cJSON_Delete(req);
+    if (!body) return false;
+
+    ESP_LOGI(TAG, "Suche: %s", query);
+    int status = 0;
+    char *resp = post_json("https://api.openai.com/v1/responses", g_cfg.openai_key, body, &status);
+    free(body);
+    if (!resp) {
+        snprintf(answer, answer_len, "%s", M("Suche nicht erreichbar", "search unreachable"));
+        return false;
+    }
+
+    cJSON *j = cJSON_Parse(resp);
+    free(resp);
+    if (!j) {
+        snprintf(answer, answer_len, "%s", M("Antwort der Suche unlesbar", "search answer unreadable"));
+        return false;
+    }
+    if (status != 200) {
+        const cJSON *err = cJSON_GetObjectItemCaseSensitive(j, "error");
+        const cJSON *msg = err ? cJSON_GetObjectItemCaseSensitive(err, "message") : NULL;
+        ESP_LOGW(TAG, "HTTP %d: %s", status, cJSON_IsString(msg) ? msg->valuestring : "?");
+        snprintf(answer, answer_len, M("Suche fehlgeschlagen (HTTP %d)", "search failed (HTTP %d)"), status);
+        cJSON_Delete(j);
+        return false;
+    }
+
+    // Text und erste Quelle aus output[] -> message -> content[] -> output_text
+    int searches = 0;
+    const cJSON *item;
+    cJSON_ArrayForEach(item, cJSON_GetObjectItemCaseSensitive(j, "output")) {
+        const cJSON *type = cJSON_GetObjectItemCaseSensitive(item, "type");
+        if (!cJSON_IsString(type)) continue;
+        if (!strcmp(type->valuestring, "web_search_call")) { searches++; continue; }
+        if (strcmp(type->valuestring, "message")) continue;
+        const cJSON *part;
+        cJSON_ArrayForEach(part, cJSON_GetObjectItemCaseSensitive(item, "content")) {
+            const cJSON *t = cJSON_GetObjectItemCaseSensitive(part, "text");
+            if (cJSON_IsString(t)) {
+                int n = strlen(answer);
+                snprintf(answer + n, answer_len - n, "%s", t->valuestring);
+            }
+            const cJSON *ann;
+            cJSON_ArrayForEach(ann, cJSON_GetObjectItemCaseSensitive(part, "annotations")) {
+                const cJSON *title = cJSON_GetObjectItemCaseSensitive(ann, "title");
+                const cJSON *url = cJSON_GetObjectItemCaseSensitive(ann, "url");
+                if (!source[0] && cJSON_IsString(url))
+                    snprintf(source, source_len, "%s", cJSON_IsString(title) ? title->valuestring : url->valuestring);
+            }
+        }
+    }
+
+    const cJSON *u = cJSON_GetObjectItemCaseSensitive(j, "usage");
+    const cJSON *in = u ? cJSON_GetObjectItemCaseSensitive(u, "input_tokens") : NULL;
+    const cJSON *out = u ? cJSON_GetObjectItemCaseSensitive(u, "output_tokens") : NULL;
+    float cost = (searches ? searches : 1) * PRICE_CALL +
+                 ((cJSON_IsNumber(in) ? in->valuedouble : 0) * PRICE_IN +
+                  (cJSON_IsNumber(out) ? out->valuedouble : 0) * PRICE_OUT) / 1e6f;
+    usage_add_cost(cost);
+    ESP_LOGI(TAG, "Ergebnis (%.4f $): %s [%s]", cost, answer, source);
+    cJSON_Delete(j);
+    return answer[0] != 0;
+}

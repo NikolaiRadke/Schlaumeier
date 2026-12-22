@@ -1,0 +1,29 @@
+# ESP-IDF: Build-Ausgaben und geladene Komponenten
+/build/
+/build-*/
+/managed_components/
+/sdkconfig
+/sdkconfig.old
+/dependencies.lock
+
+# Geheim: enthaelt WLAN-Passwort und API-Keys
+schlaumeier.txt
+
+# Eigenes Wake Word und Aufnahmen
+/wakeword/*.tflite
+/wakeword/*.wav
+
+# Werkzeuge
+/doku/quelle/out/
+__pycache__/
+*.py[cod]
+.venv/
+
+# Editor und Betriebssystem
+.vscode/
+.idea/
+.directory
+*.swp
+*~
+.DS_Store
+*.log

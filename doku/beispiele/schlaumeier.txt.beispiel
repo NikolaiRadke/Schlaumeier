@@ -1,0 +1,43 @@
+# Einstellungen fuer den Schlaumeier
+# Normalerweise stellst du alles ueber tools/schlaumeier.html ein. Diese Datei zeigt,
+# welche Schluessel es in schlaumeier.txt (interner Speicher) gibt.
+# Zeilen mit # sind Kommentare.
+
+WLAN_SSID=MeinWLAN
+WLAN_PASSWORT=geheim
+
+# Sprache fuer Bildschirm, Gespraech und Konfigseite: de (Standard), en, es, fr oder it
+SPRACHE=de
+
+# KI-Anbieter: openai (Standard), gemini oder mistral. Es reicht der Key des gewaehlten Anbieters.
+ANBIETER=openai
+OPENAI_KEY=sk-...
+# GEMINI_KEY=...          (aistudio.google.com, bezahlter Key empfohlen: beim kostenlosen trainiert Google mit den Daten)
+# MISTRAL_KEY=...         (console.mistral.ai; Antworten kommen etwas langsamer)
+
+# Wetter: Ort und Koordinaten
+ORT=Hannover
+ORT_LAT=52.37
+ORT_LON=9.73
+
+# Abfahrten: Heimat-Haltestellen (hoechstens 3, mit ; getrennt), deutschlandweit
+# HALTESTELLEN=Alexanderplatz; Hackescher Markt
+
+# Optional (Standardwerte stehen dahinter)
+# MODELL=gpt-realtime-2.1-mini
+# STIMME=marin            (alloy, ash, ballad, cedar, coral, echo, marin, sage, shimmer, verse)
+# GEMINI_MODELL=gemini-live-1
+# GEMINI_STIMME=Kore      (z. B. Kore, Puck, Charon, Aoede, Fenrir, Leda, Orus, Zephyr)
+# MISTRAL_MODELL=mistral-small-latest
+# MISTRAL_STIMME=voice_481 (Heidi, deutsch; passt die Stimme nicht zur SPRACHE, nimmt er deren Standardstimme)
+# TAGESLIMIT=10
+# BUDGET_MONAT=3          (US-Dollar, nur fuer den Balken auf dem Display)
+# LAUTSTAERKE=70
+# MIKRO_DB=36             (Mikrofonverstaerkung; hoeher, wenn er dich schlecht versteht)
+# RUHE_BIS=7              (Stunde fuer "sei still bis morgen frueh")
+# ZEITZONE=CET-1CEST,M3.5.0,M10.5.0/3
+# WAKEWORD=eigenes          (eigenes: wakeword.tflite + wakeword.json, hochgeladen ueber tools/schlaumeier.html; sonst "Hi ESP" bei SPRACHE=en/it, "Hallo ESP" bei den anderen. hallo_esp oder hi_esp: immer dieses Wort)
+# RUECKFRAGE=an          (an: nach dem Piep ohne Wake Word weiterreden; aus: jede Frage mit "Hallo ESP")
+# SUCHE=an               (an: sucht selbst bei aktuellen/konkreten Fragen; zuruf: nur auf Bitte; aus)
+# SUCHMODELL=gpt-6-luna   (Modell fuer die Websuche, ca. 1 Cent pro Suche)
+# PERSOENLICHKEIT=Du bist ein kleiner, freundlicher, etwas vorlauter Besserwisser mit Augenzwinkern.

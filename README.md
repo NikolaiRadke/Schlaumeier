@@ -1,0 +1,182 @@
+![Schlaumeier](logo/banner.png)
+
+# Schlaumeier
+
+**A cheeky little voice assistant with an e-paper face, for the Waveshare ESP32-S3-ePaper-1.54 V2.**
+
+*🇩🇪 Deutsche Fassung: [README.de.md](README.de.md)*
+
+Say "Hi ESP", ask your question, and Schlaumeier (German for "smart aleck") answers through its speaker. Its
+display shows a face while you talk, and then the answer, a picture, a timer or the next tram. There is no server
+in between: the device sits in your Wi-Fi and talks directly to the AI provider of your choice. Until it hears the
+wake word, no audio leaves the device.
+
+🆕 What's new?  
+* **22.12.2026** First public version.  
+      -- More news? Check the [newsblog](NEWS.md).  
+
+## What it does
+
+| | |
+|---|---|
+| **Talk** | Wake word on the chip, spoken answers, follow-up questions without the wake word |
+| **AI provider** | OpenAI, Google Gemini or Mistral, with your own API key |
+| **Web search** | Looks things up when a question needs current information |
+| **Home screen** | Clock, date, appointments, shopping and to-do list, questions and cost |
+| **Calendar** | Reads up to five iCal addresses (Google, Nextcloud, iCloud, Outlook, waste collection) |
+| **Bus and train** | Departures for your home stops, via [Transitous](https://transitous.org) |
+| **Pictures** | Photos from Wikipedia, your own pictures, and a picture frame when idle |
+| **Everyday helpers** | Timers, reminders, lists, weather, notes ("Remember that ...") |
+| **Skills** | Teach it something new with a small text file, no programming |
+| **Cost control** | Daily question limit and monthly cost on the display |
+
+Display, conversation and setup page are available in German, English, Spanish, French and Italian.
+
+## What it looks like
+
+| | | |
+|---|---|---|
+| <img src="doku/bilder/idle.png" alt="Home screen" width="240"> | <img src="doku/bilder/listening.png" alt="Listening" width="240"> | <img src="doku/bilder/thinking.png" alt="Thinking" width="240"> |
+| Home screen | Listening | Thinking |
+| <img src="doku/bilder/answer.png" alt="Answer" width="240"> | <img src="doku/bilder/weather.png" alt="Weather" width="240"> | <img src="doku/bilder/departures.png" alt="Departures" width="240"> |
+| Answer | Weather | Departures |
+| <img src="doku/bilder/timer.png" alt="Timer" width="240"> | <img src="doku/bilder/photo.png" alt="Photo" width="240"> | <img src="doku/bilder/usage.png" alt="Usage" width="240"> |
+| Timer | Photo | Cost |
+
+## Hardware
+
+- **Waveshare ESP32-S3-ePaper-1.54 V2** (ESP32-S3-PICO-1-N8R8, 8 MB flash, 8 MB PSRAM). The V1 with 4 MB flash
+  does not work.
+- A small **speaker** for the MX1.25 connector
+- Optional: a **LiPo battery**. The charge level is shown at the top right.
+
+An SD card is not needed.
+
+You also need an **API key** from one of these providers. Setting a spending limit there is a good idea.
+
+| Provider | How it works |
+|---|---|
+| **OpenAI** (default) | Realtime API, speech to speech. The best tested option. |
+| **Google Gemini** | Live API, speech to speech. With a free key, Google may use your data for training. |
+| **Mistral** | Speech recognition, chat and speech output one after another, so answers take a little longer. |
+
+## Building and flashing
+
+There is no ready-made image yet. You need [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s3/get-started/index.html)
+**5.5** (tested with 5.5.1):
+
+    git clone https://github.com/NikolaiRadke/Schlaumeier.git
+    cd Schlaumeier
+    idf.py set-target esp32s3
+    idf.py build
+    idf.py -p /dev/ttyACM0 flash monitor
+
+The first build downloads all components. If the board does not enter flash mode, hold BOOT, press RESET briefly
+and release BOOT.
+
+Your settings live in their own flash partition. `idf.py flash` leaves them alone, only `idf.py erase-flash`
+deletes them.
+
+## Setup
+
+1. Connect Schlaumeier via USB and open [`tools/schlaumeier.html`](tools/schlaumeier.html) from the cloned folder in
+   **Chrome** or **Edge**.
+2. Click **Connect** and choose the language at the top.
+3. Enter Wi-Fi and API key under **Settings**, and your town under **Place and dates**.
+4. **Save settings** and restart Schlaumeier.
+
+| | |
+|---|---|
+| <img src="doku/bilder/setup-settings.png" alt="Settings" width="420"> | <img src="doku/bilder/setup-pictures.png" alt="Pictures" width="420"> |
+| Wi-Fi, AI provider, voice, personality | Your own pictures and the picture frame |
+
+Passwords, keys and calendar addresses are never read back from the device. The page occupies the USB port, so
+disconnect it before you run `idf.py flash`.
+
+## Operation
+
+| | |
+|---|---|
+| **Ask something** | "Hi ESP" ("Hallo ESP" in German), or hold the top button |
+| **Follow-up** | Just keep talking after the beep, for about 8 seconds |
+| **Finish** | "Thanks" or "Bye", or say nothing |
+| **Top button, short** | Next page: appointments, lists, last displays; also turns the pages of long answers |
+| **Top button, long** | Stop, switch off an alarm, back to the home screen |
+| **Bottom button, 1 second** | Switch off. Press it again to switch on. |
+
+Try: "What's the weather tomorrow?", "Set a timer for 7 minutes for the eggs", "Put coffee on the list", "Remind me
+tomorrow at 9 about the dentist", "Show me a picture of a robin", "When does the next tram leave?", "What did you
+cost this month?", "Be quiet until tomorrow".
+
+While Schlaumeier is speaking it does not listen. Use the button to interrupt it.
+
+### More guides (in German)
+
+- [Manual](doku/Schlaumeier-Anleitung.pdf) (PDF), written so that children understand it too
+- [Skills](doku/Skills.md): teach Schlaumeier something new, with an [example](doku/beispiele/skill-einmaleins.txt)
+- [Calendar](doku/Kalender.md): where to find the iCal address
+- [Pictures](doku/Bilder.md): your own pictures and the picture frame
+
+## What it costs
+
+With OpenAI's `gpt-realtime-2.1-mini`, a typical question (5 seconds of question, 15 seconds of answer) costs
+about 0.7 US cents. Ten questions a day come to roughly 2 dollars a month. A web search adds about 1 cent. After 10
+questions a day Schlaumeier calls it a day; you can change this limit on the setup page.
+
+The display calculates with the prices from December 2026 in `main/usage.c`. It is an estimate, your provider's bill
+is what counts.
+
+## Privacy
+
+- The wake word is recognised on the chip. Audio is only sent after the wake word or a press of the button.
+- After that, your voice goes to the AI provider you chose, together with the last exchanges and your notes.
+- Weather and place search use Open-Meteo, departures Transitous, pictures Wikipedia.
+- Wi-Fi password and API keys are stored **unencrypted** in the flash. Whoever has the device can read them.
+
+## Your own wake word
+
+Schlaumeier can also listen for a word of your choice, for example its name. The notebook
+[`wakeword/Schlaumeier_WakeWord_Training.ipynb`](wakeword/Schlaumeier_WakeWord_Training.ipynb) (in German) trains a
+[microWakeWord](https://github.com/OHF-Voice/micro-wake-word) model in Google Colab. You upload the two resulting
+files on the setup page. This part is still experimental.
+
+## Where to find things
+
+| Path | Content |
+|---|---|
+| `main/main.c` | Start, main loop, buttons |
+| `main/realtime.c` | Conversation with OpenAI and Gemini over WebSocket |
+| `main/chain.c` | Conversation with Mistral: recognition, chat, speech output |
+| `main/tools.c` | Tools for the model: timer, reminders, lists, quiet mode |
+| `main/wake.c`, `main/mww.cc` | Audio front end and wake words |
+| `main/ui.c`, `main/gfx.c`, `main/epd.c` | Screens, graphics, e-paper driver |
+| `main/lang.h` | Languages; texts are written as `T(de, en, es, fr, it)` |
+| `main/cal.c`, `main/transit.c`, `main/weather.c`, `main/image.c`, `main/pics.c` | Calendar, departures, weather, pictures |
+| `main/console.c` | USB protocol of the setup page |
+| `tools/` | Setup page, font and logo generators |
+| `doku/` | Guides; `doku/quelle/bauen.sh` draws the screens on a PC and builds the manual |
+
+## 💙 Support Schlaumeier
+
+Schlaumeier is free and open source. If you like it, a coffee keeps it going:
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/nikolairadke)
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub-Sponsor-DB61A2?logo=github&logoColor=white)](https://github.com/sponsors/NikolaiRadke)
+
+## Credits and license
+
+- **Schlaumeier:** Nikolai Radke, [www.monstermaker.de](https://www.monstermaker.de)
+- **Own wake words:** `main/mww.cc` is modelled on the
+  [ESPHome](https://github.com/esphome/esphome) component `micro_wake_word` (GPLv3); training based on the
+  microWakeWord notebook (Apache-2.0)
+- **Wake words "Hallo ESP" and "Hi ESP":** [ESP-SR](https://github.com/espressif/esp-sr) by Espressif, whose license
+  only allows use on Espressif chips
+- **Image decoding:** [stb_image](https://github.com/nothings/stb) (public domain)
+- **Fonts:** display bitmaps from DejaVu Sans (DejaVu fonts license); Nunito on the setup page and in the manual
+  ([SIL OFL](doku/quelle/fonts/OFL.txt)); banner lettering drawn from Lilita One (SIL OFL)
+- **Data:** [Open-Meteo](https://open-meteo.com) (CC BY 4.0), [Transitous](https://transitous.org),
+  [Wikipedia](https://www.wikipedia.org)
+- **Sample photos:** cat and coffee cup from [scikit-image](https://scikit-image.org) (CC0)
+
+Schlaumeier is licensed under the **GNU General Public License, version 3 or later** (`GPL-3.0-or-later`), see
+[LICENSE](LICENSE). Third-party code keeps its own license.
