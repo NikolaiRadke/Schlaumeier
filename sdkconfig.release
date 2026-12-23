@@ -1,0 +1,2 @@
+# Zusaetzlich zu sdkconfig.defaults fuer die fertige Firmware (tools/release.sh)
+CONFIG_SCHLAUMEIER_EIGENES_WAKEWORD=n

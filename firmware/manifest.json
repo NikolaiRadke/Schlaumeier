@@ -1,0 +1,31 @@
+{
+  "version": "2026-12-23",
+  "chip": "ESP32-S3",
+  "flash_mb": 8,
+  "parts": [
+    {
+      "file": "bootloader.bin",
+      "offset": 0,
+      "size": 22496,
+      "sha256": "b83e658f8441824d9c12ee68daeb64d6df32b27fefc2880582b9594784ef2346"
+    },
+    {
+      "file": "partition-table.bin",
+      "offset": 32768,
+      "size": 3072,
+      "sha256": "0d44f9b0a31e649b6a166672f3a51d8052e1bb8a3cbd520414339db8da6e60fd"
+    },
+    {
+      "file": "schlaumeier.bin",
+      "offset": 65536,
+      "size": 2078496,
+      "sha256": "003f2da85d77d90fd97d490e79171ce36bc071cc0df7d4cf6c2a1f6e2cb9ba17"
+    },
+    {
+      "file": "srmodels.bin",
+      "offset": 4259840,
+      "size": 860761,
+      "sha256": "619edc6f4ceb347dea2f0e534f06f3ddd2a482670ce64541341f149efb69fc53"
+    }
+  ]
+}

@@ -25,6 +25,7 @@ kein Ton das Gerät.
 | **Alltag** | Timer, Erinnerungen, Listen, Wetter, Notizen („Merk dir, dass ...“) |
 | **Skills** | Bring ihm mit einer kleinen Textdatei Neues bei, ganz ohne Programmieren |
 | **Kosten im Blick** | Tageslimit und Monatskosten auf dem Display |
+| **Kindersicherung** | Kindgerechte Antworten, Websuche und Wikipedia-Fotos sperrbar, Einstellungen geschützt |
 
 Anzeige, Gespräch und Einrichtungsseite gibt es auf Deutsch, Englisch, Spanisch, Französisch und Italienisch.
 Bilder findest du in der [englischen Fassung](README.md#what-it-looks-like) und in der
@@ -42,9 +43,26 @@ Bilder findest du in der [englischen Fassung](README.md#what-it-looks-like) und 
 
 Eine SD-Karte braucht er nicht.
 
-## Bauen und flashen
+## Aufspielen
 
-Ein fertiges Image gibt es noch nicht. Du brauchst
+Du musst nichts installieren, ein Browser reicht:
+
+1. Lade dieses Repo herunter (**Code → Download ZIP**), entpack es und öffne `tools/schlaumeier.html` am Rechner in
+   **Chrome** oder **Edge**.
+2. Schließ das Board per USB an und klick auf **Firmware aufspielen**. Die Seite lädt die fertige Firmware aus diesem
+   Repo, prüft sie und schreibt sie auf das Board.
+3. Mach beim [Einrichten](#einrichten) mit Schritt 3 weiter.
+
+Steht das Board nicht in der Liste, schalte es aus, zieh das USB-Kabel ab, halte die obere Taste gedrückt und steck das
+Kabel wieder ein. Neue Versionen spielst du später genauso auf, unter **Wake Word und Firmware**. Deine Einstellungen
+bleiben erhalten.
+
+Die fertige Firmware hört auf „Hallo ESP“ und „Hi ESP“. Für ein eigenes Wake Word musst du sie aus Lizenzgründen selbst
+bauen.
+
+## Selbst bauen
+
+Du brauchst
 [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s3/get-started/index.html) **5.5** (getestet mit
 5.5.1):
 
@@ -69,6 +87,17 @@ halten, kurz RESET drücken, BOOT loslassen. `idf.py flash` lässt deine Einstel
 Passwörter, Keys und Kalenderadressen werden nie vom Gerät zurückgelesen. Die Seite belegt den USB-Port. Trenn sie
 deshalb, bevor du `idf.py flash` aufrufst.
 
+### Kindersicherung, Passwort und Werksreset
+
+Alle drei findest du im Reiter **Schutz**.
+
+- Mit der **Kindersicherung** antwortet der Schlaumeier kindgerecht. Websuche und Wikipedia-Fotos sind gesperrt, bis du
+  sie erlaubst, und Einstellungen lassen sich nicht mehr per Sprache ändern. Die Sperren setzt die Firmware durch. An den
+  richtigen Ton hält sich das KI-Modell meistens, aber nicht garantiert.
+- Ein **Passwort** sperrt die Einrichtungsseite. Verschlüsselt wird dadurch nichts (siehe [Datenschutz](#datenschutz)).
+- Der **Werksreset** löscht alle Einstellungen und Daten, die Firmware bleibt. Passwort vergessen? Halte beide Tasten
+  10 Sekunden lang, das Display zählt herunter.
+
 ## Bedienung
 
 | | |
@@ -79,6 +108,7 @@ deshalb, bevor du `idf.py flash` aufrufst.
 | **Obere Taste, kurz** | Nächste Seite: Termine, Listen, letzte Anzeigen; blättert auch lange Antworten um |
 | **Obere Taste, lang** | Abbrechen, Alarm ausschalten, zurück zum Startbildschirm |
 | **Untere Taste, 1 Sekunde** | Ausschalten. Noch einmal drücken schaltet ein. |
+| **Beide Tasten, 10 Sekunden** | Werksreset mit Countdown. Loslassen bricht ab. |
 
 Während er spricht, hört er nicht zu. Unterbrechen kannst du ihn mit der oberen Taste.
 

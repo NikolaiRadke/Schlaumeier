@@ -29,6 +29,7 @@ wake word, no audio leaves the device.
 | **Everyday helpers** | Timers, reminders, lists, weather, notes ("Remember that ...") |
 | **Skills** | Teach it something new with a small text file, no programming |
 | **Cost control** | Daily question limit and monthly cost on the display |
+| **Parental controls** | Child-friendly answers, web search and Wikipedia photos can be blocked, settings locked |
 
 Display, conversation and setup page are available in German, English, Spanish, French and Italian.
 
@@ -60,9 +61,25 @@ You also need an **API key** from one of these providers. Setting a spending lim
 | **Google Gemini** | Live API, speech to speech. With a free key, Google may use your data for training. |
 | **Mistral** | Speech recognition, chat and speech output one after another, so answers take a little longer. |
 
-## Building and flashing
+## Installing
 
-There is no ready-made image yet. You need [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s3/get-started/index.html)
+You don't need to install anything, a browser is enough:
+
+1. Download this repository (**Code → Download ZIP**), unpack it and open `tools/schlaumeier.html` in **Chrome** or
+   **Edge** on a computer.
+2. Connect the board via USB and click **Install firmware**. The page downloads the ready-made firmware from this
+   repository, checks it and writes it to the board.
+3. Continue with step 3 of the [setup](#setup).
+
+If the board is not in the list, switch it off, unplug the USB cable, hold the top button and plug the cable back in.
+You update the same way later on, under **Wake word and firmware**. Your settings are kept.
+
+The ready-made firmware listens for "Hallo ESP" and "Hi ESP". For [your own wake word](#your-own-wake-word) you have to
+build it yourself, for licensing reasons.
+
+## Building it yourself
+
+You need [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s3/get-started/index.html)
 **5.5** (tested with 5.5.1):
 
     git clone https://github.com/NikolaiRadke/Schlaumeier.git
@@ -79,8 +96,8 @@ deletes them.
 
 ## Setup
 
-1. Connect Schlaumeier via USB and open [`tools/schlaumeier.html`](tools/schlaumeier.html) from the cloned folder in
-   **Chrome** or **Edge**.
+1. Connect Schlaumeier via USB and open [`tools/schlaumeier.html`](tools/schlaumeier.html) from the downloaded folder
+   in **Chrome** or **Edge**.
 2. Click **Connect** and choose the language at the top.
 3. Enter Wi-Fi and API key under **Settings**, and your town under **Place and dates**.
 4. **Save settings** and restart Schlaumeier.
@@ -93,6 +110,17 @@ deletes them.
 Passwords, keys and calendar addresses are never read back from the device. The page occupies the USB port, so
 disconnect it before you run `idf.py flash`.
 
+### Parental controls, password and factory reset
+
+All three are on the **Protection** tab.
+
+- **Parental controls** make Schlaumeier answer in a child-friendly way. Web search and Wikipedia photos are blocked
+  unless you allow them, and settings can no longer be changed by voice. The blocks are enforced by the firmware. The
+  tone of the answers is up to the AI model, which follows the rules most of the time, but not with certainty.
+- A **password** locks the setup page. It does not encrypt anything (see [Privacy](#privacy)).
+- A **factory reset** deletes all settings and data, but not the firmware. Forgot the password? Hold both buttons for
+  10 seconds; the display counts down.
+
 ## Operation
 
 | | |
@@ -103,6 +131,7 @@ disconnect it before you run `idf.py flash`.
 | **Top button, short** | Next page: appointments, lists, last displays; also turns the pages of long answers |
 | **Top button, long** | Stop, switch off an alarm, back to the home screen |
 | **Bottom button, 1 second** | Switch off. Press it again to switch on. |
+| **Both buttons, 10 seconds** | Factory reset with a countdown. Let go to cancel. |
 
 Try: "What's the weather tomorrow?", "Set a timer for 7 minutes for the eggs", "Put coffee on the list", "Remind me
 tomorrow at 9 about the dentist", "Show me a picture of a robin", "When does the next tram leave?", "What did you
@@ -137,7 +166,8 @@ is what counts.
 
 Schlaumeier can also listen for a word of your choice, for example its name. The notebook
 [`wakeword/Schlaumeier_WakeWord_Training.ipynb`](wakeword/Schlaumeier_WakeWord_Training.ipynb) (in German) trains a
-[microWakeWord](https://github.com/OHF-Voice/micro-wake-word) model in Google Colab. You upload the two resulting
+[microWakeWord](https://github.com/OHF-Voice/micro-wake-word) model in Google Colab. This needs a firmware you
+[built yourself](#building-it-yourself). You upload the two resulting
 files on the setup page. This part is still experimental.
 
 ## Where to find things

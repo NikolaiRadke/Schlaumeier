@@ -16,12 +16,14 @@
 
 static const char *search_instructions(void)
 {
-    static char buf[220];
+    static char buf[400];
     snprintf(buf, sizeof(buf), "Search the web and answer in %s in at most two short sentences that can be read aloud. "
-             "Facts only, no introduction, no links in the text.", lang_name_en());
+             "Facts only, no introduction, no links in the text.%s", lang_name_en(),
+             g_cfg.kinder ? " The answer is for a child: keep it child-friendly, leave out violent or sexual details and use only reputable sources." : "");
     if (lang() == LANG_DE)
-        return "Suche im Netz und antworte auf Deutsch in höchstens zwei kurzen Sätzen, "
-               "die man vorlesen kann. Nur die Fakten, keine Einleitung, keine Links im Text.";
+        snprintf(buf, sizeof(buf), "Suche im Netz und antworte auf Deutsch in höchstens zwei kurzen Sätzen, "
+               "die man vorlesen kann. Nur die Fakten, keine Einleitung, keine Links im Text.%s",
+               g_cfg.kinder ? " Die Antwort ist für ein Kind: kindgerecht, ohne Einzelheiten zu Gewalt oder Sexuellem, nur aus seriösen Quellen." : "");
     return buf;
 }
 

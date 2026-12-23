@@ -7,7 +7,8 @@
 
 bool storage_init(void);           // Flash-Speicher einhaengen
 bool storage_ok(void);
-void storage_unmount(void);        // vor dem Ausschalten: Schreiben abschliessen, aushaengen
+void storage_unmount(void);
+void storage_erase(void);          // Werksreset: ganze Partition loeschen; danach neu starten        // vor dem Ausschalten: Schreiben abschliessen, aushaengen
 int storage_free_kb(void);         // freier Platz, -1 = kein Speicher
 bool storage_rename(const char *from, const char *to);
 // Ganze Datei lesen (mit 0 abgeschlossen, Aufrufer gibt mit free() frei). NULL, wenn nicht da.

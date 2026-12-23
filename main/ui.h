@@ -59,6 +59,8 @@ int ui_home_index(void);            // gezeigte Seite, -1 = keine
 bool ui_show_sheet(ui_sheet_t kind);   // auf Zuruf: erste Seite davon; false, wenn leer
 bool ui_is_idle(void);     // zeigt gerade den Startbildschirm
 void ui_sleep(void);
+void ui_reset_countdown(int s);   // Werksreset: beide Tasten gehalten, noch s Sekunden
+void ui_reset_running(void);      // Werksreset laeuft
 void ui_low_battery(int pct);   // Warnung: Akku fast leer       // "Gute Nacht"-Bild vor dem Ausschalten
 void ui_wait_shown(int timeout_ms);                        // Ruhebildschirm (Uhr, Liste, Verbrauch)
 void ui_face(face_t f, const char *status);

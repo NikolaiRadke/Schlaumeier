@@ -31,6 +31,8 @@
 #include "tools.h"
 #include "battery.h"
 #include "console.h"
+#include "lock.h"
+#include "reset.h"
 
 static const char *TAG = "main";
 
@@ -214,12 +216,39 @@ static void idle_show(int idle_min)
     else if ((idle_min % len == 0 || !ui_frame_active()) && !pics_show_next()) ui_idle();
 }
 
+// Beide Tasten gehalten: Werksreset nach RESET_HOLD_S Sekunden, mit Countdown auf dem Display.
+// Kehrt zurueck, sobald beide wieder los sind. 0 = nicht gedrueckt, 1 = nur kurz, 2 = Countdown war zu sehen.
+static bool both_pressed(void) { return !gpio_get_level(PIN_BTN_BOOT) && !gpio_get_level(PIN_BTN_PWR); }
+
+static int reset_combo(void)
+{
+    if (!both_pressed()) return 0;
+    int64_t start = esp_timer_get_time();
+    int shown = 0;
+    while (both_pressed()) {
+        int s = (int)((esp_timer_get_time() - start) / 1000000);
+        if (s >= RESET_HOLD_S) factory_reset();   // kehrt nicht zurueck
+        if (s > shown) {
+            if (!shown && rt_active()) rt_stop();
+            shown = s;
+            ui_reset_countdown(RESET_HOLD_S - s);
+        }
+        vTaskDelay(pdMS_TO_TICKS(20));
+    }
+    while (!gpio_get_level(PIN_BTN_BOOT) || !gpio_get_level(PIN_BTN_PWR)) vTaskDelay(pdMS_TO_TICKS(20));
+    return shown ? 2 : 1;
+}
+
 static void halt(const char *msg)
 {
     ESP_LOGE(TAG, "Angehalten: %s", msg);
     ui_error(msg);
     // Ueber USB laesst sich das Geraet trotzdem einrichten (tools/schlaumeier.html)
-    for (;;) { console_poll(); vTaskDelay(pdMS_TO_TICKS(50)); }
+    for (;;) {
+        console_poll();
+        if (reset_combo() == 2) ui_error(msg);
+        vTaskDelay(pdMS_TO_TICKS(50));
+    }
 }
 
 void app_main(void)
@@ -245,6 +274,8 @@ void app_main(void)
     ui_boot(T("Starte…", "Starting…", "Arrancando…", "Démarrage…", "Avvio…"));
 
     storage_init();
+    factory_reset_resume();
+    lock_init();
     ESP_LOGI(TAG, "Start: Einstellungen");
     bool cfg_ok = config_load();
     skills_init();     // beim ersten Start Beispielskill anlegen
@@ -321,6 +352,22 @@ void app_main(void)
         static int64_t btn_down_us = 0;
         static bool btn_long_done = false;
         bool home_press = false;
+        // Beide Tasten: Werksreset. Zaehlt weder als Tastendruck noch als Ausschalten.
+        int combo = reset_combo();
+        if (combo) {
+            btn_down_us = 0;
+            pwr_down_us = 0;
+            btn_prev = true;
+            if (combo == 2 && !rt_active()) {   // abgebrochen; nach einem Gespraech raeumt RT_ENDED auf
+                browse_end();
+                if (tools_alarm_active()) tools_alarm_dismiss();
+                tools_timer_hide();
+                s_hold_until = 0;
+                if (tools_quiet_active()) ui_quiet(tools_quiet_until_hour());
+                else ui_idle();
+            }
+            continue;
+        }
         if (btn_prev && !btn) { btn_down_us = t_us; btn_long_done = false; }
         if (!btn && btn_down_us && !btn_long_done && t_us - btn_down_us > 600000) {
             btn_long_done = true;          // lang gedrueckt: sofort reagieren, nicht erst beim Loslassen
