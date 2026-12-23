@@ -26,6 +26,7 @@
 #include "usage.h"
 #include "memory.h"
 #include "tools.h"
+#include "mp3.h"
 #include "ui.h"
 #include "realtime.h"
 #include "chain.h"
@@ -297,6 +298,7 @@ static char *chat(const char *question, bool *end_session)
                 cJSON_AddItemToArray(msgs, tm);
             }
             cJSON_Delete(j);
+            if (mp3_wanted()) break;       // gleich spielt das MP3, mehr Antwort braucht es nicht
             continue;
         }
         const cJSON *content = cJSON_GetObjectItemCaseSensitive(msg, "content");
@@ -614,6 +616,7 @@ static void session(void)
         free(q);
         if (end) end_after = true;
         if (s_stop) { free(a); break; }
+        if (mp3_wanted()) { free(a); memory_add('A', mp3_wanted()); usage_save(); break; }
         if (!a || !a[0]) { free(a); if (s_state != RT_FAILED) fail(T("Mistral hat keine Antwort geliefert.", "Mistral gave no answer.", "Mistral no ha respondido.", "Mistral n’a pas répondu.", "Mistral non ha risposto.")); break; }
         ESP_LOGI(TAG, "Schlaumeier: %s", a);
         memory_add('A', a);

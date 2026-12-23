@@ -422,6 +422,11 @@ cJSON *mp3_tool(void)
     return t;
 }
 
+const char *mp3_wanted(void)
+{
+    return s_want == WANT_PLAY ? M("Viel Spaß!", "Enjoy!") : s_want == WANT_STOP ? M("Okay.", "Okay.") : NULL;
+}
+
 static char *answer(cJSON *o)
 {
     char *s = cJSON_PrintUnformatted(o);
@@ -555,7 +560,5 @@ char *mp3_tool_run(const cJSON *args, bool *end_session, bool *widget)
     char buf[256];
     nice(s_want_name, buf, sizeof(buf));
     cJSON_AddStringToObject(o, "titel", buf);
-    cJSON_AddStringToObject(o, M("hinweis", "note"), M("Es startet, sobald du ausgeredet hast. Sag nur zwei, drei Wörter wie \"Viel Spaß!\" und stell keine Frage.",
-        "It starts as soon as you stop talking. Say only two or three words such as \"Enjoy!\" and don't ask anything."));
     return answer(o);
 }

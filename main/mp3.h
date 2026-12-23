@@ -14,6 +14,10 @@ bool mp3_playing(void);
 cJSON *mp3_tool(void);
 char *mp3_tool_run(const cJSON *args, bool *end_session, bool *widget);
 
+// Hat abspielen geklappt? Dann braucht es keine gesprochene Antwort mehr, das Gespraech endet
+// sofort. Rueckgabe: was im Verlauf als Antwort steht, sonst NULL.
+const char *mp3_wanted(void);
+
 // Nach einem Gespraech: gewuenschte Wiedergabe starten oder stoppen.
 // cancelled: per Taste abgebrochen, dann passiert nichts. true = der Bildschirm ist vergeben.
 bool mp3_after_session(bool cancelled);

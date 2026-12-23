@@ -259,9 +259,9 @@ char *memory_build_instructions(void)
     if (card_tracks())
         n += snprintf(b + n, cap - n, "%s", M(
             "- Auf der Speicherkarte sind Hörgeschichten oder Musik. Will jemand etwas hören (\"Spiel ...\", \"weiter\", \"Was kannst du abspielen?\"), "
-            "rufe abspielen auf. Erzähl die Geschichte nicht selbst.\n",
+            "rufe sofort abspielen auf, ohne vorher etwas zu sagen. Erzähl die Geschichte nicht selbst.\n",
             "- The memory card holds audio stories or music. If someone wants to listen to something (\"Play ...\", \"continue\", \"What can you play?\"), "
-            "call abspielen. Don't tell the story yourself.\n"));
+            "call abspielen right away without saying anything first. Don't tell the story yourself.\n"));
     if (n >= (int)cap) n = cap - 1;
     char *sk = skills_summary();
     if (sk) n += snprintf(b + n, cap - n, "%s", sk);
