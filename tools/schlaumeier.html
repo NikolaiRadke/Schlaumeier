@@ -126,6 +126,11 @@
   .pic { position: relative; text-align: center; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
   .pic canvas { width: 100%; max-width: 140px; aspect-ratio: 1; border: 2px solid var(--line); border-radius: 12px; display: block; margin: 0 auto 4px; background: #fff; }
   .pic button { position: absolute; top: 6px; right: 6px; padding: 0; width: 28px; height: 28px; line-height: 1; background: #fff; }
+  .mplist details { border-top: 1px solid var(--line); padding: 6px 0; }
+  .mplist summary { cursor: pointer; font-weight: 700; }
+  .mpfile { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 3px 0; }
+  .mpfile span { flex: 1; overflow-wrap: anywhere; } .mpfile small { color: var(--muted); white-space: nowrap; }
+  .mpfile button { padding: 0; width: 26px; height: 26px; line-height: 1; flex: none; }
   @media (max-width: 560px) { .tab { columns: 1; } .row, .row3 { grid-template-columns: 1fr; } .brand h1 { font-size: 20px; } }
 </style>
 </head>
@@ -149,6 +154,7 @@
     <button data-tab="place"><span class="ico">📍</span>Ort und Termine</button>
     <button data-tab="notes"><span class="ico">📝</span>Notizen</button>
     <button data-tab="pics"><span class="ico">🖼️</span>Bilder</button>
+    <button data-tab="mp3"><span class="ico">🎧</span>MP3</button>
     <button data-tab="skills"><span class="ico">🧩</span>Skills</button>
     <button data-tab="safe"><span class="ico">🛡️</span>Schutz</button>
     <button data-tab="tools"><span class="ico">🛠️</span>Wake Word und Firmware</button>
@@ -362,6 +368,32 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
     <label for="BILDERRAHMEN">Uhr und Bilder abwechselnd zeigen</label>
     <select id="BILDERRAHMEN" data-dyn="1"></select>
     <div class="hint">Im Ruhezustand wechselt der Schlaumeier zwischen der Uhr und deinen Bildern. Ein kurzer Druck auf die obere Taste holt die Uhr zurück.</div>
+  </section>
+  </div>
+  <div class="tab" id="tab-mp3">
+  <section>
+    <h2><span class="ico">🎵</span>Neue MP3s</h2>
+    <div class="hint" style="margin-top:0">Hörgeschichten und Musik für die Speicherkarte im Schlaumeier. Alle Dateien in einem Ordner gehören zusammen und spielen nacheinander.</div>
+    <label for="mpFiles">MP3-Dateien</label><input type="file" id="mpFiles" accept=".mp3,audio/mpeg" multiple>
+    <label for="mpDir">oder ein ganzer Ordner</label><input type="file" id="mpDir" webkitdirectory>
+    <div id="mpFolderBox">
+      <label for="mpFolder">Name der Geschichte (Ordner auf der Karte)</label>
+      <input type="text" id="mpFolder" maxlength="80" list="mpFolders" placeholder="z. B. Bremer Stadtmusikanten"><datalist id="mpFolders" data-dyn="1"></datalist>
+      <div class="hint">Leer lassen, wenn jede Datei für sich steht, zum Beispiel bei Liedern.</div>
+    </div>
+    <div class="actions"><button id="btnMpUp">Auf die Karte laden</button><button class="ghost" id="btnMpStop" style="display:none">Abbrechen</button><span class="msg" data-dyn="1" id="mpMsg"></span></div>
+    <progress id="mpProg" max="1" value="0" style="display:none"></progress>
+    <div class="hint">Ganze Sammlungen gehen schneller mit einem Kartenleser: Leg am Computer den Ordner „mp3“ auf der Karte an und kopier die Dateien hinein.</div>
+  </section>
+  <section>
+    <h2><span class="ico">💾</span>Auf der Speicherkarte</h2>
+    <div class="hint" style="margin-top:0" id="mpInfo" data-dyn="1"></div>
+    <div class="mplist" id="mpList" data-dyn="1"></div>
+    <div class="actions"><button class="ghost" id="btnMpLoad">Neu laden</button><span class="msg" data-dyn="1" id="mpListMsg"></span></div>
+  </section>
+  <section>
+    <h2><span class="ico">💬</span>So hörst du sie</h2>
+    <div class="hint" style="margin-top:0">Sag „Spiel die Bremer Stadtmusikanten“, „Spiel weiter“ oder „Was kannst du abspielen?“. Die Stelle merkt er sich. Beim Abspielen hört er nicht zu, dann gilt die obere Taste: kurz drücken für Pause und weiter, lang drücken zum Aufhören. In der Pause kannst du wieder mit ihm sprechen.</div>
   </section>
   </div>
   <div class="tab" id="tab-skills">
@@ -704,6 +736,40 @@ const I18N = {
   "Aufgespielt. Der Schlaumeier startet …": ["Installed. Schlaumeier is starting …", "Instalado. Schlaumeier está arrancando …", "Installé. Schlaumeier démarre …", "Installato. Schlaumeier si avvia …"],
   "Fertig.": ["Done.", "Listo.", "Terminé.", "Fatto."],
   "Aufgespielt. Schalte den Schlaumeier jetzt aus und wieder ein und klick dann auf „Verbinden“.": ["Installed. Now switch Schlaumeier off and on again, then click “Connect”.", "Instalado. Ahora apaga y enciende Schlaumeier y pulsa «Conectar».", "Installé. Éteins et rallume maintenant Schlaumeier, puis clique sur « Connecter ».", "Installato. Ora spegni e riaccendi Schlaumeier, poi fai clic su «Connetti»."],
+  // ---- MP3s ----
+  "Neue MP3s": ["New MP3s", "MP3 nuevos", "Nouveaux MP3", "Nuovi MP3"],
+  "Hörgeschichten und Musik für die Speicherkarte im Schlaumeier. Alle Dateien in einem Ordner gehören zusammen und spielen nacheinander.": ["Audio stories and music for the memory card in Schlaumeier. All files in a folder belong together and play one after another.", "Audiocuentos y música para la tarjeta de memoria de Schlaumeier. Todos los archivos de una carpeta van juntos y suenan uno tras otro.", "Histoires audio et musique pour la carte mémoire de Schlaumeier. Tous les fichiers d’un dossier vont ensemble et sont lus à la suite.", "Audiostorie e musica per la scheda di memoria di Schlaumeier. Tutti i file di una cartella stanno insieme e vengono riprodotti uno dopo l’altro."],
+  "MP3-Dateien": ["MP3 files", "Archivos MP3", "Fichiers MP3", "File MP3"],
+  "oder ein ganzer Ordner": ["or a whole folder", "o una carpeta entera", "ou un dossier entier", "o un’intera cartella"],
+  "Name der Geschichte (Ordner auf der Karte)": ["Name of the story (folder on the card)", "Nombre de la historia (carpeta en la tarjeta)", "Nom de l’histoire (dossier sur la carte)", "Nome della storia (cartella sulla scheda)"],
+  "z. B. Bremer Stadtmusikanten": ["e.g. Town Musicians of Bremen", "p. ej. Los músicos de Bremen", "p. ex. Les musiciens de Brême", "ad es. I musicanti di Brema"],
+  "Leer lassen, wenn jede Datei für sich steht, zum Beispiel bei Liedern.": ["Leave empty if each file stands on its own, for example with songs.", "Déjalo vacío si cada archivo va por separado, por ejemplo con canciones.", "Laisse vide si chaque fichier est indépendant, par exemple pour des chansons.", "Lascia vuoto se ogni file è a sé, ad esempio per le canzoni."],
+  "Auf die Karte laden": ["Load onto the card", "Cargar en la tarjeta", "Charger sur la carte", "Carica sulla scheda"],
+  "Abbrechen": ["Cancel", "Cancelar", "Annuler", "Annulla"],
+  "Ganze Sammlungen gehen schneller mit einem Kartenleser: Leg am Computer den Ordner „mp3“ auf der Karte an und kopier die Dateien hinein.": ["Whole collections are faster with a card reader: create the folder “mp3” on the card on your computer and copy the files into it.", "Las colecciones enteras van más rápido con un lector de tarjetas: crea en el ordenador la carpeta «mp3» en la tarjeta y copia dentro los archivos.", "Les collections entières vont plus vite avec un lecteur de cartes : crée sur l’ordinateur le dossier « mp3 » sur la carte et copie les fichiers dedans.", "Per intere raccolte si fa prima con un lettore di schede: crea sul computer la cartella «mp3» sulla scheda e copiaci i file."],
+  "Auf der Speicherkarte": ["On the memory card", "En la tarjeta de memoria", "Sur la carte mémoire", "Sulla scheda di memoria"],
+  "So hörst du sie": ["How to listen", "Cómo escucharlos", "Comment les écouter", "Come ascoltarli"],
+  "Sag „Spiel die Bremer Stadtmusikanten“, „Spiel weiter“ oder „Was kannst du abspielen?“. Die Stelle merkt er sich. Beim Abspielen hört er nicht zu, dann gilt die obere Taste: kurz drücken für Pause und weiter, lang drücken zum Aufhören. In der Pause kannst du wieder mit ihm sprechen.": ["Say “Play the Town Musicians of Bremen”, “Continue” or “What can you play?”. It remembers where you left off. While playing it doesn’t listen, so use the top button: press briefly to pause and resume, hold to stop. While paused, you can talk to it again.", "Di «Pon Los músicos de Bremen», «Sigue» o «¿Qué puedes poner?». Recuerda por dónde ibas. Mientras suena no escucha; usa el botón superior: pulsación corta para pausar y seguir, larga para terminar. En pausa puedes volver a hablarle.", "Dis « Mets Les musiciens de Brême », « Continue » ou « Que peux-tu lire ? ». Il retient où tu en étais. Pendant la lecture, il n’écoute pas ; utilise le bouton du haut : appui court pour mettre en pause et reprendre, long pour arrêter. En pause, tu peux de nouveau lui parler.", "Di’ «Metti I musicanti di Brema», «Continua» o «Cosa puoi riprodurre?». Ricorda dove eri rimasto. Durante la riproduzione non ascolta: usa il tasto superiore, pressione breve per pausa e ripresa, lunga per finire. In pausa puoi parlargli di nuovo."],
+  "MP3s: {0} · {1} frei": ["MP3s: {0} · {1} free", "MP3: {0} · {1} libres", "MP3 : {0} · {1} libres", "MP3: {0} · {1} liberi"],
+  "Einzelne MP3s": ["Single MP3s", "MP3 sueltos", "MP3 seuls", "MP3 singoli"],
+  "Ganzen Ordner löschen": ["Delete the whole folder", "Borrar toda la carpeta", "Supprimer tout le dossier", "Elimina l’intera cartella"],
+  "Erst nach der Übertragung.": ["Only after the transfer.", "Solo después de la transferencia.", "Seulement après le transfert.", "Solo dopo il trasferimento."],
+  "„{0}“ wirklich von der Karte löschen?": ["Really delete “{0}” from the card?", "¿Borrar «{0}» de la tarjeta?", "Vraiment supprimer « {0} » de la carte ?", "Eliminare davvero «{0}» dalla scheda?"],
+  "Bitte zuerst MP3-Dateien auswählen.": ["Please choose MP3 files first.", "Elige primero archivos MP3.", "Choisis d’abord des fichiers MP3.", "Scegli prima dei file MP3."],
+  "{0} MP3s mit gleichem Namen sind schon auf der Karte. Ersetzen?": ["{0} MP3s with the same name are already on the card. Replace them?", "Ya hay {0} MP3 con el mismo nombre en la tarjeta. ¿Reemplazarlos?", "{0} MP3 du même nom sont déjà sur la carte. Les remplacer ?", "Sulla scheda ci sono già {0} MP3 con lo stesso nome. Sostituirli?"],
+  "{0} von {1} · {2} · noch etwa {3} Min.": ["{0} of {1} · {2} · about {3} min left", "{0} de {1} · {2} · quedan unos {3} min", "{0} sur {1} · {2} · encore {3} min environ", "{0} di {1} · {2} · ancora circa {3} min"],
+  "Fertig: {0} MP3s, {1} in {2} s ({3} KB/s).": ["Done: {0} MP3s, {1} in {2} s ({3} KB/s).", "Listo: {0} MP3, {1} en {2} s ({3} KB/s).", "Terminé : {0} MP3, {1} en {2} s ({3} Ko/s).", "Fatto: {0} MP3, {1} in {2} s ({3} KB/s)."],
+  "Alle {0} MP3s sind schon auf der Karte.": ["All {0} MP3s are already on the card.", "Los {0} MP3 ya están en la tarjeta.", "Les {0} MP3 sont déjà sur la carte.", "Tutti i {0} MP3 sono già sulla scheda."],
+  "Es werden gerade MP3s übertragen. Trotzdem trennen?": ["MP3s are being transferred. Disconnect anyway?", "Se están transfiriendo MP3. ¿Desconectar de todos modos?", "Des MP3 sont en cours de transfert. Déconnecter quand même ?", "È in corso il trasferimento di MP3. Scollegare comunque?"],
+  "Die Firmware kennt noch keine MP3s. Bitte neue Firmware flashen.": ["The firmware doesn’t know MP3s yet. Please flash the new firmware.", "El firmware aún no conoce los MP3. Instala el firmware nuevo.", "Le firmware ne connaît pas encore les MP3. Installe le nouveau firmware.", "Il firmware non conosce ancora gli MP3. Installa il nuovo firmware."],
+  "Im Schlaumeier steckt keine Speicherkarte. Schalte ihn aus, steck eine ein und schalte ihn wieder an.": ["There is no memory card in Schlaumeier. Switch it off, insert one and switch it on again.", "No hay tarjeta de memoria en Schlaumeier. Apágalo, inserta una y vuelve a encenderlo.", "Il n’y a pas de carte mémoire dans Schlaumeier. Éteins-le, insère une carte et rallume-le.", "In Schlaumeier non c’è una scheda di memoria. Spegnilo, inseriscine una e riaccendilo."],
+  "Die Speicherkarte ist nicht lesbar. Sie braucht das Format FAT32 (so sind Karten bis 32 GB meist ab Werk).": ["The memory card can’t be read. It needs the FAT32 format (cards up to 32 GB usually come that way).", "No se puede leer la tarjeta. Necesita el formato FAT32 (las tarjetas de hasta 32 GB suelen venir así).", "La carte mémoire est illisible. Il lui faut le format FAT32 (les cartes jusqu’à 32 Go le sont en général d’origine).", "La scheda non è leggibile. Serve il formato FAT32 (le schede fino a 32 GB di solito lo hanno già)."],
+  "Die Speicherkarte ist voll.": ["The memory card is full.", "La tarjeta de memoria está llena.", "La carte mémoire est pleine.", "La scheda di memoria è piena."],
+  "Die Speicherkarte lässt sich nicht beschreiben.": ["Can’t write to the memory card.", "No se puede escribir en la tarjeta de memoria.", "Impossible d’écrire sur la carte mémoire.", "Impossibile scrivere sulla scheda di memoria."],
+  "Der Schlaumeier ist gerade beschäftigt. Versuch es gleich noch einmal.": ["Schlaumeier is busy right now. Try again in a moment.", "Schlaumeier está ocupado. Inténtalo de nuevo en un momento.", "Schlaumeier est occupé. Réessaie dans un instant.", "Schlaumeier è occupato. Riprova tra poco."],
+  "Bei der Übertragung ging etwas kaputt. Versuch es bitte noch einmal.": ["Something broke during the transfer. Please try again.", "Algo falló en la transferencia. Inténtalo de nuevo.", "Le transfert a été corrompu. Réessaie.", "Qualcosa è andato storto nel trasferimento. Riprova."],
+  "Die Übertragung ist stehen geblieben. Versuch es bitte noch einmal.": ["The transfer stalled. Please try again.", "La transferencia se ha detenido. Inténtalo de nuevo.", "Le transfert s’est bloqué. Réessaie.", "Il trasferimento si è bloccato. Riprova."],
+  "Abgebrochen.": ["Cancelled.", "Cancelado.", "Annulé.", "Annullato."],
   // ---- Meldungen aus dem Skript ----
   "Port lässt sich nicht öffnen: {0} Läuft noch idf.py monitor?": ["Can’t open the port: {0} Is idf.py monitor still running?", "No se puede abrir el puerto: {0} ¿Sigue abierto idf.py monitor?", "Impossible d’ouvrir le port : {0} idf.py monitor tourne-t-il encore ?", "Impossibile aprire la porta: {0} idf.py monitor è ancora aperto?"],
   "Verbinde …": ["Connecting …", "Conectando …", "Connexion …", "Connessione …"],
@@ -810,6 +876,7 @@ const calClear = new Set();   // Kalender, deren Adresse beim Speichern geloesch
 const SET_MARK = "<gesetzt>";
 
 let port = null, reader = null, writer = null, readLoopDone = null;
+let upSink = null;   // Empfaenger der Quittungen beim Hochladen von MP3s
 let lineBuf = "", pending = null, chain = Promise.resolve();
 let loaded = {};     // Werte, wie sie vom Geraet kamen
 const enc = new TextEncoder();
@@ -855,6 +922,7 @@ async function readLoop() {
     } finally {
       reader.releaseLock();
       reader = null;
+      if (upSink) upSink("ERR UPEND Zeit");   // Kabel gezogen
     }
   }
 }
@@ -865,6 +933,7 @@ function onLine(line) {
   const p = line.indexOf("@SM ");
   if (p < 0) { if (line.trim()) log(line); return; }
   const body = line.slice(p + 4);
+  if (upSink && /^(ACK|OK UPEND|ERR UPEND)\b/.test(body)) { upSink(body); return; }
   if (pending) {
     pending.lines.push(body);
     if (pending.until(body)) { const pnd = pending; pending = null; clearTimeout(pnd.timer); pnd.resolve(pnd.lines); }
@@ -993,6 +1062,7 @@ function clearDevice() {
   for (const id in textBase) { $(id).value = ""; textBase[id] = ""; }
   skillIds = []; newSkill();
   pics = null; $("picList").innerHTML = ""; $("picInfo").textContent = "";
+  mp3s = null; $("mpList").innerHTML = ""; $("mpInfo").textContent = ""; $("mpFolders").innerHTML = "";
   lastStatus = null; $("stats").innerHTML = "";
   lastReminders = null; $("reminders").textContent = "–";
   updateDirty();
@@ -1045,6 +1115,7 @@ function showKids() { $("kidsMore").style.display = $("KINDER").value === "an" ?
 $("KINDER").addEventListener("change", showKids);
 
 async function disconnect() {
+  if (mpJob) { mpJob.stop = true; await mpJob.done; }
   document.body.classList.add("disabled-all");
   $("btnConnect").textContent = t("Verbinden");
   try { if (writer) { await cmd("QUIET 0", okOrErr("QUIET"), 1000).catch(() => {}); writer.releaseLock(); } } catch {}
@@ -1063,6 +1134,7 @@ async function disconnect() {
 $("btnConnect2").onclick = () => connect();
 $("btnConnect").onclick = () => {
   if (!port) return connect();
+  if (mpJob && !confirm(t("Es werden gerade MP3s übertragen. Trotzdem trennen?"))) return;
   if (isDirty() && !confirm(t("Es gibt ungespeicherte Änderungen. Trotzdem trennen?\nBeim nächsten Verbinden werden die Werte vom Gerät neu geladen."))) return;
   disconnect();
 };
@@ -1156,6 +1228,7 @@ function relabel() {
   renderStatus();
   renderReminders();
   renderPics();
+  renderMp3s();
   renderLock();
   offerInstall(emptyDevice && !port);
   renderFwInfo();
@@ -1259,7 +1332,7 @@ $("dirtyBadge").onclick = () => {
   if (tab) showTab(tab.id.slice(4));
   (first || $("btnSave")).scrollIntoView({ behavior: "smooth", block: "center" });
 };
-window.addEventListener("beforeunload", e => { if (isDirty()) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("beforeunload", e => { if (isDirty() || mpJob) { e.preventDefault(); e.returnValue = ""; } });
 
 async function saveCfg() {
   const changes = pendingChanges();
@@ -1747,6 +1820,201 @@ $("btnPicSave").onclick = async () => {
   $("btnPicSave").disabled = false;
 };
 
+// ---- MP3s auf der Speicherkarte ----
+// Protokoll in main/console.c und main/upload.h: "UP <Groesse> <Pfad>", dann Bloecke aus Laenge und
+// CRC32 (je 4 Byte, Little Endian) und Daten. Jeder Block wird quittiert, ein paar duerfen vorauslaufen.
+let mp3s = null;       // [{ path, size }], null = noch nicht geladen
+let mpCard = null;     // { state: ok|keine|format, total, free } in MB
+let mpJob = null;      // laufende Uebertragung: { stop, done }
+const b64text = s => b64encode(enc.encode(s));
+const unb64text = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
+const mpDirOf = p => p.includes("/") ? p.slice(0, p.lastIndexOf("/")) : "";
+const mpMB = b => (b / 1048576).toLocaleString(LOCALE[lang], { maximumFractionDigits: b < 10485760 ? 1 : 0 }) + " MB";
+
+const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n; });
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 255] ^ (c >>> 8);
+  return ~c >>> 0;
+}
+
+// Namen, die auf einer FAT32-Karte gehen und die Firmware annimmt (name_valid_path)
+function mpClean(part, max = 120) {
+  let n = part.normalize("NFC").replace(/[\u0000-\u001f]/g, "").replace(/[\\/:|]/g, "-").replace(/"/g, "'").replace(/[*?<>]/g, "").trim().replace(/^\.+/, "").trim();
+  const ext = /\.mp3$/i.test(n) ? n.slice(-4) : "";
+  let base = n.slice(0, n.length - ext.length);
+  while (enc.encode(base + ext).length > max) base = [...base].slice(0, -1).join("");
+  if (!ext) base = base.replace(/[. ]+$/, "");
+  return base ? base + ext : "";
+}
+function mpPath(dirs, file) {
+  const d = dirs.map(x => mpClean(x, 60)).filter(Boolean).slice(-3);
+  let name = mpClean(file) || "MP3.mp3";
+  while (enc.encode([...d, name].join("/")).length > 200) { if (d.length > 1) d.shift(); else name = mpClean(file, 100); if (d.length <= 1 && enc.encode(name).length <= 100) break; }
+  return [...d, name].join("/");
+}
+
+function mpError(e) {
+  return { keine: t("Im Schlaumeier steckt keine Speicherkarte. Schalte ihn aus, steck eine ein und schalte ihn wieder an."),
+    format: t("Die Speicherkarte ist nicht lesbar. Sie braucht das Format FAT32 (so sind Karten bis 32 GB meist ab Werk)."),
+    voll: t("Die Speicherkarte ist voll."), Karte: t("Die Speicherkarte lässt sich nicht beschreiben."),
+    beschaeftigt: t("Der Schlaumeier ist gerade beschäftigt. Versuch es gleich noch einmal."),
+    kaputt: t("Bei der Übertragung ging etwas kaputt. Versuch es bitte noch einmal."),
+    Zeit: t("Die Übertragung ist stehen geblieben. Versuch es bitte noch einmal."), abgebrochen: t("Abgebrochen.") }[e] || e;
+}
+
+async function loadMp3s() {
+  const lines = await cmd("LIST mp3", l => l.startsWith("END LIST") || l.startsWith("ERR"), 60000);
+  if (lines[lines.length - 1].startsWith("ERR")) { mp3s = mpCard = null; renderMp3s(); msg("mpListMsg", t("Die Firmware kennt noch keine MP3s. Bitte neue Firmware flashen."), false); return; }
+  msg("mpListMsg", "");
+  const list = [];
+  for (const l of lines) {
+    let m = l.match(/^CARD (\w+) (\d+) (\d+)/);
+    if (m) mpCard = { state: m[1], total: +m[2], free: +m[3] };
+    m = l.match(/^FILE (\d+) (\S+)$/);
+    if (m) list.push({ size: +m[1], path: unb64text(m[2]) });
+  }
+  mp3s = list;
+  renderMp3s();
+}
+function renderMp3s() {
+  $("mpList").innerHTML = "";
+  $("mpFolders").innerHTML = "";
+  if (!mp3s) return;
+  $("mpInfo").textContent = mpCard.state !== "ok" ? mpError(mpCard.state) : t("MP3s: {0} · {1} frei", mp3s.length, mpMB(mpCard.free * 1048576));
+  const dirs = new Map();
+  for (const f of mp3s) { const d = mpDirOf(f.path); if (!dirs.has(d)) dirs.set(d, []); dirs.get(d).push(f); }
+  for (const [d, files] of [...dirs].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const el = document.createElement("details");
+    el.innerHTML = "<summary></summary>";
+    el.firstChild.textContent = `${d || t("Einzelne MP3s")} (${files.length})`;
+    const row = (label, size, del) => {
+      const r = document.createElement("div");
+      r.className = "mpfile";
+      r.innerHTML = `<span></span><small></small><button class="danger">✕</button>`;
+      r.children[0].textContent = label; r.children[1].textContent = size;
+      r.children[2].title = t("Löschen"); r.children[2].onclick = del;
+      el.append(r);
+    };
+    for (const f of files) row(f.path.slice(d ? d.length + 1 : 0), mpMB(f.size), () => mpDelete([f], f.path));
+    if (d) {
+      row(t("Ganzen Ordner löschen"), "", () => mpDelete(files, d));
+      $("mpFolders").append(new Option(d, d));
+    }
+    $("mpList").append(el);
+  }
+}
+async function mpDelete(files, name) {
+  if (mpJob) { msg("mpListMsg", t("Erst nach der Übertragung."), false); return; }
+  if (!confirm(t("„{0}“ wirklich von der Karte löschen?", name))) return;
+  try {
+    for (const f of files) check(await cmd("DELMP3 " + b64text(f.path), okOrErr("DELMP3"), 15000), "DELMP3");
+    await loadMp3s();
+    msg("mpListMsg", t("Gelöscht."));
+  } catch (e) { await loadMp3s().catch(() => {}); msg("mpListMsg", mpError(e.message), false); }
+}
+
+// Eine Datei schicken. Andere Befehle warten so lange (chain).
+function mpSend(path, file, job, onProgress) {
+  const run = async () => {
+    if (!writer) throw new Error(t("nicht verbunden"));
+    const lines = await new Promise((resolve, reject) => {
+      pending = { lines: [], until: okOrErr("UP"), resolve, timer: setTimeout(() => { pending = null; reject(new Error(t("keine Antwort auf {0}", "UP"))); }, 15000) };
+      sendLine(`UP ${file.size} ${b64text(path)}`).catch(e => { clearTimeout(pending && pending.timer); pending = null; reject(e); });
+    });
+    const [, , block, win] = check(lines, "UP").split(" ").map(Number);
+    let acked = 0, end = null, wake = null;
+    upSink = l => {
+      if (l.startsWith("ACK ")) { acked = +l.slice(4); onProgress(acked); }
+      else { if (l.startsWith("OK")) acked = file.size; end = l; }
+      if (wake) wake();
+    };
+    const wait = ms => new Promise(res => { const timer = setTimeout(res, ms); wake = () => { clearTimeout(timer); res(); }; });
+    const until = async cond => {       // 20 s ohne Lebenszeichen: aufgeben
+      while (!cond()) { const before = acked; await wait(20000); if (!cond() && acked === before) throw new Error("Zeit"); }
+    };
+    // Haengt das Geraet, kommt auch write() nicht zurueck
+    const send = bytes => { let ok = false, bad = null; writer.write(bytes).then(() => { ok = true; if (wake) wake(); }, e => { bad = e; if (wake) wake(); }); return until(() => ok || bad || end).then(() => { if (bad) throw bad; }); };
+    const abort = () => send(new Uint8Array([255, 255, 255, 255, 0, 0, 0, 0]));
+    try {
+      let off = 0;
+      while (off < file.size && !end) {
+        if (job.stop) { await abort(); break; }
+        const data = new Uint8Array(await file.slice(off, off + block).arrayBuffer());
+        const out = new Uint8Array(8 + data.length), v = new DataView(out.buffer);
+        v.setUint32(0, data.length, true); v.setUint32(4, crc32(data), true);
+        out.set(data, 8);
+        await send(out);
+        off += data.length;
+        await until(() => end || off - acked < win * block || job.stop);
+      }
+      await until(() => end);
+    } catch (e) {
+      // z. B. Datei nicht mehr lesbar: das Geraet wartet sonst noch auf Daten statt auf Befehle
+      if (!end && e.message !== "Zeit") await abort().then(() => until(() => end)).catch(() => {});
+      throw e;
+    } finally { upSink = null; }
+    if (!end.startsWith("OK")) throw new Error(end.split(" ").pop());
+  };
+  const p = chain.then(run, run);
+  chain = p.catch(() => {});
+  return p;
+}
+
+$("mpFiles").onchange = () => { if ($("mpFiles").files.length) $("mpDir").value = ""; $("mpFolderBox").style.display = ""; };
+$("mpDir").onchange = () => { if ($("mpDir").files.length) $("mpFiles").value = ""; $("mpFolderBox").style.display = $("mpDir").files.length ? "none" : ""; };
+$("btnMpLoad").onclick = () => loadMp3s().catch(e => msg("mpListMsg", e.message, false));
+$("btnMpStop").onclick = () => { if (mpJob) mpJob.stop = true; };
+$("btnMpUp").onclick = async () => {
+  const isMp3 = f => /\.mp3$/i.test(f.name) && !f.name.startsWith(".") && f.size > 0;
+  const whole = [...$("mpDir").files].filter(isMp3), folder = $("mpFolder").value.split("/");
+  let list = whole.length ? whole.map(f => ({ f, path: mpPath(f.webkitRelativePath.split("/").slice(0, -1), f.name) }))
+    : [...$("mpFiles").files].filter(isMp3).map(f => ({ f, path: mpPath(folder, f.name) }));
+  if (!list.length) { msg("mpMsg", t("Bitte zuerst MP3-Dateien auswählen."), false); return; }
+  if (mpJob) return;
+  let finish;
+  const job = mpJob = { stop: false, done: new Promise(r => (finish = r)) };
+  $("btnMpUp").disabled = true;
+  $("btnMpStop").style.display = "";
+  $("mpProg").style.display = "block";
+  $("mpProg").value = 0;
+  try {
+    await loadMp3s();
+    if (!mp3s) throw new Error(t("Die Firmware kennt noch keine MP3s. Bitte neue Firmware flashen."));
+    if (mpCard.state !== "ok") throw new Error(mpCard.state);
+    // Was schon in gleicher Groesse da ist, ueberspringen: so geht es nach einem Abbruch weiter
+    const have = new Map(mp3s.map(x => [x.path.toLowerCase(), x.size]));
+    const total = list.length;
+    list = list.filter(x => have.get(x.path.toLowerCase()) !== x.f.size);
+    const old = list.filter(x => have.has(x.path.toLowerCase()));
+    if (old.length && !confirm(t("{0} MP3s mit gleichem Namen sind schon auf der Karte. Ersetzen?", old.length))) throw new Error("abgebrochen");
+    list.sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }));
+    const bytes = list.reduce((n, x) => n + x.f.size, 0);
+    if (bytes / 1048576 > mpCard.free - 2) throw new Error("voll");
+    const t0 = performance.now();
+    let before = 0;
+    for (let i = 0; i < list.length; i++) {
+      await mpSend(list[i].path, list[i].f, job, got => {
+        const sum = before + got, s = (performance.now() - t0) / 1000, left = Math.ceil((bytes - sum) / (sum / s) / 60);
+        $("mpProg").value = sum / bytes;
+        msg("mpMsg", t("{0} von {1} · {2} · noch etwa {3} Min.", i + 1, list.length, mpMB(sum), left));
+      });
+      before += list[i].f.size;
+      if (job.stop && i + 1 < list.length) throw new Error("abgebrochen");
+    }
+    const s = (performance.now() - t0) / 1000;
+    msg("mpMsg", list.length ? t("Fertig: {0} MP3s, {1} in {2} s ({3} KB/s).", list.length, mpMB(bytes), Math.round(s), Math.round(bytes / 1024 / s)) : t("Alle {0} MP3s sind schon auf der Karte.", total));
+    $("mpFiles").value = $("mpDir").value = "";
+    $("mpFolderBox").style.display = "";
+  } catch (e) { msg("mpMsg", mpError(e.message), false); }
+  mpJob = null;
+  finish();
+  $("btnMpUp").disabled = false;
+  $("btnMpStop").style.display = "none";
+  $("mpProg").style.display = "none";
+  if (port) await loadMp3s().catch(() => {});
+};
+
 $("btnMemLoad").onclick = async () => { try { $("memText").value = await readFile("gedaechtnis.txt"); setBase("memText"); msg("memMsg", ""); } catch (e) { msg("memMsg", e.message, false); } };
 $("btnMemSave").onclick = async () => { try { await writeFile("gedaechtnis.txt", textBytes($("memText").value)); setBase("memText"); msg("memMsg", t("Gespeichert.")); } catch (e) { msg("memMsg", e.message, false); } };
 $("btnListLoad").onclick = async () => { try { $("listText").value = await readFile("liste.txt"); setBase("listText"); msg("listMsg", ""); } catch (e) { msg("listMsg", e.message, false); } };
@@ -1804,6 +2072,7 @@ async function loadAll() {
   await loadSkills().catch(e => msg("skillMsg", e.message, false));
   await loadReminders().catch(() => {});
   await loadPics().catch(e => msg("picListMsg", e.message, false));
+  await loadMp3s().catch(e => msg("mpListMsg", e.message, false));
 }
 
 // ---- Firmware (esptool-js) ----
@@ -1847,6 +2116,7 @@ let flashing = false;
 async function flash(getParts, msgId, progId) {
   if (flashing) return;
   if (!("serial" in navigator)) { $("noSerial").style.display = "block"; return; }
+  if (mpJob && !confirm(t("Es werden gerade MP3s übertragen. Trotzdem trennen?"))) return;
   if (isDirty() && !confirm(t("Es gibt ungespeicherte Änderungen. Trotzdem trennen?\nBeim nächsten Verbinden werden die Werte vom Gerät neu geladen."))) return;
   // Zuerst das Geraet waehlen: das erlaubt der Browser nur direkt nach dem Klick
   let p = port || (emptyDevice ? lastPort : null);

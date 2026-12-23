@@ -33,6 +33,7 @@
 #include "console.h"
 #include "lock.h"
 #include "reset.h"
+#include "mp3.h"
 
 static const char *TAG = "main";
 
@@ -55,9 +56,16 @@ static void on_rt_state(rt_state_t st, const char *info)
     xQueueSend(s_ev, &e, pdMS_TO_TICKS(100));
 }
 
+// Der Spieler hat aufgehoert und statt der Uhr eine Meldung gezeigt: die bleibt kurz stehen
+static void mp3_hold(void)
+{
+    if (!mp3_active()) s_hold_until = ui_is_idle() ? 0 : time(NULL) + 15;
+}
+
 static void start_session(void)
 {
     if (rt_active()) return;
+    if (mp3_playing() || console_uploading()) return;   // dann hoert er nicht zu
     browse_end();
     if (tools_quiet_active()) return;
     if (tools_alarm_active()) { tools_alarm_dismiss(); return; }
@@ -104,13 +112,19 @@ static void handle_rt(const ev_t *e)
         case RT_ENDED:
             usage_save();
             if (tools_quiet_active()) {
+                mp3_after_session(true);
+                mp3_stop();
                 wake_set_listening(false);
                 ui_quiet(tools_quiet_until_hour());
+            } else if (mp3_after_session(rt_user_ended())) {
+                s_hold_until = 0;
+                mp3_hold();
             } else if (rt_user_ended()) {
                 // Per Taste oder "Danke" beendet: direkt zum Startbildschirm
                 tools_timer_hide();
                 s_hold_until = 0;
-                ui_idle();
+                if (mp3_active()) mp3_show();
+                else ui_idle();
             } else {
                 // Antwort oder Anzeige noch eine Weile stehen lassen
                 if (!rt_widget_this_turn() && rt_last_answer()[0]) ui_answer(rt_last_answer(), false);
@@ -123,6 +137,7 @@ static void handle_rt(const ev_t *e)
             }
             break;
         case RT_FAILED:
+            mp3_after_session(true);
             ui_error(e->info[0] ? e->info : T("Die Verbindung ist fehlgeschlagen.", "The connection failed.", "La conexión ha fallado.", "La connexion a échoué.", "La connessione non è riuscita."));
             audio_tone(TONE_ERROR);
             s_hold_until = time(NULL) + 20;
@@ -189,6 +204,8 @@ static void power_off(void)
 {
     ESP_LOGI(TAG, "Ausschalten");
     if (rt_active()) rt_stop();
+    console_upload_abort();
+    mp3_stop();            // merkt sich die Stelle
     audio_stop();
     audio_tone(TONE_BYE);
     usage_save();
@@ -230,6 +247,7 @@ static int reset_combo(void)
         if (s >= RESET_HOLD_S) factory_reset();   // kehrt nicht zurueck
         if (s > shown) {
             if (!shown && rt_active()) rt_stop();
+            if (!shown) { console_upload_abort(); mp3_pause(); }
             shown = s;
             ui_reset_countdown(RESET_HOLD_S - s);
         }
@@ -280,6 +298,7 @@ void app_main(void)
     bool cfg_ok = config_load();
     skills_init();     // beim ersten Start Beispielskill anlegen
     pics_reload();     // Namen der eigenen Bilder
+    mp3_init();        // MP3s auf der SD-Karte, falls eine steckt
     cal_init();        // Termine aus dem Zwischenspeicher
     console_start();   // Konfigurationsseite ueber USB, auch ohne gueltige Einstellungen
     if (!cfg_ok) {
@@ -339,13 +358,20 @@ void app_main(void)
         }
         ui_tick();   // lange Antworten weiterblaettern
         console_poll();   // Befehle von der Konfigurationsseite
+        bool screen_free = !rt_active() && !tools_alarm_active() && !tools_timer_visible() && !console_uploading() &&
+                           time(NULL) >= s_hold_until;
+        if (mp3_active()) {
+            mp3_tick(time(NULL), screen_free);
+            mp3_hold();
+        }
 
         // Obere Taste (BOOT):
         //  kurz:  hat die Antwort mehrere Seiten, naechste Seite. Auf dem
         //         Startbildschirm: Termine, Einkaufsliste, Todo-Liste, dann die letzte
         //         Anzeige und jeweils die davor (bei Antworten erst deren Seiten).
         //         Zeigt der Bilderrahmen ein Bild: zurueck zur Uhr. Sonst wie lang.
-        //  lang (ab 0,6 s): auf dem Startbildschirm eine Frage starten,
+        //         Laufen MP3s: Pause und weiter.
+        //  lang (ab 0,6 s): MP3s beenden; auf dem Startbildschirm eine Frage starten,
         //         sonst abbrechen und zurueck zum Startbildschirm.
         bool btn = gpio_get_level(PIN_BTN_BOOT);
         int64_t t_us = esp_timer_get_time();
@@ -364,6 +390,7 @@ void app_main(void)
                 tools_timer_hide();
                 s_hold_until = 0;
                 if (tools_quiet_active()) ui_quiet(tools_quiet_until_hour());
+                else if (mp3_active()) mp3_show();
                 else ui_idle();
             }
             continue;
@@ -376,7 +403,11 @@ void app_main(void)
         if (!btn_prev && btn && btn_down_us) {
             if (!btn_long_done) {
                 bool quiet = rt_active() || tools_alarm_active() || tools_quiet_active();
-                if (s_browse >= 0 && !quiet) {
+                if (mp3_active() && !quiet) {
+                    s_hold_until = 0;
+                    mp3_toggle();
+                    mp3_hold();
+                } else if (s_browse >= 0 && !quiet) {
                     // Beim Blaettern im Verlauf: erst die Seiten, dann die Anzeige davor
                     if (!ui_answer_last_page() && ui_answer_next_page()) {
                         audio_tone(TONE_CLICK);
@@ -407,18 +438,22 @@ void app_main(void)
         }
         if (home_press) {
             browse_end();
-            if (rt_active()) {
+            if (console_uploading()) {
+                // nichts: die Einrichtungsseite schickt gerade MP3s
+            } else if (rt_active()) {
                 audio_stop();
                 audio_tone(TONE_CLICK);
                 rt_stop();            // RT_ENDED zeigt dann den Startbildschirm
             } else if (tools_alarm_active() || tools_quiet_active() || !ui_is_idle()) {
-                if (tools_alarm_active()) tools_alarm_dismiss();
+                if (tools_alarm_active()) tools_alarm_dismiss();   // eine Geschichte bleibt in der Pause
+                else mp3_stop();
                 if (tools_quiet_active()) { tools_quiet_clear(); wake_set_listening(true); }
                 audio_stop();
                 audio_tone(TONE_CLICK);
                 tools_timer_hide();
                 s_hold_until = 0;
-                ui_idle();
+                if (mp3_active()) mp3_show();
+                else ui_idle();
             } else {
                 start_session();
             }
@@ -440,11 +475,11 @@ void app_main(void)
             last_tick = now;
             bool session = rt_active();
             tools_tick(session);
-            cal_tick(now, session);    // Kalender im Hintergrund laden
+            cal_tick(now, session || mp3_playing());    // Kalender im Hintergrund laden
             ui_departures_tick(now);   // Minuten der Abfahrtstafel herunterzaehlen
             // Neue Anzeigen erst nach dem Gespraech speichern: Schreiben in den Flash haelt
             // kurz alles an, was aus dem Flash laeuft, und das soll die Ansage nicht stoeren
-            if (!session) ui_history_flush();
+            if (!session && !mp3_playing()) ui_history_flush();
 
             // Akku alle 10 s messen; bei 15 % einmal warnen, bei 2 % ausschalten
             static bool low_warned = false;
@@ -453,7 +488,7 @@ void app_main(void)
                 if (battery_present()) {
                     int pct = battery_percent();
                     if (pct <= 2 && !session) power_off();
-                    if (pct <= 15 && !low_warned && !session) {
+                    if (pct <= 15 && !low_warned && !session && !mp3_playing()) {
                         low_warned = true;
                         audio_tone(TONE_LIMIT);
                         ui_low_battery(pct);
@@ -465,7 +500,8 @@ void app_main(void)
             if (!tools_quiet_active() && !session) wake_set_listening(true);
             struct tm t;
             localtime_r(&now, &t);
-            bool idle_ok = !session && !tools_alarm_active() && !tools_timer_visible() && !tools_quiet_active();
+            bool idle_ok = !session && !tools_alarm_active() && !tools_timer_visible() && !tools_quiet_active() &&
+                           !mp3_active() && !console_uploading();
             if (!idle_ok || now < s_hold_until) idle_min = 0;
             if (idle_ok && now >= s_hold_until && (t.tm_min != last_min || s_hold_until)) {
                 last_min = t.tm_min;

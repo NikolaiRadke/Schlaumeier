@@ -100,6 +100,10 @@ bool ui_answer_last_page(void);  // Antwort steht auf der letzten Seite (oder ha
 void ui_show_timer(const char *name, int remaining_s, int total_s);
 void ui_show_alarm(const char *title, const char *text);
 void ui_show_usage(void);
+// MP3-Spieler: Geschichte, Stueck n von total, Spielzeit und Fortschritt des Stuecks (Promille)
+void ui_show_player(const char *title, const char *track, int n, int total, int secs, int permille, bool paused);
+bool ui_player_visible(void);
+void ui_upload(void);            // Einrichtungsseite schickt gerade MP3s
 
 // true, solange eine Visualisierung aus dieser Antwort stehen bleiben soll
 bool ui_widget_active(void);

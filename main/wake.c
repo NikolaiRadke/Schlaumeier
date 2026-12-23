@@ -33,6 +33,8 @@ static volatile bool s_streaming = false;
 static bool s_mww = false;          // eigenes Wake Word aktiv
 static bool s_was_off = true;       // zuhoeren war aus: Erkenner neu aufwaermen
 
+static volatile bool s_pause, s_feed_idle, s_fetch_idle;
+
 static void feed_task(void *arg)
 {
     int chunk = s_afe->get_feed_chunksize(s_data);
@@ -40,6 +42,8 @@ static void feed_task(void *arg)
     int16_t *buf = heap_caps_malloc(chunk * ch * sizeof(int16_t), MALLOC_CAP_INTERNAL);
     ESP_LOGI(TAG, "Frontend: %d Samples x %d Kanaele", chunk, ch);
     for (;;) {
+        s_feed_idle = s_pause;
+        if (s_pause) { vTaskDelay(pdMS_TO_TICKS(20)); continue; }
         if (audio_read(buf, chunk) == chunk) s_afe->feed(s_data, buf);
         else vTaskDelay(1);
     }
@@ -48,8 +52,10 @@ static void feed_task(void *arg)
 static void fetch_task(void *arg)
 {
     for (;;) {
+        s_fetch_idle = s_pause;
+        if (s_pause) { s_was_off = true; vTaskDelay(pdMS_TO_TICKS(20)); continue; }
         afe_fetch_result_t *res = s_afe->fetch(s_data);
-        if (!res || res->ret_value == ESP_FAIL) continue;
+        if (!res || res->ret_value == ESP_FAIL || s_pause) continue;
         bool listen = s_listening && !s_streaming;
         if (s_mww) {
             // Eigenes Wort: das aufbereitete Signal (Echo und Rauschen gefiltert) pruefen
@@ -106,6 +112,20 @@ bool wake_init(wake_cb_t on_wake, stream_cb_t on_audio)
     xTaskCreatePinnedToCore(feed_task, "afe_feed", 4096, NULL, 6, NULL, 0);
     xTaskCreatePinnedToCore(fetch_task, "afe_fetch", 6144, NULL, 6, NULL, 1);
     return true;
+}
+
+bool wake_ready(void) { return s_data != NULL; }
+
+void wake_pause(bool on)
+{
+    if (!s_data || on == s_pause) return;
+    if (on) {
+        s_pause = true;
+        for (int i = 0; i < 50 && !s_feed_idle; i++) vTaskDelay(pdMS_TO_TICKS(10));
+    } else {
+        if (s_fetch_idle && s_feed_idle) s_afe->reset_buffer(s_data);   // alten Ton vergessen
+        s_pause = false;
+    }
 }
 
 void wake_set_listening(bool on) { s_listening = on; }

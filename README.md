@@ -12,7 +12,7 @@ in between: the device sits in your Wi-Fi and talks directly to the AI provider 
 wake word, no audio leaves the device.
 
 🆕 What's new?  
-* **22.12.2026** First public version.  
+* **23.12.2026** Plays audio stories and music from an SD card.  
       -- More news? Check the [newsblog](NEWS.md).  
 
 ## What it does
@@ -27,6 +27,7 @@ wake word, no audio leaves the device.
 | **Bus and train** | Departures for your home stops, via [Transitous](https://transitous.org) |
 | **Pictures** | Photos from Wikipedia, your own pictures, and a picture frame when idle |
 | **Everyday helpers** | Timers, reminders, lists, weather, notes ("Remember that ...") |
+| **Stories and music** | Plays MP3s from an optional SD card and remembers where you left off |
 | **Skills** | Teach it something new with a small text file, no programming |
 | **Cost control** | Daily question limit and monthly cost on the display |
 | **Parental controls** | Child-friendly answers, web search and Wikipedia photos can be blocked, settings locked |
@@ -43,6 +44,8 @@ Display, conversation and setup page are available in German, English, Spanish, 
 | Answer | Weather | Departures |
 | <img src="doku/bilder/timer.png" alt="Timer" width="240"> | <img src="doku/bilder/photo.png" alt="Photo" width="240"> | <img src="doku/bilder/usage.png" alt="Usage" width="240"> |
 | Timer | Photo | Cost |
+| <img src="doku/bilder/player.png" alt="MP3 player" width="240"> | | |
+| MP3 player | | |
 
 ## Hardware
 
@@ -50,8 +53,7 @@ Display, conversation and setup page are available in German, English, Spanish, 
   does not work.
 - A small **speaker** for the MX1.25 connector
 - Optional: a **LiPo battery**. The charge level is shown at the top right.
-
-An SD card is not needed.
+- Optional: a **microSD card** for [MP3s](#stories-and-music), formatted as FAT32. Everything else works without it.
 
 You also need an **API key** from one of these providers. Setting a spending limit there is a good idea.
 
@@ -121,6 +123,21 @@ All three are on the **Protection** tab.
 - A **factory reset** deletes all settings and data, but not the firmware. Forgot the password? Hold both buttons for
   10 seconds; the display counts down.
 
+### Stories and music
+
+With an SD card inside, Schlaumeier plays MP3s. The card is only used for that, settings and notes stay in the flash.
+
+1. Use a microSD card with **FAT32**. Cards up to 32 GB usually come that way, larger ones have to be reformatted.
+   Insert it while Schlaumeier is switched off.
+2. Open the **MP3** tab of the setup page, choose files or a whole folder and load them onto the card. The tab also
+   lists what is on the card and deletes it. For large collections a card reader is faster: create a folder `mp3` on
+   the card and copy everything into it.
+3. Say "Play the Town Musicians of Bremen", "Continue the story" or "What can you play?".
+
+Each subfolder of `mp3` is one story, its files play in the order of their names. Files directly in `mp3` stand on
+their own. While playing, Schlaumeier does **not** listen: press the top button briefly to pause and resume, hold it to
+stop. While paused, you can talk to it as usual. Timers and reminders pause the story.
+
 ## Operation
 
 | | |
@@ -128,8 +145,8 @@ All three are on the **Protection** tab.
 | **Ask something** | "Hi ESP" ("Hallo ESP" in German), or hold the top button |
 | **Follow-up** | Just keep talking after the beep, for about 8 seconds |
 | **Finish** | "Thanks" or "Bye", or say nothing |
-| **Top button, short** | Next page: appointments, lists, last displays; also turns the pages of long answers |
-| **Top button, long** | Stop, switch off an alarm, back to the home screen |
+| **Top button, short** | Next page: appointments, lists, last displays; also turns the pages of long answers. MP3s: pause and resume |
+| **Top button, long** | Stop, also MP3s, switch off an alarm, back to the home screen |
 | **Bottom button, 1 second** | Switch off. Press it again to switch on. |
 | **Both buttons, 10 seconds** | Factory reset with a countdown. Let go to cancel. |
 
@@ -182,7 +199,8 @@ files on the setup page. This part is still experimental.
 | `main/ui.c`, `main/gfx.c`, `main/epd.c` | Screens, graphics, e-paper driver |
 | `main/lang.h` | Languages; texts are written as `T(de, en, es, fr, it)` |
 | `main/cal.c`, `main/transit.c`, `main/weather.c`, `main/image.c`, `main/pics.c` | Calendar, departures, weather, pictures |
-| `main/console.c` | USB protocol of the setup page |
+| `main/mp3.c`, `main/mp3file.c`, `main/card.c` | MP3 player, decoding, SD card |
+| `main/console.c`, `main/upload.c` | USB protocol of the setup page, receiving MP3s |
 | `tools/` | Setup page, font and logo generators |
 | `doku/` | Guides; `doku/quelle/bauen.sh` draws the screens on a PC and builds the manual |
 
@@ -202,6 +220,7 @@ Schlaumeier is free and open source. If you like it, a coffee keeps it going:
 - **Wake words "Hallo ESP" and "Hi ESP":** [ESP-SR](https://github.com/espressif/esp-sr) by Espressif, whose license
   only allows use on Espressif chips
 - **Image decoding:** [stb_image](https://github.com/nothings/stb) (public domain)
+- **MP3 decoding:** [minimp3](https://github.com/lieff/minimp3) (CC0)
 - **Fonts:** display bitmaps from DejaVu Sans (DejaVu fonts license); Nunito on the setup page and in the manual
   ([SIL OFL](doku/quelle/fonts/OFL.txt)); banner lettering drawn from Lilita One (SIL OFL)
 - **Data:** [Open-Meteo](https://open-meteo.com) (CC BY 4.0), [Transitous](https://transitous.org),

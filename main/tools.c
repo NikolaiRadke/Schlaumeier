@@ -22,6 +22,7 @@
 #include "skills.h"
 #include "cal.h"
 #include "pics.h"
+#include "mp3.h"
 
 #define TIMETABLE_TXT T("Ich schaue auf den Fahrplan…", "Checking the timetable…", "Miro el horario…", "Je regarde les horaires…", "Guardo l’orario…")
 
@@ -214,6 +215,9 @@ cJSON *tools_definitions(void)
     // Eigene Bilder nur, wenn welche hochgeladen sind
     cJSON *pt = pics_tool();
     if (pt) cJSON_AddItemToArray(t, pt);
+    // MP3s nur, wenn eine Karte mit welchen steckt
+    cJSON *mt = mp3_tool();
+    if (mt) cJSON_AddItemToArray(t, mt);
     return t;
 }
 
@@ -317,6 +321,7 @@ static void check_reminders(void)
             fired = true;
             s_alarm = true;
             s_alarm_since = now;
+            mp3_pause();         // die Geschichte wartet
             ui_show_alarm(T("Erinnerung", "Reminder", "Recordatorio", "Rappel", "Promemoria"), bar + 1);
             audio_tone(TONE_ALARM);
             continue;
@@ -339,6 +344,7 @@ bool tools_tick(bool session_active)
             s_timer_end = 0;
             s_alarm = true;
             s_alarm_since = now;
+            mp3_pause();
             ui_show_alarm(T("Timer", "Timer", "Temporizador", "Minuteur", "Timer"), s_timer_name[0] ? s_timer_name : T("Die Zeit ist um!", "Time’s up!", "¡Se acabó el tiempo!", "C’est l’heure !", "Tempo scaduto!"));
             audio_tone(TONE_ALARM);
         } else if (!session_active && !s_timer_hidden) {
@@ -687,6 +693,8 @@ char *tools_execute(const char *name, const char *args_json, bool *end_session, 
         out = cal_tool_run(a, widget);
     } else if (!strcmp(name, "eigenes_bild")) {
         out = pics_tool_run(str(a, "name"), widget);
+    } else if (!strcmp(name, "abspielen")) {
+        out = mp3_tool_run(a, end_session, widget);
     } else if (!strcmp(name, "liste")) {
         out = t_liste(a, widget);
     } else if (!strcmp(name, "verbrauch")) {

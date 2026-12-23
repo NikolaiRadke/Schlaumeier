@@ -14,6 +14,7 @@
 #include "skills.h"
 #include "cal.h"
 #include "pics.h"
+#include "card.h"
 
 #define HIST_MAX 10          // 5 Wortwechsel
 #define HIST_TEXT 400
@@ -124,7 +125,7 @@ static int rules_de(char *b, size_t cap, const char *pers)
         "- Keine Aufzählungszeichen, keine Formatierung, keine Emojis: alles, was du sagst, wird vorgelesen.\n"
         "- Wenn eine Anzeige hilft (eine Zahl, eine kurze Liste, Schritte, ein Link, ein Vergleich), "
         "rufe zeige_an auf und sag dazu nur das Wesentliche. Aber nie, wenn ein anderes Werkzeug "
-        "(abfahrten, wetter, bild, eigenes_bild, liste, termine, verbrauch, timer) schon etwas anzeigt: das würde es überdecken.\n"
+        "(abfahrten, wetter, bild, eigenes_bild, liste, termine, verbrauch, timer, abspielen) schon etwas anzeigt: das würde es überdecken.\n"
         "- Für Wetterfragen rufe wetter auf; das Display zeigt das Wetter dann von selbst.\n"
         "- Will jemand ein Bild oder Foto sehen (\"Zeig mir …\", \"Wie sieht … aus?\"), rufe bild auf. "
         "Findet sich keins, sag das kurz.\n"
@@ -153,7 +154,7 @@ static int rules_en(char *b, size_t cap, const char *pers)
         "- No bullet points, no formatting, no emojis: everything you say is read aloud.\n"
         "- If a display helps (a number, a short list, steps, a link, a comparison), "
         "call zeige_an and only say the essentials. But never when another tool "
-        "(abfahrten, wetter, bild, eigenes_bild, liste, termine, verbrauch, timer) already shows something: it would cover it.\n"
+        "(abfahrten, wetter, bild, eigenes_bild, liste, termine, verbrauch, timer, abspielen) already shows something: it would cover it.\n"
         "- For weather questions call wetter; the display then shows the weather by itself.\n"
         "- If someone wants to see a picture or photo (\"Show me ...\", \"What does ... look like?\"), call bild. "
         "If there is none, say so briefly.\n"
@@ -255,6 +256,12 @@ char *memory_build_instructions(void)
             "nimm eigenes_bild, sonst bild.\n",
             "- The user has saved pictures of their own (family, pets, ...). If the request matches a name in eigenes_bild, "
             "use eigenes_bild, otherwise bild.\n"));
+    if (card_tracks())
+        n += snprintf(b + n, cap - n, "%s", M(
+            "- Auf der Speicherkarte sind Hörgeschichten oder Musik. Will jemand etwas hören (\"Spiel ...\", \"weiter\", \"Was kannst du abspielen?\"), "
+            "rufe abspielen auf. Erzähl die Geschichte nicht selbst.\n",
+            "- The memory card holds audio stories or music. If someone wants to listen to something (\"Play ...\", \"continue\", \"What can you play?\"), "
+            "call abspielen. Don't tell the story yourself.\n"));
     if (n >= (int)cap) n = cap - 1;
     char *sk = skills_summary();
     if (sk) n += snprintf(b + n, cap - n, "%s", sk);
