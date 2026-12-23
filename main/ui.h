@@ -48,6 +48,32 @@ typedef struct {
     dep_row_t r[DEP_ROWS];
 } dep_board_t;
 
+// Verbindung von Tuer zu Tuer
+#define ROUTE_LEGS 8
+#define ROUTE_TRIPS 3
+typedef struct {
+    char line[10];          // leer = zu Fuss
+    char from[48], to[48];  // Haltestellen
+    char dest[48];          // Richtung
+    char track[8];          // Gleis, sonst leer
+    time_t dep, arr;        // mit Verspaetung
+    int delay;              // Minuten Verspaetung bei der Abfahrt, -1 = keine Echtzeitdaten
+} route_leg_t;
+
+typedef struct {
+    time_t dep, arr;        // Aufbruch und Ankunft
+    int n;                  // Teilstrecken; kurze Wege zwischen Bahnsteigen fehlen
+    int transfers;
+    route_leg_t leg[ROUTE_LEGS];
+} route_trip_t;
+
+typedef struct {
+    char from[48], to[48];
+    bool arrive;            // Ankunftszeit vorgegeben: spaeteste Abfahrt zuerst
+    int n;
+    route_trip_t trip[ROUTE_TRIPS];
+} route_t;
+
 void ui_init(void);
 void ui_boot(const char *msg);
 void ui_idle(void);
@@ -83,6 +109,7 @@ void ui_show_bars(const char *title, const char **labels, const float *values, i
 void ui_show_qr(const char *title, const char *content);
 void ui_show_weather(const wx_t *w);
 void ui_show_departures(const dep_board_t *b, int n);   // 1 bis 3 Haltestellen
+void ui_show_route(const route_t *r);   // die erste Verbindung ausfuehrlich, die anderen als Zeiten
 void ui_departures_tick(time_t now);   // jede Sekunde: Minuten der Abfahrtstafel herunterzaehlen
 void dep_format_when(dep_row_t *r, time_t now);   // r->when aus r->t: "jetzt", "3 min", "17:45"
 

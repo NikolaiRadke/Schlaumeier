@@ -108,6 +108,9 @@ static void apply(const char *key, const char *val)
         g_cfg.bilderrahmen = m < 0 ? 0 : m > 120 ? 120 : m;
     }
     else if (!strcasecmp(key, "HALTESTELLEN") || !strcasecmp(key, "HALTESTELLE")) copy(g_cfg.haltestellen, sizeof(g_cfg.haltestellen), val);
+    else if (!strcasecmp(key, "HEIM_ADRESSE")) copy(g_cfg.heim_adresse, sizeof(g_cfg.heim_adresse), val);
+    else if (!strcasecmp(key, "HEIM_LAT")) g_cfg.heim_lat = strtof(val, NULL);
+    else if (!strcasecmp(key, "HEIM_LON")) g_cfg.heim_lon = strtof(val, NULL);
     else if (!strcasecmp(key, "SUCHMODELL")) copy(g_cfg.suchmodell, sizeof(g_cfg.suchmodell), val);
     else ESP_LOGW(TAG, "unbekannter Eintrag: %s", key);
 }
@@ -355,6 +358,8 @@ static char *dump_text(void)
         g_cfg.wakeword, g_cfg.bilderrahmen,
         g_cfg.kinder ? "an" : "aus", g_cfg.kinder_suche ? "an" : "aus", g_cfg.kinder_bilder ? "an" : "aus");
     if (n < cap && g_cfg.haltestellen[0]) n += snprintf(t + n, cap - n, "HALTESTELLEN=%s\n", g_cfg.haltestellen);
+    if (n < cap && g_cfg.heim_adresse[0])
+        n += snprintf(t + n, cap - n, "HEIM_ADRESSE=%s\nHEIM_LAT=%.5f\nHEIM_LON=%.5f\n", g_cfg.heim_adresse, g_cfg.heim_lat, g_cfg.heim_lon);
     if (n < cap && g_cfg.persoenlichkeit[0]) n += snprintf(t + n, cap - n, "PERSOENLICHKEIT=%s\n", g_cfg.persoenlichkeit);
     for (int i = 0; i < CAL_N && n < cap; i++) {
         if (g_cal.name[i][0]) n += snprintf(t + n, cap - n, "KALENDER%d_NAME=%s\n", i + 1, g_cal.name[i]);

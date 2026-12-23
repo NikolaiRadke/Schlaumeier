@@ -27,6 +27,18 @@ static void dump(const char *name){
 static void row(dep_row_t *r, const char *line, const char *dest, int min, time_t now){
   memset(r,0,sizeof(*r)); strcpy(r->line,line); strcpy(r->dest,dest); r->t = now + min*60 + 10; dep_format_when(r, now);
 }
+static void leg(route_trip_t *t, const char *line, const char *from, const char *to, int dep, int arr){
+  route_leg_t *l=&t->leg[t->n++]; memset(l,0,sizeof(*l)); strcpy(l->line,line); strcpy(l->from,from); strcpy(l->to,to); l->delay=-1; l->dep=t->dep+dep*60; l->arr=t->dep+arr*60;
+  t->arr=l->arr;
+}
+// Beispiel: vom Alexanderplatz zum Zoo
+static void route(const char *to, const char *out){
+  static route_t r; memset(&r,0,sizeof(r)); strcpy(r.to,to); r.n=3;
+  struct tm d={.tm_year=126,.tm_mon=11,.tm_mday=23,.tm_hour=16,.tm_min=4,.tm_isdst=-1};
+  for(int i=0;i<3;i++) r.trip[i].dep=mktime(&d)+i*600;
+  leg(&r.trip[0],"","","",0,4); leg(&r.trip[0],"S5","S+U Alexanderplatz Bhf","S+U Zoologischer Garten Bhf",4,16); leg(&r.trip[0],"","","",16,20);
+  ui_show_route(&r); dump(out);
+}
 static void photo(const char *path, const char *title, const char *out){
   FILE *f=fopen(path,"rb"); int w,h; if(!f||fscanf(f,"P5 %d %d 255",&w,&h)!=2) return; fgetc(f);
   uint8_t *g=malloc(w*h); fread(g,1,w*h,f); fclose(f); ui_show_image(title,g,w,h); dump(out); free(g);
@@ -51,6 +63,7 @@ static void english(void){
   dep_board_t b[1]; memset(b,0,sizeof b); strcpy(b[0].name,"Alexanderplatz"); b[0].n=4;
   row(&b[0].r[0],"M4","Falkenberg",2,now); row(&b[0].r[1],"M5","Hohenschönhausen",6,now); row(&b[0].r[2],"M2","Heinersdorf",9,now); row(&b[0].r[3],"M6","Hellersdorf",14,now);
   ui_show_departures(b,1); dump("en_departures");
+  route("Zoo","en_route");
   ui_show_player("Town Musicians of Bremen","2 The robbers' house",2,3,754,560,false); dump("en_player");
 }
 int main(){
@@ -79,6 +92,7 @@ int main(){
   row(&b[1].r[0],"M1","Rosenthal Nord",3,now); row(&b[1].r[1],"M4","Falkenberg",7,now);
   row(&b[1].r[2],"M5","Zingster Str.",11,now); row(&b[1].r[3],"M1","Niederschönhausen",16,now);
   ui_show_departures(b,2); dump("abfahrten");
+  route("Zoo","verbindung");
   photo("katze.pgm","Katze","bild");
   ui_limit(); dump("limit");
   ui_quiet(7); dump("ruhe");

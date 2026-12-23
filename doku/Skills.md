@@ -75,6 +75,7 @@ In den Anweisungen kannst du die eingebauten Werkzeuge beim Namen nennen:
 | `liste` | Einkaufs- oder Todo-Liste ändern |
 | `merke` / `vergiss` | sich dauerhaft etwas merken oder es vergessen |
 | `wetter`, `abfahrten` | Wetter oder Abfahrten von Bus und Bahn |
+| `verbindung` | Weg mit Bus und Bahn von Tür zu Tür |
 | `suche` | im Internet nachschlagen (wenn die Suche eingeschaltet ist) |
 
 Beispiel: „Zeig jede Aufgabe mit zeige_an auf dem Display.“ oder „Stell am Ende mit timer einen Timer über zwei Minuten.“

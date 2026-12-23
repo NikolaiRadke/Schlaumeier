@@ -31,6 +31,8 @@ typedef struct {
     bool rueckfrage;       // nach der Antwort ohne Wake Word weiterreden, Standard: an
     int bilderrahmen;      // Minuten: so lange stehen Uhr und eigene Bilder abwechselnd, 0 = aus, Standard 5
     char haltestellen[200]; // Heimat-Haltestellen fuer Abfahrten, mit ; getrennt (hoechstens 3)
+    char heim_adresse[96];  // Start fuer die Verbindungssuche, nur Anzeige; gesucht wird mit den Koordinaten
+    float heim_lat, heim_lon;   // beide 0 = nicht gesetzt
     bool kinder;           // Kindersicherung, Standard: aus
     bool kinder_suche;     // Websuche trotz Kindersicherung, Standard: aus
     bool kinder_bilder;    // Wikipedia-Fotos trotz Kindersicherung, Standard: aus

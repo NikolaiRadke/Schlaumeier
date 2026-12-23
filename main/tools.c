@@ -55,6 +55,14 @@ static const char *TOOLS_JSON_DE =
   "\"haltestelle\":{\"type\":\"string\",\"description\":\"Name der Haltestelle, ausserhalb des eigenen Orts mit Stadt, z. B. 'Hamburg Dammtor'. Leer lassen fuer die Heimat-Haltestellen.\"},"
   "\"linie\":{\"type\":\"string\",\"description\":\"Nur diese Linie, z. B. 'M4' oder '255'. Sonst weglassen.\"}"
  "}}},"
+"{\"type\":\"function\",\"name\":\"verbindung\","
+ "\"description\":\"Sucht eine Verbindung mit Bus und Bahn von Tuer zu Tuer, mit Fusswegen und Umstiegen. Fuer 'Wie komme ich zu ...?' oder 'Wann muss ich los?'. Zeigt sie auf dem Display.\","
+ "\"parameters\":{\"type\":\"object\",\"properties\":{"
+  "\"nach\":{\"type\":\"string\",\"description\":\"Ziel: Haltestelle, Adresse oder Ort, mit Stadt, wenn ausserhalb. 'zuhause' fuer die Heimatadresse.\"},"
+  "\"von\":{\"type\":\"string\",\"description\":\"Start. Weglassen fuer zuhause, auch bei 'ab hier'.\"},"
+  "\"zeit\":{\"type\":\"string\",\"description\":\"Lokale Zeit JJJJ-MM-TT HH:MM. Weglassen fuer jetzt.\"},"
+  "\"ankunft\":{\"type\":\"boolean\",\"description\":\"true, wenn man zu dieser Zeit da sein will\"}"
+ "},\"required\":[\"nach\"]}},"
 "{\"type\":\"function\",\"name\":\"merke\","
  "\"description\":\"Merkt sich dauerhaft eine Information ueber den Nutzer oder seinen Alltag.\","
  "\"parameters\":{\"type\":\"object\",\"properties\":{\"notiz\":{\"type\":\"string\"}},\"required\":[\"notiz\"]}},"
@@ -79,9 +87,9 @@ static const char *TOOLS_JSON_DE =
 "{\"type\":\"function\",\"name\":\"einstellung\","
  "\"description\":\"Aendert eine Einstellung des Geraets dauerhaft. stimme: eine von alloy, ash, ballad, cedar, coral, echo, marin, sage, shimmer, verse (gilt ab dem naechsten Gespraech). "
  "persoenlichkeit: ein Satz, wie du sein sollst (ab dem naechsten Gespraech). ort: Stadt fuer Wetter und Suche. suche: an, zuruf oder aus. ruhe_bis: Stunde 0-23 fuer den Ruhemodus. rueckfrage: an oder aus (ohne Wake Word weiterreden). "
- "haltestellen: Heimat-Haltestellen fuer Abfahrten, mehrere mit Semikolon getrennt (hoechstens 3). "
+ "haltestellen: Heimat-Haltestellen fuer Abfahrten, mehrere mit Semikolon getrennt (hoechstens 3). heimatadresse: Strasse, Hausnummer und Ort, Start fuer verbindung. "
  "Tageslimit und Budget koennen nicht per Sprache geaendert werden.\","
- "\"parameters\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"enum\":[\"stimme\",\"persoenlichkeit\",\"ort\",\"suche\",\"ruhe_bis\",\"rueckfrage\",\"haltestellen\"]},\"wert\":{\"type\":\"string\"}},\"required\":[\"name\",\"wert\"]}},"
+ "\"parameters\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"enum\":[\"stimme\",\"persoenlichkeit\",\"ort\",\"suche\",\"ruhe_bis\",\"rueckfrage\",\"haltestellen\",\"heimatadresse\"]},\"wert\":{\"type\":\"string\"}},\"required\":[\"name\",\"wert\"]}},"
 "{\"type\":\"function\",\"name\":\"ruhe\","
  "\"description\":\"Schaltet Mikrofon und Wake Word aus, bis zu einer Stunde (Standard: morgen frueh). Danach endet das Gespraech.\","
  "\"parameters\":{\"type\":\"object\",\"properties\":{\"bis_stunde\":{\"type\":\"integer\",\"description\":\"0 bis 23\"}}}}"
@@ -112,6 +120,14 @@ static const char *TOOLS_JSON_EN =
   "\"haltestelle\":{\"type\":\"string\",\"description\":\"Name of the stop, with the city if outside the home town, e.g. 'Hamburg Dammtor'. Leave empty for the home stops.\"},"
   "\"linie\":{\"type\":\"string\",\"description\":\"Only this line, e.g. 'M4' or '255'. Otherwise omit.\"}"
  "}}},"
+"{\"type\":\"function\",\"name\":\"verbindung\","
+ "\"description\":\"Finds a door-to-door connection by bus and train, with walks and changes. For 'How do I get to ...?' or 'When do I have to leave?'. Shows it on the display.\","
+ "\"parameters\":{\"type\":\"object\",\"properties\":{"
+  "\"nach\":{\"type\":\"string\",\"description\":\"Destination: stop, address or place, with the city if elsewhere. 'home' for the home address.\"},"
+  "\"von\":{\"type\":\"string\",\"description\":\"Start. Omit for home, also for 'from here'.\"},"
+  "\"zeit\":{\"type\":\"string\",\"description\":\"Local time YYYY-MM-DD HH:MM. Omit for now.\"},"
+  "\"ankunft\":{\"type\":\"boolean\",\"description\":\"true if the user wants to arrive by that time\"}"
+ "},\"required\":[\"nach\"]}},"
 "{\"type\":\"function\",\"name\":\"merke\","
  "\"description\":\"Permanently remembers a piece of information about the user or their daily life.\","
  "\"parameters\":{\"type\":\"object\",\"properties\":{\"notiz\":{\"type\":\"string\"}},\"required\":[\"notiz\"]}},"
@@ -136,9 +152,9 @@ static const char *TOOLS_JSON_EN =
 "{\"type\":\"function\",\"name\":\"einstellung\","
  "\"description\":\"Permanently changes a device setting. stimme (voice): one of alloy, ash, ballad, cedar, coral, echo, marin, sage, shimmer, verse (from the next conversation). "
  "persoenlichkeit (personality): one sentence describing how you should be (from the next conversation). ort: city for weather and search. suche (web search): an, zuruf (only on request) or aus. ruhe_bis: hour 0-23 for quiet mode. rueckfrage: an or aus (keep talking without the wake word). "
- "haltestellen: home stops for departures, several separated by semicolons (at most 3). "
+ "haltestellen: home stops for departures, several separated by semicolons (at most 3). heimatadresse: street, number and city, the start for verbindung. "
  "The daily limit, the budget and the language cannot be changed by voice.\","
- "\"parameters\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"enum\":[\"stimme\",\"persoenlichkeit\",\"ort\",\"suche\",\"ruhe_bis\",\"rueckfrage\",\"haltestellen\"]},\"wert\":{\"type\":\"string\"}},\"required\":[\"name\",\"wert\"]}},"
+ "\"parameters\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"enum\":[\"stimme\",\"persoenlichkeit\",\"ort\",\"suche\",\"ruhe_bis\",\"rueckfrage\",\"haltestellen\",\"heimatadresse\"]},\"wert\":{\"type\":\"string\"}},\"required\":[\"name\",\"wert\"]}},"
 "{\"type\":\"function\",\"name\":\"ruhe\","
  "\"description\":\"Turns off the microphone and wake word until a given hour (default: tomorrow morning). The conversation then ends.\","
  "\"parameters\":{\"type\":\"object\",\"properties\":{\"bis_stunde\":{\"type\":\"integer\",\"description\":\"0 to 23\"}}}}"
@@ -513,6 +529,21 @@ static char *t_einstellung(const cJSON *a)
         if (strlen(wert) < 3) return strdup(M("{\"fehler\":\"zu kurz\"}", "{\"error\":\"too short\"}"));
         bool ok = config_set("HALTESTELLEN", wert);
         snprintf(buf, sizeof(buf), "{\"ok\":%s}", ok ? "true" : "false");
+    } else if (!strcmp(name, "heimatadresse")) {
+        float lat, lon;
+        char found[64], la[16], lo[16];
+        if (strlen(wert) < 5 || !transit_geocode(wert, &lat, &lon, found, sizeof(found)))
+            return strdup(M("{\"fehler\":\"Adresse nicht gefunden. Frag nach Strasse, Hausnummer und Ort.\"}", "{\"error\":\"address not found. Ask for street, number and city.\"}"));
+        snprintf(la, sizeof(la), "%.5f", lat);
+        snprintf(lo, sizeof(lo), "%.5f", lon);
+        const char *k[] = { "HEIM_ADRESSE", "HEIM_LAT", "HEIM_LON" }, *v[] = { wert, la, lo };
+        bool ok = config_set_many(k, v, 3);
+        cJSON *o = cJSON_CreateObject();
+        cJSON_AddBoolToObject(o, "ok", ok);
+        cJSON_AddStringToObject(o, M("gefunden", "found"), found);
+        char *out = cJSON_PrintUnformatted(o);
+        cJSON_Delete(o);
+        return out;
     } else if (!strcmp(name, "ruhe_bis")) {
         int h = atoi(wert);
         if (h < 0 || h > 23) return strdup(M("{\"fehler\":\"Stunde 0 bis 23\"}", "{\"error\":\"hour 0 to 23\"}"));
@@ -615,6 +646,37 @@ static char *t_abfahrten(const cJSON *a, bool *widget)
     return out;
 }
 
+static char *t_verbindung(const cJSON *a, bool *widget)
+{
+    static EXT_RAM_BSS_ATTR route_t r;
+    static EXT_RAM_BSS_ATTR char txt[2400];
+    const char *from = str(a, "von"), *to = str(a, "nach"), *zeit = str(a, "zeit");
+    time_t when = 0;
+    int y, mo, d, h, mi;
+    if (sscanf(zeit, "%d-%d-%d%*[ T]%d:%d", &y, &mo, &d, &h, &mi) == 5) {
+        struct tm t = { .tm_year = y - 1900, .tm_mon = mo - 1, .tm_mday = d, .tm_hour = h, .tm_min = mi, .tm_isdst = -1 };
+        when = mktime(&t);
+    }
+    char err[160];
+    cJSON *o = cJSON_CreateObject();
+    if (!from[0] && !transit_has_home()) {
+        cJSON_AddStringToObject(o, M("fehler", "error"), M("Keine Heimatadresse eingestellt. Frag, wo es losgeht. Festlegen geht auf der Einrichtungsseite oder mit einstellung heimatadresse.",
+            "No home address set. Ask where to start. It can be saved on the setup page or with einstellung heimatadresse."));
+    } else if (!transit_route(from, to, when, cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(a, "ankunft")), &r, err, sizeof(err))) {
+        cJSON_AddStringToObject(o, M("fehler", "error"), err);
+    } else {
+        ui_show_route(&r);
+        *widget = true;
+        transit_describe_route(&r, txt, sizeof(txt));
+        cJSON_AddStringToObject(o, M("verbindungen", "connections"), txt);
+        cJSON_AddStringToObject(o, M("hinweis", "note"), M("Die erste Verbindung steht schon auf dem Display, ruf NICHT zeige_an auf. Sag nur kurz: wann los, welche Linie von welcher Haltestelle, wo umsteigen, wann da.",
+            "The first connection is already on the display, do NOT call zeige_an. Only say briefly: when to leave, which line from which stop, where to change, when they arrive."));
+    }
+    char *out = cJSON_PrintUnformatted(o);
+    cJSON_Delete(o);
+    return out;
+}
+
 bool tools_replay_departures(const char *stop, const char *line)
 {
     ui_face(FACE_THINKING, TIMETABLE_TXT);
@@ -633,7 +695,9 @@ bool tools_replay_departures(const char *stop, const char *line)
 
 char *tools_execute(const char *name, const char *args_json, bool *end_session, bool *widget)
 {
-    ESP_LOGI(TAG, "Werkzeug %s(%s)", name, args_json ? args_json : "");
+    // Die Adresse gehoert nicht ins Log, das wird auch mal weitergegeben
+    bool priv = args_json && strstr(args_json, "heimatadresse");
+    ESP_LOGI(TAG, "Werkzeug %s(%s)", name, priv ? "heimatadresse" : args_json ? args_json : "");
     cJSON *a = cJSON_Parse(args_json && args_json[0] ? args_json : "{}");
     if (!a) a = cJSON_CreateObject();
     char *out = NULL;
@@ -741,6 +805,9 @@ char *tools_execute(const char *name, const char *args_json, bool *end_session, 
     } else if (!strcmp(name, "abfahrten")) {
         ui_face(FACE_THINKING, TIMETABLE_TXT);
         out = t_abfahrten(a, widget);
+    } else if (!strcmp(name, "verbindung")) {
+        ui_face(FACE_THINKING, TIMETABLE_TXT);
+        out = t_verbindung(a, widget);
     } else if (!strcmp(name, "suche")) {
         ui_face(FACE_THINKING, T("Ich schaue nach…", "Let me check…", "Voy a mirar…", "Je regarde…", "Controllo…"));
         static EXT_RAM_BSS_ATTR char answer[1200];

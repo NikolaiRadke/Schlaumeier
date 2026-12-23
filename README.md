@@ -24,7 +24,7 @@ wake word, no audio leaves the device.
 | **Web search** | Looks things up when a question needs current information |
 | **Home screen** | Clock, date, appointments, shopping and to-do list, questions and cost |
 | **Calendar** | Reads up to five iCal addresses (Google, Nextcloud, iCloud, Outlook, waste collection) |
-| **Bus and train** | Departures for your home stops, via [Transitous](https://transitous.org) |
+| **Bus and train** | Departures for your home stops and connections from door to door ("How do I get to the zoo?"), via [Transitous](https://transitous.org) |
 | **Pictures** | Photos from Wikipedia, your own pictures, and a picture frame when idle |
 | **Everyday helpers** | Timers, reminders, lists, weather, notes ("Remember that ...") |
 | **Stories and music** | Plays MP3s from an optional SD card and remembers where you left off |
@@ -44,8 +44,8 @@ Display, conversation and setup page are available in German, English, Spanish, 
 | Answer | Weather | Departures |
 | <img src="doku/bilder/timer.png" alt="Timer" width="240"> | <img src="doku/bilder/photo.png" alt="Photo" width="240"> | <img src="doku/bilder/usage.png" alt="Usage" width="240"> |
 | Timer | Photo | Cost |
-| <img src="doku/bilder/player.png" alt="MP3 player" width="240"> | | |
-| MP3 player | | |
+| <img src="doku/bilder/player.png" alt="MP3 player" width="240"> | <img src="doku/bilder/route.png" alt="Connection" width="240"> | |
+| MP3 player | Connection | |
 
 ## Hardware
 
@@ -101,7 +101,8 @@ deletes them.
 1. Connect Schlaumeier via USB and open [`tools/schlaumeier.html`](tools/schlaumeier.html) from the downloaded folder
    in **Chrome** or **Edge**.
 2. Click **Connect** and choose the language at the top.
-3. Enter Wi-Fi and API key under **Settings**, and your town under **Place and dates**.
+3. Enter Wi-Fi and API key under **Settings**, and your town under **Place and dates**. Add your home address there
+   if you want connections from your door.
 4. **Save settings** and restart Schlaumeier.
 
 | | |
@@ -176,7 +177,9 @@ is what counts.
 
 - The wake word is recognised on the chip. Audio is only sent after the wake word or a press of the button.
 - After that, your voice goes to the AI provider you chose, together with the last exchanges and your notes.
-- Weather and place search use Open-Meteo, departures Transitous, pictures Wikipedia.
+- Weather and place search use Open-Meteo, timetables Transitous, pictures Wikipedia.
+- The home address is optional and stays on the device. When you ask for a connection, its coordinates and your
+  destination go to Transitous.
 - Wi-Fi password and API keys are stored **unencrypted** in the flash. Whoever has the device can read them.
 
 ## Your own wake word
