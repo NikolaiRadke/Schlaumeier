@@ -13,6 +13,13 @@
 //   @SM DELETE datei          -> Datei loeschen (nur Wake-Word-Dateien, Skills und Bilder)
 //   @SM LIST skills|bilder    -> FILE <name> ... END LIST <n>
 //   @SM REBOOT
+//   @SM LOCK                  -> @SM OK LOCK <Passwort gesetzt> <offen> <Pause in s>
+//   @SM LOGIN passwort        -> OK LOGIN, ERR LOGIN falsch <Pause>, ERR LOGIN warten <Pause>
+//   @SM PASSWORT neu          -> setzen, ohne neu: entfernen
+//   @SM RESET                 -> Werksreset
+//
+// Ist ein Passwort gesetzt, gehen vor LOGIN nur HELLO, QUIET, LOCK und REBOOT.
+// HELLO (neue Verbindung) sperrt wieder.
 //
 // Gelesen wird direkt aus dem USB-FIFO (ohne Treiber), damit die Log-Ausgabe
 // unveraendert bleibt und ohne angeschlossenen Rechner nichts blockiert.
@@ -43,6 +50,8 @@
 #include "battery.h"
 #include "net.h"
 #include "wake.h"
+#include "lock.h"
+#include "reset.h"
 #include "console.h"
 
 static const char *TAG = "konsole";
@@ -134,6 +143,7 @@ static const char *const KEYS[] = {
     "GEMINI_MODELL", "GEMINI_STIMME", "MISTRAL_MODELL", "MISTRAL_STIMME", "ORT", "ORT_LAT", "ORT_LON",
     "ZEITZONE", "TAGESLIMIT", "BUDGET_MONAT", "LAUTSTAERKE", "MIKRO_DB", "RUHE_BIS", "PERSOENLICHKEIT",
     "SUCHE", "SUCHMODELL", "RUECKFRAGE", "WAKEWORD", "HALTESTELLEN", "BILDERRAHMEN",
+    "KINDER", "KINDER_SUCHE", "KINDER_BILDER",
     "KALENDER1_NAME", "KALENDER1_URL", "KALENDER2_NAME", "KALENDER2_URL", "KALENDER3_NAME", "KALENDER3_URL",
     "KALENDER4_NAME", "KALENDER4_URL", "KALENDER5_NAME", "KALENDER5_URL", NULL
 };
@@ -187,6 +197,9 @@ static void cmd_get(void)
     reply_cfg("WAKEWORD", g_cfg.wakeword);
     reply_cfg("HALTESTELLEN", g_cfg.haltestellen);
     snprintf(v, sizeof(v), "%d", g_cfg.bilderrahmen); reply_cfg("BILDERRAHMEN", v);
+    reply_cfg("KINDER", g_cfg.kinder ? "an" : "aus");
+    reply_cfg("KINDER_SUCHE", g_cfg.kinder_suche ? "an" : "aus");
+    reply_cfg("KINDER_BILDER", g_cfg.kinder_bilder ? "an" : "aus");
     for (int i = 0; i < CAL_N; i++) {
         char k[24];
         snprintf(k, sizeof(k), "KALENDER%d_NAME", i + 1); reply_cfg(k, g_cal.name[i]);
@@ -351,13 +364,52 @@ static void cmd_list(const char *dir)
     reply("END LIST %d", n);
 }
 
+// ---- Passwort ---------------------------------------------------------------------
+static void cmd_login(const char *pw)
+{
+    int wait = lock_wait_s();
+    if (wait) { reply("ERR LOGIN warten %d", wait); return; }
+    if (lock_try(pw)) reply("OK LOGIN");
+    else reply("ERR LOGIN falsch %d", lock_wait_s());
+}
+
+static void cmd_password(const char *pw)
+{
+    size_t n = strlen(pw);
+    if (n && (n < LOCK_PW_MIN || n > LOCK_PW_MAX)) { reply("ERR PASSWORT Laenge"); return; }
+    if (lock_set(pw)) reply("OK PASSWORT %d", lock_is_set());
+    else reply("ERR PASSWORT Speicher");
+}
+
+static bool needs_login(const char *cmd)
+{
+    static const char *const FREE[] = { "HELLO", "QUIET", "LOCK", "LOGIN", "REBOOT", NULL };
+    if (lock_is_open()) return false;
+    for (int i = 0; FREE[i]; i++) if (!strcmp(cmd, FREE[i])) return false;
+    return true;
+}
+
 // ---- Ausfuehren -------------------------------------------------------------------
 static void execute(char *l)
 {
     char *cmd = l + 4, *arg = strchr(cmd, ' ');
     if (arg) *arg++ = 0;
     else arg = "";
-    if (!strcmp(cmd, "HELLO")) reply("HELLO Schlaumeier %s %s|%s", __DATE__, __TIME__, wake_word_name());
+    if (needs_login(cmd)) reply("ERR %s gesperrt", cmd);
+    else if (!strcmp(cmd, "HELLO")) {
+        lock_close();
+        pend_clear();
+        write_abort();
+        reply("HELLO Schlaumeier %s %s|%s", __DATE__, __TIME__, wake_word_name());
+    }
+    else if (!strcmp(cmd, "LOCK")) reply("OK LOCK %d %d %d", lock_is_set(), lock_is_open(), lock_wait_s());
+    else if (!strcmp(cmd, "LOGIN")) cmd_login(arg);
+    else if (!strcmp(cmd, "PASSWORT")) cmd_password(arg);
+    else if (!strcmp(cmd, "RESET")) {
+        reply("OK RESET");
+        vTaskDelay(pdMS_TO_TICKS(300));
+        factory_reset();
+    }
     else if (!strcmp(cmd, "QUIET")) {
         bool q = atoi(arg) != 0;
         esp_log_level_set("*", q ? ESP_LOG_WARN : ESP_LOG_INFO);

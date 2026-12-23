@@ -145,6 +145,16 @@ static const char *TOOLS_JSON_EN =
 
 static const char *voice_list(void);
 
+// Von der Kindersicherung gesperrt?
+static bool tool_blocked(const char *name)
+{
+    if (!g_cfg.kinder) return false;
+    if (!strcmp(name, "einstellung")) return true;
+    if (!strcmp(name, "suche")) return !strcasecmp(config_search_mode(), "aus");
+    if (!strcmp(name, "bild")) return !config_photos_allowed();
+    return false;
+}
+
 cJSON *tools_definitions(void)
 {
     cJSON *t = cJSON_Parse(M(TOOLS_JSON_DE, TOOLS_JSON_EN));
@@ -166,8 +176,8 @@ cJSON *tools_definitions(void)
         break;
     }
     // Websuche je nach Einstellung SUCHE: an, zuruf oder aus (Gemini hat die Google-Suche eingebaut)
-    if (strcasecmp(g_cfg.suche, "aus") && config_provider() != PROV_GEMINI) {
-        bool zuruf = !strcasecmp(g_cfg.suche, "zuruf");
+    if (strcasecmp(config_search_mode(), "aus") && config_provider() != PROV_GEMINI) {
+        bool zuruf = !strcasecmp(config_search_mode(), "zuruf");
         cJSON *s = cJSON_CreateObject();
         cJSON_AddStringToObject(s, "type", "function");
         cJSON_AddStringToObject(s, "name", "suche");
@@ -189,6 +199,11 @@ cJSON *tools_definitions(void)
         cJSON *req = cJSON_AddArrayToObject(p, "required");
         cJSON_AddItemToArray(req, cJSON_CreateString("anfrage"));
         cJSON_AddItemToArray(t, s);
+    }
+    // Kindersicherung: gesperrte Werkzeuge kennt das Modell gar nicht erst
+    for (int i = cJSON_GetArraySize(t) - 1; i >= 0; i--) {
+        const cJSON *n = cJSON_GetObjectItemCaseSensitive(cJSON_GetArrayItem(t, i), "name");
+        if (cJSON_IsString(n) && tool_blocked(n->valuestring)) cJSON_DeleteItemFromArray(t, i);
     }
     // Skills aus dem Speicher als eigenes Werkzeug
     cJSON *sk = skills_tool();
@@ -617,7 +632,11 @@ char *tools_execute(const char *name, const char *args_json, bool *end_session, 
     if (!a) a = cJSON_CreateObject();
     char *out = NULL;
 
-    if (!strcmp(name, "zeige_an")) {
+    if (tool_blocked(name)) {
+        // Auch wenn das Modell es trotzdem versucht (z. B. in einem laufenden Gespraech)
+        out = strdup(M("{\"fehler\":\"Durch die Kindersicherung gesperrt. Das aendern nur die Eltern auf der Einrichtungsseite.\"}",
+                       "{\"error\":\"Blocked by parental controls. Only the parents can change this on the setup page.\"}"));
+    } else if (!strcmp(name, "zeige_an")) {
         out = t_zeige_an(a, widget);
     } else if (!strcmp(name, "wetter")) {
         wx_t w;

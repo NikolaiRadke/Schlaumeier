@@ -659,7 +659,7 @@ static void gm_send_setup(void)
         cJSON_AddItemToArray(tools, fd);
         cJSON_Delete(defs);
     }
-    if (strcasecmp(g_cfg.suche, "aus")) {
+    if (strcasecmp(config_search_mode(), "aus")) {
         cJSON *gs = cJSON_CreateObject();
         cJSON_AddObjectToObject(gs, "googleSearch");
         cJSON_AddItemToArray(tools, gs);

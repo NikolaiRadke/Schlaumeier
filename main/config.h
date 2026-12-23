@@ -31,10 +31,17 @@ typedef struct {
     bool rueckfrage;       // nach der Antwort ohne Wake Word weiterreden, Standard: an
     int bilderrahmen;      // Minuten: so lange stehen Uhr und eigene Bilder abwechselnd, 0 = aus, Standard 5
     char haltestellen[200]; // Heimat-Haltestellen fuer Abfahrten, mit ; getrennt (hoechstens 3)
+    bool kinder;           // Kindersicherung, Standard: aus
+    bool kinder_suche;     // Websuche trotz Kindersicherung, Standard: aus
+    bool kinder_bilder;    // Wikipedia-Fotos trotz Kindersicherung, Standard: aus
     char wakeword[16];     // "eigenes" (falls hochgeladen, sonst eingebautes Wort passend zur Sprache), "hallo_esp", "hi_esp"
 } config_t;
 
 extern config_t g_cfg;
+
+// Was wirklich gilt, die Kindersicherung eingerechnet
+const char *config_search_mode(void);   // "an", "zuruf" oder "aus"
+bool config_photos_allowed(void);       // Wikipedia-Fotos
 
 // Kalender (ICS-Adressen), im PSRAM. Schluessel KALENDER1_NAME, KALENDER1_URL ... KALENDER5_URL
 #define CAL_N 5

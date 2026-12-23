@@ -29,6 +29,7 @@ wake word, no audio leaves the device.
 | **Everyday helpers** | Timers, reminders, lists, weather, notes ("Remember that ...") |
 | **Skills** | Teach it something new with a small text file, no programming |
 | **Cost control** | Daily question limit and monthly cost on the display |
+| **Parental controls** | Child-friendly answers, web search and Wikipedia photos can be blocked, settings locked |
 
 Display, conversation and setup page are available in German, English, Spanish, French and Italian.
 
@@ -93,6 +94,17 @@ deletes them.
 Passwords, keys and calendar addresses are never read back from the device. The page occupies the USB port, so
 disconnect it before you run `idf.py flash`.
 
+### Parental controls, password and factory reset
+
+All three are on the **Protection** tab.
+
+- **Parental controls** make Schlaumeier answer in a child-friendly way. Web search and Wikipedia photos are blocked
+  unless you allow them, and settings can no longer be changed by voice. The blocks are enforced by the firmware. The
+  tone of the answers is up to the AI model, which follows the rules most of the time, but not with certainty.
+- A **password** locks the setup page. It does not encrypt anything (see [Privacy](#privacy)).
+- A **factory reset** deletes all settings and data, but not the firmware. Forgot the password? Hold both buttons for
+  10 seconds; the display counts down.
+
 ## Operation
 
 | | |
@@ -103,6 +115,7 @@ disconnect it before you run `idf.py flash`.
 | **Top button, short** | Next page: appointments, lists, last displays; also turns the pages of long answers |
 | **Top button, long** | Stop, switch off an alarm, back to the home screen |
 | **Bottom button, 1 second** | Switch off. Press it again to switch on. |
+| **Both buttons, 10 seconds** | Factory reset with a countdown. Let go to cancel. |
 
 Try: "What's the weather tomorrow?", "Set a timer for 7 minutes for the eggs", "Put coffee on the list", "Remind me
 tomorrow at 9 about the dentist", "Show me a picture of a robin", "When does the next tram leave?", "What did you

@@ -710,6 +710,31 @@ void ui_low_battery(int pct)
     end();
 }
 
+// Werksreset per Tasten: Warnung mit Countdown
+void ui_reset_countdown(int s)
+{
+    s_widget = false;
+    begin();
+    title_bar(T("Werksreset", "Factory reset", "Restablecer", "Réinitialiser", "Ripristino"));
+    gfx_text_box(&font_text, 4, 34, 192, 60, T("Gleich vergesse ich alles: WLAN, Keys, Notizen, Bilder.", "I’m about to forget everything: Wi-Fi, keys, notes, pictures.", "Voy a olvidarlo todo: wifi, claves, notas, imágenes.", "Je vais tout oublier : Wi-Fi, clés, notes, images.", "Sto per dimenticare tutto: Wi-Fi, chiavi, note, immagini."), ALIGN_CENTER, true, BLACK);
+    char num[8];
+    snprintf(num, sizeof(num), "%d", s);
+    gfx_text_aligned(&font_big, 98, num, ALIGN_CENTER, BLACK);
+    gfx_text_box(&font_text, 4, 160, 192, 38, T("Loslassen bricht ab.", "Let go to cancel.", "Suelta para cancelar.", "Relâche pour annuler.", "Lascia per annullare."), ALIGN_CENTER, true, BLACK);
+    end();
+}
+
+void ui_reset_running(void)
+{
+    s_widget = false;
+    begin();
+    s_pending_full = true;
+    title_bar(T("Werksreset", "Factory reset", "Restablecer", "Réinitialiser", "Ripristino"));
+    draw_face(FACE_SLEEPING, 100, 80, 62);
+    gfx_text_box(&font_text, 4, 128, 192, 72, T("Ich vergesse gerade alles. Bitte nicht ausschalten.", "I’m forgetting everything. Please don’t switch me off.", "Lo estoy olvidando todo. No me apagues, por favor.", "J’oublie tout. Ne m’éteins pas, s’il te plaît.", "Sto dimenticando tutto. Non spegnermi, per favore."), ALIGN_CENTER, true, BLACK);
+    end();
+}
+
 // Vor dem Ausschalten: grosses schlafendes Gesicht, bleibt auf dem E-Paper stehen
 void ui_sleep(void)
 {

@@ -83,6 +83,7 @@ int main(){
   ui_quiet(7); dump("ruhe");
   ui_error("Keine Verbindung. Versuch es gleich noch mal."); dump("fehler");
   ui_low_battery(14); dump("akku");
+  ui_reset_countdown(7); dump("werksreset"); ui_reset_running(); dump("werksreset_laeuft");
   ui_sleep(); dump("gutenacht");
   english();
   return 0;

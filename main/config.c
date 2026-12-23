@@ -58,6 +58,11 @@ static void defaults(void)
     copy(g_cfg.wakeword, sizeof(g_cfg.wakeword), "eigenes");
 }
 
+static bool on_value(const char *val)
+{
+    return strcasecmp(val, "aus") && strcasecmp(val, "nein") && strcmp(val, "0") && val[0];
+}
+
 static void apply(const char *key, const char *val)
 {
     int kn = 0;
@@ -95,6 +100,9 @@ static void apply(const char *key, const char *val)
     else if (!strcasecmp(key, "WAKEWORD")) copy(g_cfg.wakeword, sizeof(g_cfg.wakeword),
         strcasestr(val, "hallo") ? "hallo_esp" : strcasestr(val, "hi") ? "hi_esp" : "eigenes");
     else if (!strcasecmp(key, "RUECKFRAGE")) g_cfg.rueckfrage = strcasecmp(val, "aus") && strcasecmp(val, "nein") && strcmp(val, "0");
+    else if (!strcasecmp(key, "KINDER")) g_cfg.kinder = on_value(val);
+    else if (!strcasecmp(key, "KINDER_SUCHE")) g_cfg.kinder_suche = on_value(val);
+    else if (!strcasecmp(key, "KINDER_BILDER")) g_cfg.kinder_bilder = on_value(val);
     else if (!strcasecmp(key, "BILDERRAHMEN")) {   // Minuten oder "aus"
         int m = atoi(val);
         g_cfg.bilderrahmen = m < 0 ? 0 : m > 120 ? 120 : m;
@@ -285,6 +293,16 @@ done:
     return g_cfg.wlan_ssid[0] && config_active_key()[0];
 }
 
+const char *config_search_mode(void)
+{
+    return g_cfg.kinder && !g_cfg.kinder_suche ? "aus" : g_cfg.suche;
+}
+
+bool config_photos_allowed(void)
+{
+    return !g_cfg.kinder || g_cfg.kinder_bilder;
+}
+
 provider_t config_provider(void)
 {
     if (!strcmp(g_cfg.anbieter, "gemini") || !strcmp(g_cfg.anbieter, "google")) return PROV_GEMINI;
@@ -328,12 +346,14 @@ static char *dump_text(void)
         "SPRACHE=%s\nWLAN_SSID=%s\nWLAN_PASSWORT=%s\nANBIETER=%s\nOPENAI_KEY=%s\nGEMINI_KEY=%s\nMISTRAL_KEY=%s\n"
         "GEMINI_STIMME=%s\nGEMINI_MODELL=%s\nMISTRAL_STIMME=%s\nMISTRAL_MODELL=%s\nORT=%s\nORT_LAT=%.4f\nORT_LON=%.4f\n"
         "MODELL=%s\nSTIMME=%s\nZEITZONE=%s\nTAGESLIMIT=%d\nBUDGET_MONAT=%.2f\nLAUTSTAERKE=%d\nMIKRO_DB=%d\n"
-        "RUHE_BIS=%d\nSUCHE=%s\nSUCHMODELL=%s\nRUECKFRAGE=%s\nWAKEWORD=%s\nBILDERRAHMEN=%d\n",
+        "RUHE_BIS=%d\nSUCHE=%s\nSUCHMODELL=%s\nRUECKFRAGE=%s\nWAKEWORD=%s\nBILDERRAHMEN=%d\n"
+        "KINDER=%s\nKINDER_SUCHE=%s\nKINDER_BILDER=%s\n",
         g_cfg.sprache, g_cfg.wlan_ssid, g_cfg.wlan_pass, g_cfg.anbieter, g_cfg.openai_key, g_cfg.gemini_key, g_cfg.mistral_key,
         g_cfg.gemini_stimme, g_cfg.gemini_modell, g_cfg.mistral_stimme, g_cfg.mistral_modell, g_cfg.ort_name, g_cfg.ort_lat, g_cfg.ort_lon,
         g_cfg.modell, g_cfg.stimme, g_cfg.zeitzone, g_cfg.tageslimit, g_cfg.budget_monat, g_cfg.lautstaerke,
         g_cfg.mikro_db, g_cfg.ruhe_bis_stunde, g_cfg.suche, g_cfg.suchmodell, g_cfg.rueckfrage ? "an" : "aus",
-        g_cfg.wakeword, g_cfg.bilderrahmen);
+        g_cfg.wakeword, g_cfg.bilderrahmen,
+        g_cfg.kinder ? "an" : "aus", g_cfg.kinder_suche ? "an" : "aus", g_cfg.kinder_bilder ? "an" : "aus");
     if (n < cap && g_cfg.haltestellen[0]) n += snprintf(t + n, cap - n, "HALTESTELLEN=%s\n", g_cfg.haltestellen);
     if (n < cap && g_cfg.persoenlichkeit[0]) n += snprintf(t + n, cap - n, "PERSOENLICHKEIT=%s\n", g_cfg.persoenlichkeit);
     for (int i = 0; i < CAL_N && n < cap; i++) {

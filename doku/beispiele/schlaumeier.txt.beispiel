@@ -41,3 +41,6 @@ ORT_LON=9.73
 # SUCHE=an               (an: sucht selbst bei aktuellen/konkreten Fragen; zuruf: nur auf Bitte; aus)
 # SUCHMODELL=gpt-6-luna   (Modell fuer die Websuche, ca. 1 Cent pro Suche)
 # PERSOENLICHKEIT=Du bist ein kleiner, freundlicher, etwas vorlauter Besserwisser mit Augenzwinkern.
+# KINDER=aus             (an: Kindersicherung, kindgerechte Antworten, Einstellungen nicht per Sprache)
+# KINDER_SUCHE=aus       (an: Websuche trotz Kindersicherung erlauben)
+# KINDER_BILDER=aus      (an: Wikipedia-Fotos trotz Kindersicherung erlauben)
