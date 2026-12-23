@@ -74,7 +74,7 @@ You don't need to install anything, a browser is enough:
 3. Continue with step 3 of the [setup](#setup).
 
 If the board is not in the list, switch it off, unplug the USB cable, hold the top button and plug the cable back in.
-You update the same way later on, under **Wake word and firmware**. Your settings are kept.
+When there is a newer version, the page tells you as soon as you connect. You install it with one click. Your settings are kept.
 
 The ready-made firmware listens for "Hallo ESP" and "Hi ESP". For [your own wake word](#your-own-wake-word) you have to
 build it yourself, for licensing reasons.

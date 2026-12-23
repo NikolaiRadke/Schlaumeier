@@ -3,7 +3,7 @@
 // (WebSerial im Browser). Jede Zeile beginnt mit "@SM ", damit Seite und
 // Geraet sie zwischen den Log-Zeilen erkennen. Antworten ebenso.
 //
-//   @SM HELLO                 -> @SM HELLO Schlaumeier <Datum> <Wake Word>
+//   @SM HELLO                 -> @SM HELLO Schlaumeier <Datum>|<Wake Word>|<Version aus version.txt>
 //   @SM QUIET 1|0             -> Log leiser stellen (nur Warnungen) bzw. wieder normal
 //   @SM GET                   -> @SM CFG SCHLUESSEL=Wert ... @SM END GET
 //   @SM SET SCHLUESSEL=Wert   -> vormerken; @SM SAVE schreibt alle auf einmal
@@ -41,6 +41,7 @@
 #include "freertos/queue.h"
 #include "freertos/idf_additions.h"
 #include "cal.h"
+#include "esp_app_desc.h"
 #include "esp_log.h"
 #include "esp_heap_caps.h"
 #include "esp_system.h"
@@ -612,7 +613,7 @@ static void execute(char *l)
         lock_close();
         pend_clear();
         write_abort();
-        reply("HELLO Schlaumeier %s %s|%s", __DATE__, __TIME__, wake_word_name());
+        reply("HELLO Schlaumeier %s %s|%s|%s", __DATE__, __TIME__, wake_word_name(), esp_app_get_description()->version);
     }
     else if (!strcmp(cmd, "LOCK")) reply("OK LOCK %d %d %d", lock_is_set(), lock_is_open(), lock_wait_s());
     else if (!strcmp(cmd, "LOGIN")) cmd_login(arg);

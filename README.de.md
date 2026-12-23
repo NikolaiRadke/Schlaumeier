@@ -54,7 +54,7 @@ Du musst nichts installieren, ein Browser reicht:
 3. Mach beim [Einrichten](#einrichten) mit Schritt 3 weiter.
 
 Steht das Board nicht in der Liste, schalte es aus, zieh das USB-Kabel ab, halte die obere Taste gedrückt und steck das
-Kabel wieder ein. Neue Versionen spielst du später genauso auf, unter **Wake Word und Firmware**. Deine Einstellungen
+Kabel wieder ein. Gibt es später eine neuere Version, sagt es dir die Seite beim Verbinden, und du spielst sie mit einem Klick auf. Deine Einstellungen
 bleiben erhalten.
 
 Die fertige Firmware hört auf „Hallo ESP“ und „Hi ESP“. Für ein eigenes Wake Word musst du sie aus Lizenzgründen selbst
