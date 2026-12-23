@@ -2143,6 +2143,41 @@ async function downloadFirmware() {
   }));
 }
 
+// Neustart nach dem Aufspielen. loader.after("hard_reset") aus esptool-js 0.7.1 nimmt RTS nur
+// zurueck, ohne es vorher zu setzen, und bewirkt nichts. Darum hier wie in esptool.py.
+async function restartChip(loader, transport) {
+  const OPTION1 = 0x6000812C, STRAP = 0x60004038, WDT = 0x60008098, WDT_KEY = 0x600080B0;
+  let held = false;
+  try {
+    await loader.writeReg(OPTION1, 0, 1);                       // nicht noch einmal in den Bootloader
+    held = !(await loader.readReg(STRAP) & 8);
+  } catch (e) { log("[flash] " + (e.message || e)); }
+  if (held) {
+    // Mit gedrueckter Taste eingesteckt: das merkt sich der Chip ueber einen Reset per USB
+    // hinweg. Nur der Watchdog startet ihn dann richtig neu.
+    log("[flash] Neustart per Watchdog");
+    await loader.writeReg(WDT_KEY, 0x50D83AA1);
+    await loader.writeReg(WDT + 4, 2000);
+    await loader.writeReg(WDT, ((1 << 31) | (5 << 28) | (1 << 8) | 2) >>> 0);
+    await loader.writeReg(WDT_KEY, 0).catch(() => {});          // evtl. ist er da schon weg
+  } else {
+    log("[flash] Neustart per RTS");
+    await transport.setRTS(true);
+    await new Promise(r => setTimeout(r, 100));
+    await transport.setRTS(false).catch(() => {});
+  }
+}
+// Nach dem Neustart kann sich das Geraet am USB neu anmelden, evtl. als neuer Port
+async function reopen(p) {
+  const end = Date.now() + 30000;
+  while (Date.now() < end) {
+    const others = (await navigator.serial.getPorts()).filter(x => x !== p && x.getInfo().usbVendorId === USB.filters[0].usbVendorId);
+    for (const q of [p, ...others]) if (await openPort(q, 6).catch(() => false)) return true;
+    await new Promise(r => setTimeout(r, 1500));
+  }
+  return false;
+}
+
 let flashing = false;
 // getParts(esptool) liefert [{ data, address }]
 async function flash(getParts, msgId, progId) {
@@ -2185,20 +2220,20 @@ async function flash(getParts, msgId, progId) {
         prog.value = (before + parts[idx].data.length * (all ? written / all : 1)) / total;
       },
     });
-    await loader.after("hard_reset");
+    await restartChip(loader, transport);
     prog.value = 1;
     done = true;
   } catch (e) {
     msg(msgId, t("Fehler: {0}", e.message || e), false);
     log("[flash] " + (e.stack || e.message || e));
   }
-  if (transport) { try { await transport.disconnect(); } catch {} }
+  if (transport) { try { await Promise.race([transport.disconnect(), new Promise(r => setTimeout(r, 3000))]); } catch {} }
   if (done) {
     // Der erste Start dauert laenger: dabei wird der Speicher angelegt
     emptyDevice = false;
     msg(msgId, t("Aufgespielt. Der Schlaumeier startet …"));
     await new Promise(r => setTimeout(r, 4000));
-    const ok = await openPort(p, 12).catch(() => false);
+    const ok = await reopen(p);
     if (ok) msg(msgId, t("Fertig."));
     else {
       emptyDevice = false;
