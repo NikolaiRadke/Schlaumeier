@@ -2,6 +2,7 @@
 
 ## 2026
 
+* **23.12.2026** 1.0: The first release.
 * **23.12.2026** 0.9.2: Finds connections from door to door ("How do I get to the zoo?"), starting at your home address.
 * **23.12.2026** Version numbers, starting with 0.9.1. The setup page tells you when there is new firmware.
 * **23.12.2026** Plays audio stories and music from an optional SD card. You load the MP3s onto it on the setup page.
