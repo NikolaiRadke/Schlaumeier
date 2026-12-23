@@ -43,9 +43,26 @@ Bilder findest du in der [englischen Fassung](README.md#what-it-looks-like) und 
 
 Eine SD-Karte braucht er nicht.
 
-## Bauen und flashen
+## Aufspielen
 
-Ein fertiges Image gibt es noch nicht. Du brauchst
+Du musst nichts installieren, ein Browser reicht:
+
+1. Lade dieses Repo herunter (**Code → Download ZIP**), entpack es und öffne `tools/schlaumeier.html` am Rechner in
+   **Chrome** oder **Edge**.
+2. Schließ das Board per USB an und klick auf **Firmware aufspielen**. Die Seite lädt die fertige Firmware aus diesem
+   Repo, prüft sie und schreibt sie auf das Board.
+3. Mach beim [Einrichten](#einrichten) mit Schritt 3 weiter.
+
+Steht das Board nicht in der Liste, schalte es aus, zieh das USB-Kabel ab, halte die obere Taste gedrückt und steck das
+Kabel wieder ein. Neue Versionen spielst du später genauso auf, unter **Wake Word und Firmware**. Deine Einstellungen
+bleiben erhalten.
+
+Die fertige Firmware hört auf „Hallo ESP“ und „Hi ESP“. Für ein eigenes Wake Word musst du sie aus Lizenzgründen selbst
+bauen.
+
+## Selbst bauen
+
+Du brauchst
 [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s3/get-started/index.html) **5.5** (getestet mit
 5.5.1):
 

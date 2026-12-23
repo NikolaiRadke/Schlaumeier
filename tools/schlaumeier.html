@@ -94,6 +94,10 @@
   .welcome { column-span: all; display: none; align-items: center; gap: 18px; background: #fff; border: 2px dashed var(--accent);
              border-radius: var(--radius); padding: 18px 22px; }
   .disabled-all .welcome { display: flex; }
+  .offline { display: none !important; }
+  .disabled-all .offline { display: block !important; }
+  .disabled-all #tab-start section:not(.offline) { display: none; }
+  .attention { border-color: var(--coral); box-shadow: 0 0 0 4px rgba(242,122,94,.22); }
   #loginBox { display: none; max-width: 520px; margin: 0 auto 18px; }
   .locked #loginBox { display: block; }
   .locked .tab, .locked nav.tabs { display: none; }
@@ -167,8 +171,23 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
   <div class="tab" id="tab-start">
   <div class="welcome">
     <img alt="" src="data:image/png;base64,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">
-    <div><b>Hallo! Ich bin der Schlaumeier.</b>Schließ mich per USB-Kabel an und klick oben auf „Verbinden“. Dann kannst du hier alles einstellen.</div>
+    <div><b>Hallo! Ich bin der Schlaumeier.</b>Schließ mich per USB-Kabel an. Dann geht es hier weiter:</div>
   </div>
+  <section class="always offline" id="newBox">
+    <h2><span class="ico">✨</span>Neues Gerät</h2>
+    <div class="hint" id="newIntro" style="margin-top:0" data-dyn="1"></div>
+    <div class="actions"><button id="btnInstall">Firmware aufspielen</button></div>
+    <progress id="insProg" value="0" max="1" style="display:none"></progress>
+    <div class="actions"><span class="msg" data-dyn="1" id="insMsg" style="margin-left:0"></span></div>
+    <div class="hint" id="insInfo" data-dyn="1"></div>
+    <div class="hint">Passt nur auf das Waveshare ESP32-S3-ePaper-1.54 V2. Was jetzt darauf läuft, wird ersetzt.</div>
+    <div class="hint">Steht das Gerät nicht in der Liste? Schalte es aus, zieh das USB-Kabel ab, halte die obere Taste gedrückt und steck das Kabel wieder ein.</div>
+  </section>
+  <section class="always offline">
+    <h2><span class="ico">🔌</span>Schon eingerichtet</h2>
+    <div class="hint" style="margin-top:0">Der Schlaumeier läuft schon? Dann verbinde dich, um etwas zu ändern.</div>
+    <div class="actions"><button class="ghost" id="btnConnect2">Verbinden</button></div>
+  </section>
   <section>
     <h2><span class="ico">📊</span>Status</h2>
     <div class="stats" id="stats" data-dyn="1"></div>
@@ -401,6 +420,7 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
   <div class="tab" id="tab-tools">
   <section>
     <h2><span class="ico">👂</span>Eigenes Wake Word</h2>
+    <div class="hint" id="wwNo" style="display:none;margin-top:0;color:var(--warn);font-weight:600">Diese Firmware kann kein eigenes Wake Word. Dafür musst du sie selbst bauen.</div>
     <div class="hint" style="margin-top:0" data-th="1">Die beiden Dateien aus dem Colab-Training: <code>wakeword.tflite</code> und <code>wakeword.json</code>.</div>
     <label for="wwTflite">wakeword.tflite</label><input type="file" id="wwTflite" accept=".tflite">
     <label for="wwJson">wakeword.json</label><input type="file" id="wwJson" accept=".json">
@@ -413,7 +433,14 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
     <div class="hint">Danach „Wake Word: eigenes“ einstellen und neu starten.</div>
   </section>
   <section class="always">
-    <h2><span class="ico">💾</span>Firmware aufspielen</h2>
+    <h2><span class="ico">💾</span>Firmware aktualisieren</h2>
+    <div class="hint" style="margin-top:0">Holt die neueste fertige Firmware und spielt sie auf. Einstellungen und gespeicherte Daten bleiben erhalten. Ein eigenes Wake Word geht damit nicht.</div>
+    <div class="actions"><button id="btnUpdate">Neueste Firmware aufspielen</button></div>
+    <progress id="updProg" value="0" max="1" style="display:none"></progress>
+    <div class="actions"><span class="msg" data-dyn="1" id="updMsg" style="margin-left:0"></span></div>
+  </section>
+  <section class="always">
+    <h2><span class="ico">🧰</span>Selbst gebaute Firmware</h2>
     <div class="hint" style="margin-top:0" data-th="1">Eine fertige Firmware als eine Datei. So entsteht sie auf dem Rechner mit ESP-IDF:<br>
       <code>idf.py build &amp;&amp; idf.py merge-bin --format hex -o schlaumeier.hex</code><br>
       Sie liegt dann in <code>build/schlaumeier.hex</code>. Einstellungen und gespeicherte Daten bleiben erhalten.</div>
@@ -494,7 +521,6 @@ const I18N = {
   "Wake Word und Firmware": ["Wake word and firmware", "Palabra de activación y firmware", "Mot d’éveil et firmware", "Parola di attivazione e firmware"],
   "Log": ["Log", "Registro", "Journal", "Log"],
   "Hallo! Ich bin der Schlaumeier.": ["Hello! I’m the Schlaumeier.", "¡Hola! Soy el Schlaumeier.", "Salut ! Je suis le Schlaumeier.", "Ciao! Sono lo Schlaumeier."],
-  "Schließ mich per USB-Kabel an und klick oben auf „Verbinden“. Dann kannst du hier alles einstellen.": ["Plug me in with a USB cable and click “Connect” at the top. Then you can set everything up here.", "Conéctame con un cable USB y pulsa «Conectar» arriba. Así podrás configurarlo todo aquí.", "Branche-moi avec un câble USB et clique sur « Connecter » en haut. Ensuite, tu peux tout régler ici.", "Collegami con un cavo USB e clicca su «Connetti» in alto. Poi puoi impostare tutto qui."],
   "Schlaumeier einrichten": ["Set up Schlaumeier", "Configurar Schlaumeier", "Configurer Schlaumeier", "Configura Schlaumeier"],
   "Nicht verbunden. Schlaumeier per USB anschließen und auf „Verbinden“ klicken.": ["Not connected. Plug in Schlaumeier via USB and click “Connect”.", "No conectado. Conecta Schlaumeier por USB y pulsa «Conectar».", "Non connecté. Branche Schlaumeier en USB et clique sur « Connecter ».", "Non connesso. Collega Schlaumeier via USB e clicca su «Connetti»."],
   "Zu den Knöpfen springen": ["Jump to the buttons", "Ir a los botones", "Aller aux boutons", "Vai ai pulsanti"],
@@ -653,10 +679,34 @@ const I18N = {
   "Entfernt.": ["Removed.", "Quitada.", "Supprimé.", "Rimossa."],
   "Wirklich alles löschen? WLAN, Keys, Notizen, Listen, Skills und Bilder sind dann weg und lassen sich nicht wiederherstellen.": ["Really delete everything? Wi-Fi, keys, notes, lists, skills and pictures will be gone and can’t be restored.", "¿Borrar todo de verdad? La wifi, las claves, las notas, las listas, las habilidades y las imágenes desaparecerán y no se podrán recuperar.", "Vraiment tout effacer ? Le Wi-Fi, les clés, les notes, les listes, les compétences et les images seront perdus et ne pourront pas être récupérés.", "Cancellare davvero tutto? Wi-Fi, chiavi, note, liste, abilità e immagini andranno persi e non si potranno recuperare."],
   "Der Schlaumeier löscht alles und startet neu. Verbinde dich in etwa 20 Sekunden wieder und richte ihn neu ein.": ["Schlaumeier is deleting everything and restarting. Connect again in about 20 seconds and set it up anew.", "Schlaumeier está borrando todo y se reinicia. Vuelve a conectar en unos 20 segundos y configúralo de nuevo.", "Schlaumeier efface tout et redémarre. Reconnecte-toi dans environ 20 secondes et configure-le à nouveau.", "Schlaumeier sta cancellando tutto e si riavvia. Ricollegati tra circa 20 secondi e configuralo di nuovo."],
+  "Schließ mich per USB-Kabel an. Dann geht es hier weiter:": ["Connect me with a USB cable. Then continue here:", "Conéctame con un cable USB. Después sigue aquí:", "Branche-moi avec un câble USB. Ensuite, ça continue ici :", "Collegami con un cavo USB. Poi si continua qui:"],
+  "Neues Gerät": ["New device", "Aparato nuevo", "Nouvel appareil", "Dispositivo nuovo"],
+  "Passt nur auf das Waveshare ESP32-S3-ePaper-1.54 V2. Was jetzt darauf läuft, wird ersetzt.": ["Only fits the Waveshare ESP32-S3-ePaper-1.54 V2. Whatever runs on it now is replaced.", "Solo sirve para el Waveshare ESP32-S3-ePaper-1.54 V2. Lo que tenga ahora se sustituye.", "Uniquement pour le Waveshare ESP32-S3-ePaper-1.54 V2. Ce qui s’y trouve actuellement est remplacé.", "Adatto solo al Waveshare ESP32-S3-ePaper-1.54 V2. Ciò che c’è ora viene sostituito."],
+  "Steht das Gerät nicht in der Liste? Schalte es aus, zieh das USB-Kabel ab, halte die obere Taste gedrückt und steck das Kabel wieder ein.": ["The device isn’t in the list? Switch it off, unplug the USB cable, hold the top button and plug the cable back in.", "¿El aparato no está en la lista? Apágalo, desconecta el cable USB, mantén pulsado el botón superior y vuelve a conectar el cable.", "L’appareil n’est pas dans la liste ? Éteins-le, débranche le câble USB, maintiens le bouton du haut et rebranche le câble.", "Il dispositivo non è nell’elenco? Spegnilo, scollega il cavo USB, tieni premuto il tasto superiore e ricollega il cavo."],
+  "Schon eingerichtet": ["Already set up", "Ya configurado", "Déjà configuré", "Già configurato"],
+  "Der Schlaumeier läuft schon? Dann verbinde dich, um etwas zu ändern.": ["Schlaumeier is already running? Then connect to change something.", "¿Schlaumeier ya funciona? Conéctate para cambiar algo.", "Schlaumeier fonctionne déjà ? Connecte-toi pour changer quelque chose.", "Schlaumeier funziona già? Collegati per cambiare qualcosa."],
+  "Firmware aktualisieren": ["Update firmware", "Actualizar firmware", "Mettre à jour le firmware", "Aggiorna firmware"],
+  "Holt die neueste fertige Firmware und spielt sie auf. Einstellungen und gespeicherte Daten bleiben erhalten. Ein eigenes Wake Word geht damit nicht.": ["Downloads the latest ready-made firmware and installs it. Settings and stored data are kept. An own wake word doesn’t work with it.", "Descarga el firmware listo más reciente y lo instala. Los ajustes y los datos guardados se conservan. No admite una palabra de activación propia.", "Télécharge le dernier firmware prêt à l’emploi et l’installe. Les réglages et les données enregistrées sont conservés. Un mot d’éveil personnalisé n’est pas possible avec lui.", "Scarica l’ultimo firmware pronto e lo installa. Impostazioni e dati salvati restano. Non supporta una parola di attivazione propria."],
+  "Neueste Firmware aufspielen": ["Install latest firmware", "Instalar el último firmware", "Installer le dernier firmware", "Installa l’ultimo firmware"],
+  "Selbst gebaute Firmware": ["Firmware you built yourself", "Firmware compilado por ti", "Firmware compilé toi-même", "Firmware compilato da te"],
+  "Diese Firmware kann kein eigenes Wake Word. Dafür musst du sie selbst bauen.": ["This firmware doesn’t support an own wake word. You need to build it yourself for that.", "Este firmware no admite una palabra de activación propia. Para eso tienes que compilarlo tú.", "Ce firmware ne permet pas de mot d’éveil personnalisé. Pour cela, tu dois le compiler toi-même.", "Questo firmware non supporta una parola di attivazione propria. Per quella devi compilarlo tu."],
+  "Auf diesem Gerät antwortet kein Schlaumeier.": ["No Schlaumeier answers on this device.", "En este aparato no responde ningún Schlaumeier.", "Aucun Schlaumeier ne répond sur cet appareil.", "Su questo dispositivo non risponde nessuno Schlaumeier."],
+  "Trag jetzt WLAN und API-Key ein, speichere und starte den Schlaumeier neu.": ["Now enter Wi-Fi and API key, save and restart Schlaumeier.", "Introduce ahora la wifi y la clave API, guarda y reinicia Schlaumeier.", "Indique maintenant le Wi-Fi et la clé API, enregistre et redémarre Schlaumeier.", "Inserisci ora il Wi-Fi e la chiave API, salva e riavvia Schlaumeier."],
+  "Hier läuft noch kein Schlaumeier. Soll ich die Firmware jetzt aufspielen?": ["There’s no Schlaumeier running here yet. Shall I install the firmware now?", "Aquí aún no funciona ningún Schlaumeier. ¿Instalo el firmware ahora?", "Aucun Schlaumeier ne tourne encore ici. Veux-tu que j’installe le firmware maintenant ?", "Qui non c’è ancora nessuno Schlaumeier. Installo il firmware adesso?"],
+  "Noch kein Schlaumeier drauf? Die fertige Firmware kommt direkt von hier, du musst nichts installieren.": ["No Schlaumeier on it yet? The ready-made firmware comes straight from here, you don’t need to install anything.", "¿Aún no tiene Schlaumeier? El firmware listo viene directamente de aquí, no tienes que instalar nada.", "Pas encore de Schlaumeier dessus ? Le firmware prêt à l’emploi vient directement d’ici, tu n’as rien à installer.", "Non c’è ancora Schlaumeier? Il firmware pronto arriva direttamente da qui, non devi installare niente."],
+  "Firmware vom {0}, {1} MB": ["Firmware from {0}, {1} MB", "Firmware del {0}, {1} MB", "Firmware du {0}, {1} Mo", "Firmware del {0}, {1} MB"],
+  "Die Firmware lässt sich gerade nicht herunterladen. Bist du online?": ["The firmware can’t be downloaded right now. Are you online?", "Ahora no se puede descargar el firmware. ¿Tienes conexión?", "Impossible de télécharger le firmware pour le moment. Es-tu en ligne ?", "Al momento non si riesce a scaricare il firmware. Sei online?"],
+  "Die heruntergeladene Firmware ist beschädigt. Versuch es bitte noch einmal.": ["The downloaded firmware is damaged. Please try again.", "El firmware descargado está dañado. Inténtalo de nuevo.", "Le firmware téléchargé est endommagé. Réessaie, s’il te plaît.", "Il firmware scaricato è danneggiato. Riprova."],
+  "Lade Firmware …": ["Loading firmware …", "Descargando firmware …", "Chargement du firmware …", "Caricamento firmware …"],
+  "Das ist kein ESP32-S3, sondern: {0}. Ich habe nichts verändert.": ["This isn’t an ESP32-S3 but: {0}. I haven’t changed anything.", "Esto no es un ESP32-S3, sino: {0}. No he cambiado nada.", "Ce n’est pas un ESP32-S3 mais : {0}. Je n’ai rien modifié.", "Questo non è un ESP32-S3 ma: {0}. Non ho cambiato niente."],
+  "Dieses Board hat nur {0} Flash-Speicher. Der Schlaumeier braucht 8 MB (Waveshare V2). Ich habe nichts verändert.": ["This board only has {0} of flash. Schlaumeier needs 8 MB (Waveshare V2). I haven’t changed anything.", "Esta placa solo tiene {0} de memoria flash. Schlaumeier necesita 8 MB (Waveshare V2). No he cambiado nada.", "Cette carte n’a que {0} de mémoire flash. Schlaumeier a besoin de 8 Mo (Waveshare V2). Je n’ai rien modifié.", "Questa scheda ha solo {0} di memoria flash. Schlaumeier ha bisogno di 8 MB (Waveshare V2). Non ho cambiato niente."],
+  "Schreibe … Bitte das Kabel nicht abziehen.": ["Writing … Please don’t unplug the cable.", "Escribiendo … No desconectes el cable.", "Écriture … Ne débranche pas le câble.", "Scrittura … Non scollegare il cavo."],
+  "Aufgespielt. Der Schlaumeier startet …": ["Installed. Schlaumeier is starting …", "Instalado. Schlaumeier está arrancando …", "Installé. Schlaumeier démarre …", "Installato. Schlaumeier si avvia …"],
+  "Fertig.": ["Done.", "Listo.", "Terminé.", "Fatto."],
+  "Aufgespielt. Schalte den Schlaumeier jetzt aus und wieder ein und klick dann auf „Verbinden“.": ["Installed. Now switch Schlaumeier off and on again, then click “Connect”.", "Instalado. Ahora apaga y enciende Schlaumeier y pulsa «Conectar».", "Installé. Éteins et rallume maintenant Schlaumeier, puis clique sur « Connecter ».", "Installato. Ora spegni e riaccendi Schlaumeier, poi fai clic su «Connetti»."],
   // ---- Meldungen aus dem Skript ----
   "Port lässt sich nicht öffnen: {0} Läuft noch idf.py monitor?": ["Can’t open the port: {0} Is idf.py monitor still running?", "No se puede abrir el puerto: {0} ¿Sigue abierto idf.py monitor?", "Impossible d’ouvrir le port : {0} idf.py monitor tourne-t-il encore ?", "Impossibile aprire la porta: {0} idf.py monitor è ancora aperto?"],
   "Verbinde …": ["Connecting …", "Conectando …", "Connexion …", "Connessione …"],
-  "Keine Antwort. Ist die neue Firmware drauf?": ["No answer. Is the new firmware installed?", "Sin respuesta. ¿Tiene el firmware nuevo?", "Pas de réponse. Le nouveau firmware est-il installé ?", "Nessuna risposta. C’è il firmware nuovo?"],
   "Verbunden mit Schlaumeier (Firmware {0}, Wake Word „{1}“)": ["Connected to Schlaumeier (firmware {0}, wake word “{1}”)", "Conectado a Schlaumeier (firmware {0}, palabra de activación «{1}»)", "Connecté à Schlaumeier (firmware {0}, mot d’éveil « {1} »)", "Connesso a Schlaumeier (firmware {0}, parola di attivazione «{1}»)"],
   "Nicht verbunden.": ["Not connected.", "No conectado.", "Non connecté.", "Non connesso."],
   "Es gibt ungespeicherte Änderungen. Trotzdem trennen?\nBeim nächsten Verbinden werden die Werte vom Gerät neu geladen.": ["There are unsaved changes. Disconnect anyway?\nThe next time you connect, the values are reloaded from the device.", "Hay cambios sin guardar. ¿Desconectar de todos modos?\nAl volver a conectar se recargan los valores del dispositivo.", "Il y a des modifications non enregistrées. Déconnecter quand même ?\nÀ la prochaine connexion, les valeurs seront relues depuis l’appareil.", "Ci sono modifiche non salvate. Disconnettere comunque?\nAlla prossima connessione i valori vengono ricaricati dal dispositivo."],
@@ -692,11 +742,8 @@ const I18N = {
   "Eigenes Wake Word löschen? Er hört dann wieder auf das eingebaute Wort.": ["Delete the own wake word? It will then listen for the built-in word again.", "¿Borrar la palabra de activación propia? Volverá a responder a la palabra integrada.", "Supprimer le mot d’éveil personnalisé ? Il réagira de nouveau au mot intégré.", "Eliminare la parola di attivazione propria? Tornerà a rispondere alla parola integrata."],
   "Entfernt. Nach dem Neustart gilt wieder das eingebaute Wort.": ["Removed. After a restart, the built-in word applies again.", "Quitada. Tras reiniciar vuelve a valer la palabra integrada.", "Supprimé. Après un redémarrage, le mot intégré s’applique de nouveau.", "Rimossa. Dopo il riavvio vale di nuovo la parola integrata."],
   "Bitte die .hex-Datei wählen.": ["Please choose the .hex file.", "Elige el archivo .hex.", "Choisis le fichier .hex.", "Scegli il file .hex."],
-  "Lade Flash-Werkzeug …": ["Loading flash tool …", "Cargando la herramienta de grabación …", "Chargement de l’outil de flashage …", "Caricamento dello strumento di flash …"],
   "Die Datei enthält keine Daten.": ["The file contains no data.", "El archivo no contiene datos.", "Le fichier ne contient aucune donnée.", "Il file non contiene dati."],
   "Verbinde mit dem Bootloader …": ["Connecting to the bootloader …", "Conectando con el bootloader …", "Connexion au bootloader …", "Connessione al bootloader …"],
-  "Schreibe …": ["Writing …", "Escribiendo …", "Écriture …", "Scrittura …"],
-  "Fertig. Der Schlaumeier startet neu. Danach wieder „Verbinden“.": ["Done. Schlaumeier is restarting. Then click “Connect” again.", "Listo. Schlaumeier se reinicia. Después pulsa «Conectar» otra vez.", "Terminé. Schlaumeier redémarre. Ensuite, clique à nouveau sur « Connecter ».", "Fatto. Schlaumeier si riavvia. Poi clicca di nuovo su «Connetti»."],
   "Fehler: {0}": ["Error: {0}", "Error: {0}", "Erreur : {0}", "Errore: {0}"],
   "Fehler": ["Error", "Error", "Erreur", "Errore"],
   "nicht verbunden": ["not connected", "no conectado", "non connecté", "non connesso"],
@@ -846,34 +893,60 @@ function check(lines, word) {
   return last;
 }
 
+let lastPort = null;    // zuletzt gewaehltes Geraet, auch wenn darauf (noch) kein Schlaumeier laeuft
+const USB = { filters: [{ usbVendorId: 0x303a }] };
 async function connect() {
   if (!("serial" in navigator)) { $("noSerial").style.display = "block"; return; }
+  let p;
+  try { p = await navigator.serial.requestPort(USB); } catch { return; }
+  await openPort(p);
+}
+// tries: so oft nach dem Schlaumeier fragen. Das Geraet startet evtl. gerade neu.
+async function openPort(p, tries = 5) {
   try {
-    port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
-  } catch { return; }
-  try {
-    await port.open({ baudRate: 115200 });
+    await p.open({ baudRate: 115200 });
   } catch (e) {
     setState("Port lässt sich nicht öffnen: {0} Läuft noch idf.py monitor?", e.message);
-    port = null; return;
+    return false;
   }
+  port = lastPort = p;
   writer = port.writable.getWriter();
   readLoopDone = readLoop();
   setState("Verbinde …");
-  // Das Geraet startet evtl. gerade neu: einige Male versuchen
   let hello = null;
-  for (let i = 0; i < 8 && !hello; i++) {
+  for (let i = 0; i < tries && !hello && writer; i++) {
     try { hello = (await cmd("HELLO", l => l.startsWith("HELLO"), 1500)).pop(); }
     catch { await new Promise(r => setTimeout(r, 700)); }
   }
-  if (!hello) { setState("Keine Antwort. Ist die neue Firmware drauf?"); await disconnect(); return; }
+  if (!hello) {
+    await disconnect();
+    setState("Auf diesem Gerät antwortet kein Schlaumeier.");
+    offerInstall(true);
+    return false;
+  }
+  offerInstall(false);
   const parts = hello.split(" ");
   const ww = hello.split("|")[1] || "";
   setState("Verbunden mit Schlaumeier (Firmware {0}, Wake Word „{1}“)", parts.slice(2, 5).join(" ").split("|")[0], ww);
   document.body.classList.remove("disabled-all");
   $("btnConnect").textContent = t("Trennen");
+  showTab(localStorage.getItem(TAB_KEY) || "start");
   await cmd("QUIET " + ($("verbose").checked ? 0 : 1), okOrErr("QUIET")).catch(() => {});
   await enter();
+  // Frisch aufgespielt oder zurueckgesetzt: gleich dorthin, wo WLAN und Key hingehoeren
+  if (!locked && "WLAN_SSID" in loaded && !loaded.WLAN_SSID) {
+    showTab("setup");
+    msg("saveMsg", t("Trag jetzt WLAN und API-Key ein, speichere und starte den Schlaumeier neu."));
+  }
+  return true;
+}
+// Karte "Neues Geraet": empty = verbunden, aber es antwortet kein Schlaumeier
+let emptyDevice = false;
+function offerInstall(empty) {
+  emptyDevice = empty;
+  $("newBox").classList.toggle("attention", empty);
+  $("newIntro").textContent = t(empty ? "Hier läuft noch kein Schlaumeier. Soll ich die Firmware jetzt aufspielen?" : "Noch kein Schlaumeier drauf? Die fertige Firmware kommt direkt von hier, du musst nichts installieren.");
+  if (empty) { showTab("start", false); $("newBox").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
 }
 
 // ---- Passwort ----
@@ -987,6 +1060,7 @@ async function disconnect() {
   updateDirty();
 }
 
+$("btnConnect2").onclick = () => connect();
 $("btnConnect").onclick = () => {
   if (!port) return connect();
   if (isDirty() && !confirm(t("Es gibt ungespeicherte Änderungen. Trotzdem trennen?\nBeim nächsten Verbinden werden die Werte vom Gerät neu geladen."))) return;
@@ -1083,6 +1157,8 @@ function relabel() {
   renderReminders();
   renderPics();
   renderLock();
+  offerInstall(emptyDevice && !port);
+  renderFwInfo();
   if (typeof skillSelect === "function" && port) skillSelect();
   updateDirty();
 }
@@ -1166,15 +1242,15 @@ function updateSavebar() {
   $("savebar").classList.toggle("show", show);
   document.body.classList.toggle("has-savebar", show);
 }
-function showTab(id) {
+function showTab(id, remember = true) {
   if (!$("tab-" + id)) id = "start";
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.id === "tab-" + id));
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
-  localStorage.setItem(TAB_KEY, id);
+  if (remember) localStorage.setItem(TAB_KEY, id);
   updateSavebar();
 }
 document.querySelectorAll("#tabs button").forEach(b => (b.onclick = () => showTab(b.dataset.tab)));
-showTab(localStorage.getItem(TAB_KEY) || "start");
+showTab("start", false);   // ohne Geraet zuerst: aufspielen oder verbinden
 document.addEventListener("input", updateDirty);
 document.addEventListener("change", updateDirty);
 $("dirtyBadge").onclick = () => {
@@ -1320,6 +1396,9 @@ function renderStatus() {
   ];
   if ("termine" in s && s.kal_stand)
     cells.push([String(s.termine), t("Termine (Stand {0})", new Date(s.kal_stand * 1000).toLocaleString(LOCALE[lang], { dateStyle: "short", timeStyle: "short" }))]);
+  const ww = s.eigenes_wakeword !== false;   // fertige Firmware: ohne microWakeWord
+  $("wwNo").style.display = ww ? "none" : "";
+  $("btnWwUp").disabled = !ww;
   $("stats").innerHTML = cells.map(([b, lbl]) => `<div class="stat"><b>${esc(b)}</b><span>${esc(lbl)}</span></div>`).join("");
 }
 $("btnStatus").onclick = () => loadStatus().catch(e => ($("stats").textContent = e.message));
@@ -1728,48 +1807,120 @@ async function loadAll() {
 }
 
 // ---- Firmware (esptool-js) ----
-$("btnFlash").onclick = async () => {
-  const f = $("fwFile").files[0];
-  if (!f) { msg("fwMsg", t("Bitte die .hex-Datei wählen."), false); return; }
+// Fertige Firmware: liegt im Repo unter firmware/ (gebaut mit tools/release.sh).
+// ?zweig=name nimmt zum Ausprobieren einen anderen Zweig des Repos.
+const zweig = new URLSearchParams(location.search).get("zweig") || "main";
+const FW_BASE = `https://raw.githubusercontent.com/NikolaiRadke/Schlaumeier/${/^[\w-]+(\/[\w-]+)*$/.test(zweig) ? zweig : "main"}/firmware/`;
+let fwManifest = null;
+async function loadManifest() {
+  const r = await fetch(FW_BASE + "manifest.json", { cache: "no-cache" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  fwManifest = await r.json();
+  renderFwInfo();
+  return fwManifest;
+}
+function renderFwInfo() {
+  if (!fwManifest) return;
+  const mb = fwManifest.parts.reduce((n, p) => n + p.size, 0) / 1e6;
+  $("insInfo").textContent = t("Firmware vom {0}, {1} MB", new Date(fwManifest.version + "T12:00").toLocaleDateString(LOCALE[lang]), mb.toLocaleString(LOCALE[lang], { maximumFractionDigits: 1 }));
+}
+// Alle Teile laden und pruefen, bevor irgendetwas geschrieben wird
+async function downloadFirmware() {
+  let m;
+  try { m = await loadManifest(); }
+  catch { throw new Error(t("Die Firmware lässt sich gerade nicht herunterladen. Bist du online?")); }
+  return Promise.all(m.parts.map(async p => {
+    let data;
+    try {
+      const r = await fetch(FW_BASE + p.file, { cache: "no-cache" });
+      if (!r.ok) throw 0;
+      data = new Uint8Array(await r.arrayBuffer());
+    } catch { throw new Error(t("Die Firmware lässt sich gerade nicht herunterladen. Bist du online?")); }
+    const sum = [...new Uint8Array(await crypto.subtle.digest("SHA-256", data))].map(x => x.toString(16).padStart(2, "0")).join("");
+    if (sum !== p.sha256) throw new Error(t("Die heruntergeladene Firmware ist beschädigt. Versuch es bitte noch einmal."));
+    return { data, address: p.offset };
+  }));
+}
+
+let flashing = false;
+// getParts(esptool) liefert [{ data, address }]
+async function flash(getParts, msgId, progId) {
+  if (flashing) return;
   if (!("serial" in navigator)) { $("noSerial").style.display = "block"; return; }
-  const prog = $("fwProg");
-  $("btnFlash").disabled = true;
+  if (isDirty() && !confirm(t("Es gibt ungespeicherte Änderungen. Trotzdem trennen?\nBeim nächsten Verbinden werden die Werte vom Gerät neu geladen."))) return;
+  // Zuerst das Geraet waehlen: das erlaubt der Browser nur direkt nach dem Klick
+  let p = port || (emptyDevice ? lastPort : null);
+  if (!p) { try { p = await navigator.serial.requestPort(USB); } catch { return; } }
+  const prog = $(progId), btns = ["btnInstall", "btnUpdate", "btnFlash", "btnConnect", "btnConnect2"];
+  flashing = true;
+  for (const b of btns) $(b).disabled = true;
+  let transport = null, done = false;
   try {
-    msg("fwMsg", t("Lade Flash-Werkzeug …"));
-    const { ESPLoader, Transport, parseIntelHex } = await import("https://unpkg.com/esptool-js@0.7.1/bundle.js");
-    const segments = parseIntelHex(await f.text());
-    if (!segments.length) throw new Error(t("Die Datei enthält keine Daten."));
+    msg(msgId, t("Lade Firmware …"));
+    const esptool = await import("https://unpkg.com/esptool-js@0.7.1/bundle.js")
+      .catch(() => { throw new Error(t("Die Firmware lässt sich gerade nicht herunterladen. Bist du online?")); });
+    const parts = await getParts(esptool);
     // Den Port braucht jetzt das Flash-Werkzeug
-    let p = port;
-    if (port) { await disconnect(); }
-    if (!p) p = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+    if (port) await disconnect();
     const terminal = { clean() {}, writeLine: l => log("[flash] " + l), write: l => log("[flash] " + l) };
-    const transport = new Transport(p, false);
-    const loader = new ESPLoader({ transport, baudrate: 921600, terminal });
-    msg("fwMsg", t("Verbinde mit dem Bootloader …"));
+    transport = new esptool.Transport(p, false);
+    const loader = new esptool.ESPLoader({ transport, baudrate: 921600, terminal });
+    msg(msgId, t("Verbinde mit dem Bootloader …"));
     const chip = await loader.main();
     log("[flash] Chip: " + chip);
-    const total = segments.reduce((s, x) => s + x.data.length, 0);
-    let doneBefore = 0, lastIdx = 0;
+    // Falsches Board? Lieber nichts schreiben
+    if (!/ESP32-S3/i.test(chip)) throw new Error(t("Das ist kein ESP32-S3, sondern: {0}. Ich habe nichts verändert.", chip));
+    const size = await loader.detectFlashSize();
+    if (parseInt(size) < 8) throw new Error(t("Dieses Board hat nur {0} Flash-Speicher. Der Schlaumeier braucht 8 MB (Waveshare V2). Ich habe nichts verändert.", size));
+    const total = parts.reduce((s, x) => s + x.data.length, 0);
     prog.style.display = "block"; prog.value = 0;
-    msg("fwMsg", t("Schreibe …"));
+    msg(msgId, t("Schreibe … Bitte das Kabel nicht abziehen."));
     await loader.writeFlash({
-      fileArray: segments, flashMode: "keep", flashFreq: "keep", flashSize: "keep", eraseAll: false, compress: true,
-      reportProgress: (idx, written) => {
-        if (idx !== lastIdx) { doneBefore += segments[lastIdx].data.length; lastIdx = idx; }
-        prog.value = (doneBefore + written) / total;
+      fileArray: parts, flashMode: "keep", flashFreq: "keep", flashSize: "keep", eraseAll: false, compress: true,
+      reportProgress: (idx, written, all) => {
+        // written und all zaehlen gepackte Bytes, deshalb anteilig rechnen
+        const before = parts.slice(0, idx).reduce((s, x) => s + x.data.length, 0);
+        prog.value = (before + parts[idx].data.length * (all ? written / all : 1)) / total;
       },
     });
     await loader.after("hard_reset");
-    try { await transport.disconnect(); } catch {}
     prog.value = 1;
-    msg("fwMsg", t("Fertig. Der Schlaumeier startet neu. Danach wieder „Verbinden“."));
+    done = true;
   } catch (e) {
-    msg("fwMsg", t("Fehler: {0}", e.message), false);
-    log("[flash] " + (e.stack || e.message));
+    msg(msgId, t("Fehler: {0}", e.message || e), false);
+    log("[flash] " + (e.stack || e.message || e));
   }
-  $("btnFlash").disabled = false;
+  if (transport) { try { await transport.disconnect(); } catch {} }
+  if (done) {
+    // Der erste Start dauert laenger: dabei wird der Speicher angelegt
+    emptyDevice = false;
+    msg(msgId, t("Aufgespielt. Der Schlaumeier startet …"));
+    await new Promise(r => setTimeout(r, 4000));
+    const ok = await openPort(p, 12).catch(() => false);
+    if (ok) msg(msgId, t("Fertig."));
+    else {
+      emptyDevice = false;
+      offerInstall(false);
+      setState("Nicht verbunden.");
+      msg(msgId, t("Aufgespielt. Schalte den Schlaumeier jetzt aus und wieder ein und klick dann auf „Verbinden“."));
+    }
+  }
+  prog.style.display = "none";
+  flashing = false;
+  for (const b of btns) $(b).disabled = false;
+}
+$("btnInstall").onclick = () => flash(downloadFirmware, "insMsg", "insProg");
+$("btnUpdate").onclick = () => flash(downloadFirmware, "updMsg", "updProg");
+$("btnFlash").onclick = () => {
+  const f = $("fwFile").files[0];
+  if (!f) { msg("fwMsg", t("Bitte die .hex-Datei wählen."), false); return; }
+  flash(async ({ parseIntelHex }) => {
+    const segments = parseIntelHex(await f.text());
+    if (!segments.length) throw new Error(t("Die Datei enthält keine Daten."));
+    return segments;
+  }, "fwMsg", "fwProg");
 };
+loadManifest().catch(() => {});   // nur fuer Datum und Groesse; beim Aufspielen kommt eine richtige Meldung
 setLang(lang);
 fillVoices();
 showKids();

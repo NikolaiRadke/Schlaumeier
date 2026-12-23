@@ -52,6 +52,7 @@
 #include "wake.h"
 #include "lock.h"
 #include "reset.h"
+#include "sdkconfig.h"
 #include "console.h"
 
 static const char *TAG = "konsole";
@@ -115,7 +116,7 @@ void console_start(void)
 // ---- Ausgabe ----------------------------------------------------------------------
 static void reply(const char *fmt, ...)
 {
-    char buf[512];
+    char buf[768];
     va_list ap;
     va_start(ap, fmt);
     vsnprintf(buf, sizeof(buf), fmt, ap);
@@ -240,12 +241,18 @@ static void cmd_status(void)
     cal_status(&cal_n, &cal_t);
     reply("STATUS {\"fragen_heute\":%d,\"tageslimit\":%d,\"kosten_heute\":%.4f,\"kosten_monat\":%.3f,"
           "\"budget\":%.2f,\"akku\":%d,\"wlan\":%s,\"sd\":%s,\"speicher_frei\":%d,\"ram_intern\":%u,\"ram_psram\":%u,"
-          "\"laufzeit_s\":%lld,\"wakeword\":\"%s\",\"termine\":%d,\"kal_stand\":%lld,\"firmware\":\"%s %s\"}",
+          "\"laufzeit_s\":%lld,\"wakeword\":\"%s\",\"eigenes_wakeword\":%s,\"termine\":%d,\"kal_stand\":%lld,\"firmware\":\"%s %s\"}",
           u->questions_today, g_cfg.tageslimit, u->cost_today, u->cost_month, g_cfg.budget_monat,
           battery_present() ? battery_percent() : -1, net_wifi_connected() ? "true" : "false",
           storage_ok() ? "true" : "false", storage_free_kb(),
           (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL), (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
-          (long long)(esp_timer_get_time() / 1000000), wake_word_name(), cal_n, (long long)cal_t, __DATE__, __TIME__);
+          (long long)(esp_timer_get_time() / 1000000), wake_word_name(),
+#if CONFIG_SCHLAUMEIER_EIGENES_WAKEWORD
+          "true",
+#else
+          "false",
+#endif
+          cal_n, (long long)cal_t, __DATE__, __TIME__);
 }
 
 // ---- Dateien ----------------------------------------------------------------------
