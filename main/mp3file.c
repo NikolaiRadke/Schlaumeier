@@ -138,7 +138,7 @@ bool name_is_mp3(const char *name)
 typedef struct { char w[WORDS][WLEN]; int n; } words_t;
 
 // In Kleinbuchstaben und Woerter zerlegen, Umlaute wie "ae" (beide Schreibweisen kommen vor)
-static void split(const char *s, words_t *o)
+static void split(const char *s, words_t *o, bool articles)
 {
     // U+00C0 bis U+00FF ohne Akzente
     static const char *const LAT[64] = {
@@ -148,11 +148,14 @@ static void split(const char *s, words_t *o)
     o->n = 0;
     char w[WLEN];
     int n = 0;
+    const unsigned char *end = (const unsigned char *)s + strlen(s) - (name_is_mp3(s) ? 4 : 0);   // ohne ".mp3"
     for (const unsigned char *p = (const unsigned char *)s;; p++) {
+        bool last = p >= end;
         char one[2] = "";
         const char *add = one;
         bool sep = false;
-        if (*p == 0xC3 && p[1] >= 0x80 && p[1] <= 0xBF) add = LAT[*++p - 0x80];
+        if (last) sep = true;
+        else if (*p == 0xC3 && p[1] >= 0x80 && p[1] <= 0xBF) add = LAT[*++p - 0x80];
         else if (*p == 0xCC && p[1] == 0x88) { p++; add = "e"; }               // zerlegtes Trema (Mac)
         else if (*p == 0xCC || *p == 0xCD) { if (p[1]) p++; add = ""; }        // andere Akzente
         else if (*p < 0x80 && isalnum(*p)) one[0] = tolower(*p);
@@ -166,9 +169,10 @@ static void split(const char *s, words_t *o)
             if (o->n < WORDS) strcpy(o->w[o->n++], x);
             n = 0;
         }
-        if (!*p) break;
+        if (last) break;
         if (!sep) for (; *add && n < WLEN - 1; add++) w[n++] = *add;
     }
+    if (articles) return;
     // Artikel weglassen, ausser es bleibt sonst nichts
     int k = 0;
     bool keep[WORDS];
@@ -203,15 +207,53 @@ static int word_score(const char *q, const char *w)
     return 0;
 }
 
+// "Spiel das Lied ...": sagt nur, was es ist, und steht meist nicht im Namen
+static bool generic(const char *w)
+{
+    static const char *const G[] = { "lied", "song", "musik", "stueck", "titel", "geschichte", "hoerspiel", "hoergeschichte", "hoerbuch",
+        "maerchen", "datei", "music", "story", "track", "file", "cancion", "cuento", "historia", "musica", "chanson", "histoire", "musique",
+        "canzone", "storia", "brano", "mit", "von", "vom", "namens", "called", "of", "de", "di", NULL };
+    for (int i = 0; G[i]; i++) if (!strcmp(w, G[i])) return true;
+    return false;
+}
+
+static void join(const words_t *w, int from, char *out)
+{
+    *out = 0;
+    for (int i = from; i < w->n; i++) out = stpcpy(out, w->w[i]);
+}
+
+// Anders getrennt, sonst gleich: "La la la" und "Lalala". Vorn darf etwas davor stehen ("das Lied ...").
+static bool same_letters(const char *query, const char *name, words_t *t)
+{
+    char *a = malloc(2 * WORDS * WLEN), *b = a + WORDS * WLEN;
+    if (!a) return false;
+    split(name, t, true);
+    join(t, 0, b);
+    split(query, t, true);
+    bool hit = false;
+    for (int i = 0; i < t->n && !hit; i++) {
+        join(t, i, a);
+        hit = strlen(b) >= 4 && !strcmp(a, b);
+    }
+    free(a);
+    return hit;
+}
+
 int name_match(const char *query, const char *name, bool *exact)
 {
     words_t *q = malloc(2 * sizeof(words_t));
     if (exact) *exact = false;
     if (!q) return 0;
     words_t *n = q + 1;
-    split(query, q);
-    split(name, n);
-    int sum = 0;
+    if (same_letters(query, name, q)) {
+        if (exact) *exact = true;
+        free(q);
+        return 100;
+    }
+    split(query, q, false);
+    split(name, n, false);
+    int sum = 0, counted = 0;
     bool number_missing = false, used[WORDS] = { false };
     for (int i = 0; i < q->n; i++) {
         int best = 0, at = -1;
@@ -221,9 +263,10 @@ int name_match(const char *query, const char *name, bool *exact)
         }
         if (at >= 0) used[at] = true;
         else if (isdigit((unsigned char)q->w[i][0])) number_missing = true;   // "Folge 3" ist nie "Folge 4"
+        if (best || !generic(q->w[i])) counted++;
         sum += best;
     }
-    int score = q->n ? sum / q->n : 0;
+    int score = counted ? sum / counted : 0;
     if (number_missing) score /= 2;
     if (exact) {
         *exact = n->n > 0;

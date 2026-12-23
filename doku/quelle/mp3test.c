@@ -30,6 +30,11 @@ static void names(void)
     CHECK(m("!!!", "???") == 0);
     CHECK(name_match("Sams", "Das Sams", &e) == 100 && e);
     CHECK(name_match("Sams", "Das Sams 2", &e) == 100 && !e);
+    CHECK(name_match("Lalala", "Lalala.mp3", &e) == 100 && e);
+    CHECK(name_match("La la la", "Lalala.mp3", &e) == 100 && e);        // so kommt es aus der Spracherkennung
+    CHECK(m("das Lied Lalala", "Lalala") == 100 && m("das Lied la la la", "Lalala.mp3") == 100);
+    CHECK(m("die Geschichte vom Räuber Hotzenplotz", "Räuber Hotzenplotz") == 100);
+    CHECK(m("das Lied Lalala", "Lied vom Mond") < 60 && m("ein Lied", "Lalala") == 0);
     CHECK(name_cmp("Folge 2", "Folge 10") < 0);
     CHECK(name_cmp("02 b", "2 a") > 0);
     CHECK(name_cmp("Anna", "berta") < 0);

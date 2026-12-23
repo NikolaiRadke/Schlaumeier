@@ -533,6 +533,7 @@ char *mp3_tool_run(const cJSON *args, bool *end_session, bool *widget)
     int track = -1;
     if (title[0] && strcmp(act, "weiter")) {
         char *err = find(title, name, &track);
+        ESP_LOGI(TAG, "gesucht: \"%s\", %s", title, err ? "nicht eindeutig gefunden" : name);
         if (err) { free(name); return err; }
     } else if (mp3_active()) {
         snprintf(name, NAME_LEN, "%s", s_name);
