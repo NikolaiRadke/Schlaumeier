@@ -1018,6 +1018,96 @@ void ui_show_departures(const dep_board_t *b, int n)
     end();
 }
 
+static void hhmm(time_t t, char *out, size_t cap)
+{
+    struct tm tm;
+    localtime_r(&t, &tm);
+    snprintf(out, cap, "%02d:%02d", tm.tm_hour, tm.tm_min);
+}
+
+// Haltestellenname fuers schmale Display: ohne "S+U" davor und "Bhf" dahinter
+static void short_stop(const char *name, char *out, size_t cap)
+{
+    const char *p = !strncmp(name, "S+U ", 4) ? name + 4 : !strncmp(name, "S ", 2) || !strncmp(name, "U ", 2) ? name + 2 : name;
+    snprintf(out, cap, "%s", p);
+    size_t n = strlen(out);
+    if (n > 4 && !strcmp(out + n - 4, " Bhf")) out[n - 4] = 0;
+}
+
+void ui_show_route(const route_t *r)
+{
+    if (r->n < 1) return;
+    const route_trip_t *t = &r->trip[0];
+    begin();
+    char a[8], b[8], buf[80], name[48], fit[64];
+    short_stop(r->to, name, sizeof(name));
+    title_bar(name);
+    hhmm(t->dep, a, sizeof(a));
+    hhmm(t->arr, b, sizeof(b));
+    snprintf(buf, sizeof(buf), "%s–%s", a, b);
+    gfx_text(&font_title, 4, 32, buf, BLACK);
+    int min = (int)((t->arr - t->dep + 30) / 60);
+    if (min < 100) snprintf(buf, sizeof(buf), "%d min", min);
+    else snprintf(buf, sizeof(buf), "%d:%02d h", min / 60, min % 60);
+    gfx_text(&font_small, 196 - gfx_text_width(&font_small, buf), 38, buf, BLACK);
+
+    // Teilstrecken: Fahrten zweizeilig mit Ausstieg. Reicht der Platz nicht, fallen erst die
+    // Fusswege weg, dann der Ausstieg.
+    int rides = 0, bw = 34;
+    for (int i = 0; i < t->n; i++) {
+        if (!t->leg[i].line[0]) continue;
+        rides++;
+        int w = gfx_text_width(&font_text, t->leg[i].line) + 6;
+        if (w > bw) bw = w > 60 ? 60 : w;
+    }
+    int bottom = r->n > 1 ? 176 : 200, y = 59, walks = t->n - rides;
+    bool two = rides * 37 <= bottom - y;
+    if (two && rides * 37 + walks * 20 > bottom - y) walks = 0;
+    if (!two && t->n * 20 > bottom - y) walks = 0;
+    for (int i = 0; i < t->n; i++) {
+        const route_leg_t *l = &t->leg[i];
+        int x = 4 + bw + 5;
+        if (!l->line[0]) {
+            if (!walks) continue;
+            if (y + 18 > bottom) break;
+            snprintf(buf, sizeof(buf), T("%d min zu Fuß", "%d min walk", "%d min a pie", "%d min à pied", "%d min a piedi"), (int)((l->arr - l->dep + 30) / 60));
+            gfx_text(&font_small, x, y + 2, buf, BLACK);
+            y += 20;
+            continue;
+        }
+        if (y + 18 > bottom) break;
+        gfx_fill_rect(4, y, bw, 18, BLACK);
+        const font_t *f = gfx_text_width(&font_text, l->line) <= bw - 4 ? &font_text : &font_small;
+        fit_text(f, l->line, bw - 2, fit, sizeof(fit));
+        gfx_text(f, 4 + (bw - gfx_text_width(f, fit)) / 2, y + (f == &font_text ? 0 : 2), fit, WHITE);
+        hhmm(l->dep, a, sizeof(a));
+        x += gfx_text(&font_text, x, y, a, BLACK) + 5;
+        short_stop(l->from, name, sizeof(name));
+        fit_text(&font_small, name, 198 - x, fit, sizeof(fit));
+        gfx_text(&font_small, x, y + 2, fit, BLACK);
+        if (two) {
+            short_stop(l->to, name, sizeof(name));
+            snprintf(buf, sizeof(buf), "%s %s", T("bis", "to", "a", "à", "a"), name);
+            fit_text(&font_small, buf, 198 - (4 + bw + 5), fit, sizeof(fit));
+            gfx_text(&font_small, 4 + bw + 5, y + 18, fit, BLACK);
+        }
+        y += two ? 37 : 20;
+    }
+    if (r->n > 1) {
+        int n = snprintf(buf, sizeof(buf), "%s", r->arrive ? T("Oder früher", "Or earlier", "O antes", "Ou plus tôt", "O prima")
+                                                                      : T("Danach", "Then", "Luego", "Ensuite", "Poi"));
+        for (int i = 1; i < r->n; i++) {
+            hhmm(r->trip[i].dep, a, sizeof(a));
+            n += snprintf(buf + n, sizeof(buf) - n, "%s %s", i > 1 ? "," : "", a);
+        }
+        gfx_hline(6, 178, 188, BLACK);
+        gfx_text_aligned(&font_small, 182, buf, ALIGN_CENTER, BLACK);
+    }
+    s_widget = true;
+    remember(REPLAY_FRAME, false);
+    end();
+}
+
 void ui_departures_tick(time_t now)
 {
     if (!s_dep_on || now < 1700000000 || (int)(now / 60) == s_dep_min) return;

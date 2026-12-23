@@ -20,7 +20,7 @@ kein Ton das Gerät.
 | **Websuche** | Schlägt nach, wenn eine Frage aktuelle Informationen braucht |
 | **Startbildschirm** | Uhr, Datum, Termine, Einkaufs- und Todo-Liste, Fragen und Kosten |
 | **Kalender** | Liest bis zu fünf iCal-Adressen (Google, Nextcloud, iCloud, Outlook, Müllabfuhr) |
-| **Bus und Bahn** | Abfahrten an deinen Haltestellen, über [Transitous](https://transitous.org) |
+| **Bus und Bahn** | Abfahrten an deinen Haltestellen und Verbindungen von Tür zu Tür („Wie komme ich zum Zoo?“), über [Transitous](https://transitous.org) |
 | **Bilder** | Fotos aus der Wikipedia, eigene Bilder und ein Bilderrahmen im Ruhezustand |
 | **Alltag** | Timer, Erinnerungen, Listen, Wetter, Notizen („Merk dir, dass ...“) |
 | **Geschichten und Musik** | Spielt MP3s von einer SD-Karte (freiwillig) und merkt sich die Stelle |
@@ -147,7 +147,9 @@ Dezember 2026 aus `main/usage.c` und ist eine Schätzung. Es zählt die Abrechnu
 
 - Das Wake Word erkennt der Chip selbst. Ton geht erst nach dem Wake Word oder einem Tastendruck raus.
 - Danach geht deine Stimme an den gewählten KI-Anbieter, zusammen mit den letzten Wortwechseln und deinen Notizen.
-- Wetter und Ortssuche kommen von Open-Meteo, Abfahrten von Transitous, Bilder aus der Wikipedia.
+- Wetter und Ortssuche kommen von Open-Meteo, Fahrpläne von Transitous, Bilder aus der Wikipedia.
+- Die Heimatadresse ist freiwillig und bleibt auf dem Gerät. Fragst du nach einer Verbindung, gehen ihre Koordinaten
+  und dein Ziel an Transitous.
 - WLAN-Passwort und API-Keys liegen **unverschlüsselt** im Flash. Wer das Gerät hat, kann sie auslesen.
 
 ## Mehr

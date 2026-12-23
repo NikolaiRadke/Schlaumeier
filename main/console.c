@@ -227,7 +227,7 @@ static const char *const KEYS[] = {
     "SPRACHE", "WLAN_SSID", "WLAN_PASSWORT", "ANBIETER", "OPENAI_KEY", "GEMINI_KEY", "MISTRAL_KEY", "MODELL", "STIMME",
     "GEMINI_MODELL", "GEMINI_STIMME", "MISTRAL_MODELL", "MISTRAL_STIMME", "ORT", "ORT_LAT", "ORT_LON",
     "ZEITZONE", "TAGESLIMIT", "BUDGET_MONAT", "LAUTSTAERKE", "MIKRO_DB", "RUHE_BIS", "PERSOENLICHKEIT",
-    "SUCHE", "SUCHMODELL", "RUECKFRAGE", "WAKEWORD", "HALTESTELLEN", "BILDERRAHMEN",
+    "SUCHE", "SUCHMODELL", "RUECKFRAGE", "WAKEWORD", "HALTESTELLEN", "HEIM_ADRESSE", "HEIM_LAT", "HEIM_LON", "BILDERRAHMEN",
     "KINDER", "KINDER_SUCHE", "KINDER_BILDER",
     "KALENDER1_NAME", "KALENDER1_URL", "KALENDER2_NAME", "KALENDER2_URL", "KALENDER3_NAME", "KALENDER3_URL",
     "KALENDER4_NAME", "KALENDER4_URL", "KALENDER5_NAME", "KALENDER5_URL", NULL
@@ -239,7 +239,7 @@ static bool known_key(const char *k)
     return false;
 }
 
-#define PEND_MAX 48
+#define PEND_MAX 64
 static char *s_pend_k[PEND_MAX], *s_pend_v[PEND_MAX];
 static int s_pend_n;
 
@@ -281,6 +281,10 @@ static void cmd_get(void)
     reply_cfg("RUECKFRAGE", g_cfg.rueckfrage ? "an" : "aus");
     reply_cfg("WAKEWORD", g_cfg.wakeword);
     reply_cfg("HALTESTELLEN", g_cfg.haltestellen);
+    reply_cfg("HEIM_ADRESSE", g_cfg.heim_adresse);
+    bool heim = g_cfg.heim_lat || g_cfg.heim_lon;
+    snprintf(v, sizeof(v), "%.5f", g_cfg.heim_lat); reply_cfg("HEIM_LAT", heim ? v : "");
+    snprintf(v, sizeof(v), "%.5f", g_cfg.heim_lon); reply_cfg("HEIM_LON", heim ? v : "");
     snprintf(v, sizeof(v), "%d", g_cfg.bilderrahmen); reply_cfg("BILDERRAHMEN", v);
     reply_cfg("KINDER", g_cfg.kinder ? "an" : "aus");
     reply_cfg("KINDER_SUCHE", g_cfg.kinder_suche ? "an" : "aus");

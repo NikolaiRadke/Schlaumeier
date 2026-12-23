@@ -283,7 +283,7 @@ static char *chat(const char *question, bool *end_session)
                 const cJSON *id = cJSON_GetObjectItemCaseSensitive(c, "id");
                 if (!cJSON_IsString(nm)) continue;
                 char *args = cJSON_IsString(ar) ? strdup(ar->valuestring) : (ar ? cJSON_PrintUnformatted(ar) : strdup("{}"));
-                ESP_LOGI(TAG, "Werkzeug: %s %s", nm->valuestring, args ? args : "");
+                ESP_LOGI(TAG, "Werkzeug: %s %s", nm->valuestring, args && !strstr(args, "heimatadresse") ? args : "");
                 bool end = false, widget = false;
                 char *res = tools_execute(nm->valuestring, args ? args : "{}", &end, &widget);
                 free(args);
