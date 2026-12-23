@@ -1,6 +1,7 @@
 // Audio ueber den ES8311: I2S-Vollduplex mit 16 kHz, 16 Bit, Stereo.
 // Im Aufnahmekanal liegt links das Mikrofon und rechts die DAC-Referenz,
 // die das Audio-Frontend fuer die Echounterdrueckung braucht.
+#include <stdlib.h>
 #include <string.h>
 #include <math.h>
 #include "freertos/FreeRTOS.h"
@@ -27,7 +28,13 @@ static StreamBufferHandle_t s_play;
 static SemaphoreHandle_t s_write_lock;
 static volatile int64_t s_last_audio_us;
 static int s_volume = 70;
+static SemaphoreHandle_t s_dev_lock;    // Schreiben gegen Umstellen der Abtastrate
+static int s_rate = AUDIO_RATE;
+static volatile bool s_music;
+static float s_music_boost = 1.0f, s_music_gain = 1.0f;
 
+#define VOL_DB_MIN (-30.0f)
+#define VOL_DB_MAX 15.0f
 #define PLAY_BUF_BYTES (AUDIO_RATE * 2 * 20)   // 20 s Puffer im PSRAM
 #define PLAY_CHUNK 256
 
@@ -43,7 +50,9 @@ static void player_task(void *arg)
             stereo[2 * i] = mono[i];
             stereo[2 * i + 1] = mono[i];
         }
+        xSemaphoreTake(s_dev_lock, portMAX_DELAY);
         esp_codec_dev_write(s_dev, stereo, n * 4);
+        xSemaphoreGive(s_dev_lock);
         s_last_audio_us = esp_timer_get_time();
     }
 }
@@ -105,7 +114,7 @@ bool audio_init(i2c_master_bus_handle_t bus)
     // Eigene Lautstaerkekurve: Die Standardkurve reicht nur bis 0 dB, und die
     // Sprachausgabe von OpenAI ist recht leise gepegelt. Hier geht 100 bis
     // +15 dB, 70 liegt etwa bei +2 dB (vorher -15 dB).
-    static esp_codec_dev_vol_map_t vmap[] = { { .vol = 1, .db_value = -30.0 }, { .vol = 100, .db_value = 15.0 } };
+    static esp_codec_dev_vol_map_t vmap[] = { { .vol = 1, .db_value = VOL_DB_MIN }, { .vol = 100, .db_value = VOL_DB_MAX } };
     esp_codec_dev_vol_curve_t curve = { .vol_map = vmap, .count = 2 };
     esp_codec_dev_set_vol_curve(s_dev, &curve);
     audio_set_volume(s_volume);
@@ -114,6 +123,7 @@ bool audio_init(i2c_master_bus_handle_t bus)
     StaticStreamBuffer_t *sb = heap_caps_malloc(sizeof(StaticStreamBuffer_t), MALLOC_CAP_INTERNAL);
     s_play = xStreamBufferCreateStatic(PLAY_BUF_BYTES, 2, storage, sb);
     s_write_lock = xSemaphoreCreateMutex();
+    s_dev_lock = xSemaphoreCreateMutex();
     xTaskCreatePinnedToCore(player_task, "player", 4096, NULL, 7, NULL, 1);
     ESP_LOGI(TAG, "Audio bereit");
     return true;
@@ -125,7 +135,7 @@ int audio_read(int16_t *frames, int n_frames)
     return n_frames;
 }
 
-void audio_play(const int16_t *pcm, int samples)
+static void play(const int16_t *pcm, int samples)
 {
     xSemaphoreTake(s_write_lock, portMAX_DELAY);
     const uint8_t *p = (const uint8_t *)pcm;
@@ -138,6 +148,11 @@ void audio_play(const int16_t *pcm, int samples)
     }
     s_last_audio_us = esp_timer_get_time();
     xSemaphoreGive(s_write_lock);
+}
+
+void audio_play(const int16_t *pcm, int samples)
+{
+    if (!s_music) play(pcm, samples);
 }
 
 // Lineare Interpolation 24 kHz -> 16 kHz (Faktor 1,5), Zustand ueber Bloecke hinweg
@@ -211,7 +226,78 @@ void audio_set_volume(int vol)
     if (vol < 0) vol = 0;
     if (vol > 100) vol = 100;
     s_volume = vol;
-    if (s_dev) esp_codec_dev_set_out_vol(s_dev, vol);
+    if (!s_dev) return;
+    if (s_music && vol > 0) {
+        // MP3s sind viel lauter gepegelt als die Sprachausgabe: 6 dB weniger. Ueber 2 dB
+        // wuerde der Codec verzerren, den Rest uebernimmt der Begrenzer in audio_music_write.
+        float db = VOL_DB_MIN + (vol - 1) * (VOL_DB_MAX - VOL_DB_MIN) / 99.0f - 6.0f;
+        float dac = db > 2.0f ? 2.0f : db < VOL_DB_MIN ? VOL_DB_MIN : db;
+        s_music_boost = powf(10.0f, (db - dac) / 20.0f);
+        vol = 1 + (int)lroundf((dac - VOL_DB_MIN) * 99.0f / (VOL_DB_MAX - VOL_DB_MIN));
+    }
+    esp_codec_dev_set_out_vol(s_dev, vol);
+}
+
+// ---- Musik ----------------------------------------------------------------------------
+static bool set_rate(int hz)
+{
+    if (hz == s_rate) return true;
+    vTaskDelay(pdMS_TO_TICKS(60));      // was noch im DMA-Puffer steckt, ausspielen
+    xSemaphoreTake(s_dev_lock, portMAX_DELAY);
+    esp_codec_dev_close(s_dev);
+    esp_codec_dev_sample_info_t fs = { .bits_per_sample = 16, .channel = 2, .sample_rate = hz };
+    bool ok = esp_codec_dev_open(s_dev, &fs) == ESP_CODEC_DEV_OK;
+    if (ok) s_rate = hz;
+    else ESP_LOGE(TAG, "%d Hz gehen nicht", hz);
+    xSemaphoreGive(s_dev_lock);
+    return ok;
+}
+
+void audio_music_begin(void)
+{
+    audio_wait_done(1500);              // Klick oder Ansage noch ausspielen
+    s_music = true;
+    s_music_gain = 0.0f;                // weich einblenden
+    audio_set_volume(s_volume);
+}
+
+bool audio_music_rate(int hz)
+{
+    if (hz == s_rate) return true;
+    while (audio_music_buffered() > 0) vTaskDelay(1);
+    return set_rate(hz);
+}
+
+int audio_music_buffered(void) { return xStreamBufferBytesAvailable(s_play) / 2; }
+
+void audio_music_write(const int16_t *pcm, int samples)
+{
+    // Begrenzer: je Block so weit herunterregeln, dass nichts uebersteuert, danach langsam zurueck
+    int peak = 1;
+    for (int i = 0; i < samples; i++) { int a = abs(pcm[i]); if (a > peak) peak = a; }
+    float want = s_music_boost;
+    if (peak * want > 32000.0f) want = 32000.0f / peak;
+    float from = s_music_gain, to = want < from ? want : from + (want - from) * 0.15f;
+    int16_t out[256];
+    int k = 0;
+    int ramp = samples < 128 ? samples : 128;
+    for (int i = 0; i < samples; i++) {
+        float g = i < ramp ? from + (to - from) * i / ramp : to;
+        float v = pcm[i] * g;
+        out[k++] = v > 32767.0f ? 32767 : v < -32768.0f ? -32768 : (int16_t)v;
+        if (k == 256) { play(out, k); k = 0; }
+    }
+    if (k) play(out, k);
+    s_music_gain = to;
+}
+
+void audio_music_end(void)
+{
+    if (!s_music) return;
+    audio_stop();
+    set_rate(AUDIO_RATE);
+    s_music = false;
+    audio_set_volume(s_volume);
 }
 
 int audio_get_volume(void) { return s_volume; }

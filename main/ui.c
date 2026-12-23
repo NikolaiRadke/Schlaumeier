@@ -36,6 +36,7 @@ static bool s_widget = false;
 static bool s_screen_idle = false;    // zuletzt gezeichnet: Ruhebildschirm
 static bool s_frame_on = false;       // Ruhebildschirm zeigt gerade ein Bild (Bilderrahmen)
 static int s_home_idx = -1;           // gezeigte Seite hinter dem Startbildschirm, -1 = keine
+static bool s_player_on = false;      // MP3-Spieler ist gerade zu sehen
 static bool s_dep_on = false;         // Abfahrtstafel ist gerade zu sehen
 static volatile uint32_t s_req_seq = 0, s_done_seq = 0;   // fuer ui_wait_shown()
 
@@ -91,6 +92,7 @@ static void begin(void)
     s_home_idx = -1;
     s_ans_on = false;
     s_dep_on = false;
+    s_player_on = false;
 }
 
 // ---- Verlauf der letzten Anzeigen -------------------------------------------------
@@ -386,6 +388,13 @@ void ui_error(const char *msg)
     end();
 }
 
+// Mittig, in kleiner Schrift, wenn es sonst ueber den Rand liefe
+static void centered_fit(int y, const char *txt)
+{
+    bool fits = gfx_text_width(&font_text, txt) <= 192;
+    gfx_text_aligned(fits ? &font_text : &font_small, fits ? y : y + 2, txt, ALIGN_CENTER, BLACK);
+}
+
 static void footer_usage(int y)
 {
     const usage_t *u = usage_get();
@@ -393,7 +402,7 @@ static void footer_usage(int y)
     fmt_dollar(cost, sizeof(cost), u->cost_month);
     snprintf(line, sizeof(line), T("Fragen %d/%d  ·  %s", "Questions %d/%d  ·  %s", "Preguntas %d/%d  ·  %s", "Questions %d/%d  ·  %s", "Domande %d/%d  ·  %s"), u->questions_today, g_cfg.tageslimit, cost);
     gfx_hline(6, y - 3, 188, BLACK);
-    gfx_text_aligned(&font_text, y, line, ALIGN_CENTER, BLACK);
+    centered_fit(y, line);
 }
 
 bool ui_is_idle(void) { return s_screen_idle; }
@@ -624,7 +633,7 @@ void ui_idle(void)
         if (tl >= 60) snprintf(buf, sizeof(buf), T("Timer: noch %d Min.", "Timer: %d min left", "Temporizador: %d min", "Minuteur : %d min", "Timer: ancora %d min"), (tl + 59) / 60);
         else if (tl > 0) snprintf(buf, sizeof(buf), "%s", T("Timer: gleich fertig", "Timer: almost done", "Temporizador: ya casi", "Minuteur : presque fini", "Timer: quasi finito"));
         else lang_date(buf, sizeof(buf), t.tm_wday, t.tm_mday, t.tm_mon);
-        gfx_text_aligned(&font_text, 52, buf, ALIGN_CENTER, BLACK);
+        centered_fit(52, buf);
     } else {
         gfx_text_aligned(&font_title, 14, "Schlaumeier", ALIGN_CENTER, BLACK);
     }
@@ -743,7 +752,7 @@ void ui_sleep(void)
     s_pending_full = true;
     draw_face(FACE_SLEEPING, 96, 80, 94);
     gfx_text_aligned(&font_title, 150, T("Gute Nacht!", "Good night!", "¡Buenas noches!", "Bonne nuit !", "Buonanotte!"), ALIGN_CENTER, BLACK);
-    gfx_text_aligned(&font_text, 176, T("Einschalten: Power-Taste", "To switch on: power button", "Encender: botón de power", "Allumer : bouton power", "Accendere: tasto power"), ALIGN_CENTER, BLACK);
+    centered_fit(176, T("Einschalten: Power-Taste", "To switch on: power button", "Encender: botón de power", "Allumer : bouton power", "Accendere: tasto power"));
     end();
 }
 
@@ -1306,6 +1315,53 @@ void ui_show_alarm(const char *title, const char *text)
     gfx_fill_circle(100, 114, 6, BLACK);
     gfx_text_box(&font_text, 4, 132, 192, 66, text, ALIGN_CENTER, true, BLACK);
     s_widget = true;
+    end();
+}
+
+bool ui_player_visible(void) { return s_player_on; }
+
+void ui_show_player(const char *title, const char *track, int n, int total, int secs, int permille, bool paused)
+{
+    bool was_on = s_player_on;
+    s_widget = false;
+    begin();
+    if (!was_on) s_pending_full = true;
+    s_player_on = true;
+    // Zeichen: Dreieck beim Abspielen, zwei Balken in der Pause
+    if (paused) {
+        gfx_fill_rect(88, 8, 9, 30, BLACK);
+        gfx_fill_rect(104, 8, 9, 30, BLACK);
+    } else {
+        for (int i = 0; i < 28; i++) gfx_vline(88 + i, 8 + i * 15 / 28, 31 - 2 * (i * 15 / 28), BLACK);
+    }
+    draw_battery(198, 3);
+    // Titel gross, wenn er in zwei Zeilen passt, sonst kleiner
+    const font_t *f = &font_title;
+    if (gfx_text_box(f, 4, 0, 192, 200, title, ALIGN_CENTER, false, BLACK) > 2 * f->height) f = &font_text;
+    int room = track[0] ? 52 : 86;
+    int h = gfx_text_box(f, 4, 0, 192, room, title, ALIGN_CENTER, false, BLACK);
+    gfx_text_box(f, 4, 48 + (room - h) / 2, 192, room, title, ALIGN_CENTER, true, BLACK);
+    if (track[0]) gfx_text_box(&font_small, 4, 104, 192, 2 * font_small.height, track, ALIGN_CENTER, true, BLACK);
+    gfx_rect(14, 138, 172, 12, BLACK);
+    gfx_fill_rect(16, 140, 168 * (permille < 0 ? 0 : permille > 1000 ? 1000 : permille) / 1000, 8, BLACK);
+    char buf[64];
+    int min = secs / 60;
+    if (total > 1) snprintf(buf, sizeof(buf), T("%d von %d · %d Min.", "%d of %d · %d min", "%d de %d · %d min", "%d sur %d · %d min", "%d di %d · %d min"), n, total, min);
+    else snprintf(buf, sizeof(buf), T("%d Min.", "%d min", "%d min", "%d min", "%d min"), min);
+    gfx_text_aligned(&font_text, 153, buf, ALIGN_CENTER, BLACK);
+    gfx_hline(6, 178, 188, BLACK);
+    gfx_text_aligned(&font_small, 182, paused ? T("Knopf kurz: weiter, lang: Ende", "Button short: play, long: stop", "Botón corto: seguir, largo: fin", "Bouton court : lire, long : fin", "Tasto breve: riparti, lungo: fine")
+        : T("Knopf kurz: Pause, lang: Ende", "Button short: pause, long: stop", "Botón corto: pausa, largo: fin", "Bouton court : pause, long : fin", "Tasto breve: pausa, lungo: fine"), ALIGN_CENTER, BLACK);
+    end();
+}
+
+void ui_upload(void)
+{
+    s_widget = false;
+    begin();
+    title_bar("MP3");
+    draw_face(FACE_LISTENING, 100, 88, 62);
+    gfx_text_box(&font_text, 4, 140, 192, 58, T("Ich bekomme neue MP3s. Bitte nicht ausschalten.", "I’m getting new MP3s. Please don’t switch me off.", "Estoy recibiendo MP3 nuevos. No me apagues, por favor.", "Je reçois de nouveaux MP3. Ne m’éteins pas, s’il te plaît.", "Sto ricevendo nuovi MP3. Non spegnermi, per favore."), ALIGN_CENTER, true, BLACK);
     end();
 }
 

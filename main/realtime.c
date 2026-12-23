@@ -28,6 +28,7 @@
 #include "usage.h"
 #include "memory.h"
 #include "tools.h"
+#include "mp3.h"
 #include "ui.h"
 #include "realtime.h"
 #include "lang.h"
@@ -320,6 +321,18 @@ static void handle_function_call(const cJSON *ev)
     if (xQueueSend(s_tool_q, &j, 0) != pdTRUE) { s_tools_running--; free_job(j); }
 }
 
+// Alle Werkzeuge fertig: Antwort anfordern. Spielt gleich ein MP3, ist das schon die Antwort.
+static void after_tools(void)
+{
+    const char *note = mp3_wanted();
+    if (!note) { send_response_create(); return; }
+    memory_add('A', note);
+    usage_save();
+    s_end_after_response = true;
+    s_answered = true;
+    set_state(RT_FOLLOWUP, NULL);
+}
+
 // Werkzeug fertig (im Worker): Ergebnis schicken, ggf. Antwort anfordern
 static void tool_done(tool_job_t *j)
 {
@@ -336,7 +349,7 @@ static void tool_done(tool_job_t *j)
     cJSON_Delete(o);
     free_job(j);
     if (s_tools_running > 0) s_tools_running--;
-    if (s_tools_running == 0 && s_resp_done_seen) send_response_create();
+    if (s_tools_running == 0 && s_resp_done_seen) after_tools();
 }
 
 // ---- Abschrift pruefen -------------------------------------------------------
@@ -549,7 +562,7 @@ static void handle_event(const char *txt)
         }
         if (s_tool_pending) {
             // Antwort auf die Werkzeugergebnisse anfordern, sobald alle fertig sind
-            if (s_tools_running == 0) send_response_create();
+            if (s_tools_running == 0) after_tools();
             else s_resp_done_seen = true;
         } else {
             usage_save();
@@ -854,6 +867,15 @@ static void gm_tool_done(tool_job_t *j)
     if (j->gen != s_gen || !s_active) { free_job(j); return; }
     if (j->end) s_end_after_response = true;
     if (j->widget) s_widget_this_turn = true;
+    if (mp3_wanted()) {            // gleich spielt das MP3: keine Antwort mehr holen
+        free_job(j);
+        if (s_tools_running > 0) s_tools_running--;
+        if (s_tools_running) return;
+        s_gm_out[0] = 0;
+        memory_add('A', mp3_wanted());
+        gm_end_turn();
+        return;
+    }
     cJSON *root = cJSON_CreateObject();
     cJSON *tr = cJSON_AddObjectToObject(root, "toolResponse");
     cJSON *arr = cJSON_AddArrayToObject(tr, "functionResponses");
@@ -879,7 +901,7 @@ static void close_ws(void)
     wake_set_streaming(false);
     if (s_ws) {
         if (esp_websocket_client_is_connected(s_ws))
-            esp_websocket_client_close(s_ws, pdMS_TO_TICKS(1000));
+            esp_websocket_client_close(s_ws, pdMS_TO_TICKS(300));   // die Server schliessen ohnehin nicht
         esp_websocket_client_destroy(s_ws);   // stoppt den Client-Task bei Bedarf selbst
         s_ws = NULL;
     }
@@ -947,11 +969,11 @@ static void worker(void *arg)
         if (s_ready && s_gemini) {
             // Gemini erkennt das Ende der Frage selbst und braucht dafuer die Stille
             // danach: hochladen, bis die Antwort beginnt
-            if (s_gm_turn || s_state == RT_SPEAKING || audio_is_playing()) xStreamBufferReset(s_up);
+            if (s_gm_turn || s_end_after_response || s_state == RT_SPEAKING || audio_is_playing()) xStreamBufferReset(s_up);
             else gm_upload_audio();
         } else if (s_ready) {
             bool responding = (s_state == RT_THINKING || s_state == RT_SPEAKING || s_awaiting_tr);
-            if (responding || audio_is_playing()) xStreamBufferReset(s_up);
+            if (responding || s_end_after_response || audio_is_playing()) xStreamBufferReset(s_up);
             else upload_audio();
         }
 
@@ -981,7 +1003,9 @@ static void worker(void *arg)
             resume_waiting();
         }
         if (s_state == RT_FOLLOWUP) {
-            if (audio_is_playing() || s_user_speaking || s_awaiting_tr || (s_gemini && now - s_gm_last_in < 1500000)) {
+            // Steht das Ende fest, zaehlt nicht mehr, ob noch jemand etwas sagt
+            if (audio_is_playing() || (!s_end_after_response &&
+                (s_user_speaking || s_awaiting_tr || (s_gemini && now - s_gm_last_in < 1500000)))) {
                 s_t_idle = now;   // Fenster startet erst nach dem Sprechen
             } else if (s_end_after_response) {
                 s_active = false;

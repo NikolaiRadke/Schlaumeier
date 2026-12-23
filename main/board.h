@@ -21,6 +21,11 @@
 #define PIN_I2S_DIN     GPIO_NUM_16   // Codec -> ESP (Mikrofon)
 #define PIN_PA_EN       GPIO_NUM_46   // Verstaerker
 
+// SD-Karte (SDMMC, 1 Bit), freiwillig: nur fuer MP3s
+#define PIN_SD_CLK      GPIO_NUM_39
+#define PIN_SD_CMD      GPIO_NUM_41
+#define PIN_SD_D0       GPIO_NUM_40
+
 // I2C (ES8311, RTC PCF85063, SHTC3)
 #define PIN_I2C_SDA     GPIO_NUM_47
 #define PIN_I2C_SCL     GPIO_NUM_48

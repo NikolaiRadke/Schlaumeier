@@ -51,6 +51,7 @@ static void english(void){
   dep_board_t b[1]; memset(b,0,sizeof b); strcpy(b[0].name,"Alexanderplatz"); b[0].n=4;
   row(&b[0].r[0],"M4","Falkenberg",2,now); row(&b[0].r[1],"M5","Hohenschönhausen",6,now); row(&b[0].r[2],"M2","Heinersdorf",9,now); row(&b[0].r[3],"M6","Hellersdorf",14,now);
   ui_show_departures(b,1); dump("en_departures");
+  ui_show_player("Town Musicians of Bremen","2 The robbers' house",2,3,754,560,false); dump("en_player");
 }
 int main(){
   g_cfg.tageslimit=10; g_cfg.budget_monat=3; strcpy(g_cfg.ort_name,"Berlin");
@@ -83,6 +84,8 @@ int main(){
   ui_quiet(7); dump("ruhe");
   ui_error("Keine Verbindung. Versuch es gleich noch mal."); dump("fehler");
   ui_low_battery(14); dump("akku");
+  ui_show_player("Die Bremer Stadtmusikanten","2 Das Räuberhaus",2,3,754,560,false); dump("hoeren");
+  ui_show_player("Die Bremer Stadtmusikanten","2 Das Räuberhaus",2,3,754,560,true); dump("pause"); ui_upload(); dump("hochladen");
   ui_reset_countdown(7); dump("werksreset"); ui_reset_running(); dump("werksreset_laeuft");
   ui_sleep(); dump("gutenacht");
   english();

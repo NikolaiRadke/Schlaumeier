@@ -3,7 +3,7 @@
 // (WebSerial im Browser). Jede Zeile beginnt mit "@SM ", damit Seite und
 // Geraet sie zwischen den Log-Zeilen erkennen. Antworten ebenso.
 //
-//   @SM HELLO                 -> @SM HELLO Schlaumeier <Datum> <Wake Word>
+//   @SM HELLO                 -> @SM HELLO Schlaumeier <Datum>|<Wake Word>|<Version aus version.txt>
 //   @SM QUIET 1|0             -> Log leiser stellen (nur Warnungen) bzw. wieder normal
 //   @SM GET                   -> @SM CFG SCHLUESSEL=Wert ... @SM END GET
 //   @SM SET SCHLUESSEL=Wert   -> vormerken; @SM SAVE schreibt alle auf einmal
@@ -12,6 +12,10 @@
 //   @SM WRITE datei laenge    -> dann @SM DATA <base64> ..., zuletzt @SM COMMIT
 //   @SM DELETE datei          -> Datei loeschen (nur Wake-Word-Dateien, Skills und Bilder)
 //   @SM LIST skills|bilder    -> FILE <name> ... END LIST <n>
+//   @SM LIST mp3              -> CARD ok|keine|format <MB> <MB frei>, FILE <Groesse> <Pfad base64> ... END LIST <n>
+//   @SM UP groesse pfad       -> MP3 auf die SD-Karte, Pfad unter mp3/ in base64. OK UP <Block> <Fenster>,
+//                                danach binaer (siehe upload.h), je Block ACK <Bytes>, zuletzt OK UPEND
+//   @SM DELMP3 pfad           -> MP3 loeschen, Pfad in base64
 //   @SM REBOOT
 //   @SM LOCK                  -> @SM OK LOCK <Passwort gesetzt> <offen> <Pause in s>
 //   @SM LOGIN passwort        -> OK LOGIN, ERR LOGIN falsch <Pause>, ERR LOGIN warten <Pause>
@@ -23,6 +27,7 @@
 //
 // Gelesen wird direkt aus dem USB-FIFO (ohne Treiber), damit die Log-Ausgabe
 // unveraendert bleibt und ohne angeschlossenen Rechner nichts blockiert.
+// Ein Interrupt weckt die Lese-Task; ist sie langsamer als der Rechner, bremst USB von selbst.
 // Ausgefuehrt werden die Befehle im Hauptprogramm (console_poll), weil dort
 // Speicher und NVS sicher benutzt werden koennen.
 #include <stdio.h>
@@ -36,10 +41,14 @@
 #include "freertos/queue.h"
 #include "freertos/idf_additions.h"
 #include "cal.h"
+#include "esp_app_desc.h"
 #include "esp_log.h"
 #include "esp_heap_caps.h"
 #include "esp_system.h"
 #include "esp_timer.h"
+#include "esp_intr_alloc.h"
+#include "esp_rom_crc.h"
+#include "soc/interrupts.h"
 #include "hal/usb_serial_jtag_ll.h"
 #include "mbedtls/base64.h"
 #include "config.h"
@@ -52,6 +61,13 @@
 #include "wake.h"
 #include "lock.h"
 #include "reset.h"
+#include "audio.h"
+#include "card.h"
+#include "mp3.h"
+#include "mp3file.h"
+#include "realtime.h"
+#include "ui.h"
+#include "upload.h"
 #include "sdkconfig.h"
 #include "console.h"
 
@@ -65,7 +81,71 @@ static const char *TAG = "konsole";
 
 static QueueHandle_t s_lines;      // fertige Befehlszeilen (char*, PSRAM)
 
+static void reply(const char *fmt, ...);
+
+// ---- MP3s empfangen (Lese-Task) ---------------------------------------------------
+// Diese Task schreibt direkt auf die Karte. Den Flash darf sie nicht anfassen (Stack im PSRAM).
+#define UP_TIMEOUT_US 5000000
+
+static upload_t s_up;
+static volatile bool s_up_on;      // Bytes gehoeren zu einer Datei, nicht zu Befehlen
+static volatile bool s_up_abort;
+static const char *s_up_err;       // Fehler: erst den Rest abwarten, dann melden
+static int64_t s_up_last;
+static int64_t s_up_t0;
+
+static uint32_t up_crc(const uint8_t *d, size_t n) { return esp_rom_crc32_le(0, d, n); }
+
+static void up_feed(const uint8_t *d, size_t n)
+{
+    s_up_last = esp_timer_get_time();
+    while (n && !s_up_err) {
+        size_t used;
+        up_result_t r = upload_feed(&s_up, d, n, &used);
+        d += used;
+        n -= used;
+        s_up_last = esp_timer_get_time();   // die Karte kann beim Schreiben laenger brauchen
+        if (r == UP_ACK) {
+            reply("ACK %lu", (unsigned long)s_up.got);
+        } else if (r == UP_DONE) {
+            bool ok = card_put_end(true);
+            uint32_t ms = (esp_timer_get_time() - s_up_t0) / 1000;
+            s_up_on = false;
+            if (ok) reply("OK UPEND %lu %lu", (unsigned long)s_up.got, (unsigned long)ms);
+            else reply("ERR UPEND Karte");
+            return;
+        } else if (r != UP_MORE) {
+            s_up_err = r == UP_CANCEL ? "abgebrochen" : r == UP_CORRUPT ? "kaputt" : "Karte";
+        }
+    }
+}
+
+static void up_check(void)
+{
+    int64_t idle = esp_timer_get_time() - s_up_last;
+    if (s_up_abort && !s_up_err) s_up_err = "abgebrochen";
+    if (!s_up_err && idle > UP_TIMEOUT_US) s_up_err = "Zeit";
+    // Der Rechner hat evtl. noch Bloecke losgeschickt: warten, bis nichts mehr kommt
+    if (!s_up_err || (idle < 300000 && !s_up_abort)) return;
+    card_put_end(false);
+    const char *e = s_up_err;
+    s_up_on = false;
+    reply("ERR UPEND %s", e);
+}
+
 // ---- Lesen ------------------------------------------------------------------------
+static TaskHandle_t s_reader;
+
+static void rx_isr(void *arg)
+{
+    BaseType_t woken = pdFALSE;
+    // Aus, bis die Task den FIFO geleert hat
+    usb_serial_jtag_ll_disable_intr_mask(USB_SERIAL_JTAG_INTR_SERIAL_OUT_RECV_PKT);
+    usb_serial_jtag_ll_clr_intsts_mask(USB_SERIAL_JTAG_INTR_SERIAL_OUT_RECV_PKT);
+    vTaskNotifyGiveFromISR(s_reader, &woken);
+    portYIELD_FROM_ISR(woken);
+}
+
 static void reader_task(void *arg)
 {
     char *line = heap_caps_malloc(CMD_LINE_MAX, MALLOC_CAP_SPIRAM);
@@ -73,11 +153,10 @@ static void reader_task(void *arg)
     bool overflow = false;
     uint8_t buf[64];
     for (;;) {
-        int got = 0;
         while (usb_serial_jtag_ll_rxfifo_data_available()) {
             int r = usb_serial_jtag_ll_read_rxfifo(buf, sizeof(buf));
             if (r <= 0) break;
-            got += r;
+            if (s_up_on) { up_feed(buf, r); continue; }
             for (int i = 0; i < r; i++) {
                 char c = buf[i];
                 if (c == '\r') continue;
@@ -99,8 +178,10 @@ static void reader_task(void *arg)
                 }
             }
         }
-        // Der Rechner schickt nach, sobald der FIFO leer ist; bei Datenfluss schnell weiterlesen
-        vTaskDelay(got ? 1 : pdMS_TO_TICKS(20));
+        if (s_up_on) up_check();
+        usb_serial_jtag_ll_ena_intr_mask(USB_SERIAL_JTAG_INTR_SERIAL_OUT_RECV_PKT);
+        // Kam zwischen Leeren und Einschalten etwas, steht der Interrupt noch an und feuert sofort
+        ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(20));
     }
 }
 
@@ -108,9 +189,12 @@ void console_start(void)
 {
     if (s_lines) return;
     s_lines = xQueueCreate(16, sizeof(char *));
-    // Stack im PSRAM: diese Task fasst weder Flash noch Dateien an
-    xTaskCreatePinnedToCoreWithCaps(reader_task, "konsole", 3072, NULL, 2, NULL, tskNO_AFFINITY,
-                                    MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    // Stack im PSRAM: diese Task fasst den Flash nicht an, nur die SD-Karte
+    if (xTaskCreatePinnedToCoreWithCaps(reader_task, "konsole", 8192, NULL, 2, &s_reader, tskNO_AFFINITY,
+                                        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) return;
+    // Klappt der Interrupt nicht, liest die Task eben alle 20 ms
+    esp_err_t err = esp_intr_alloc(ETS_USB_SERIAL_JTAG_INTR_SOURCE, 0, rx_isr, NULL, NULL);
+    if (err != ESP_OK) ESP_LOGW(TAG, "USB-Interrupt: %s", esp_err_to_name(err));
 }
 
 // ---- Ausgabe ----------------------------------------------------------------------
@@ -371,6 +455,128 @@ static void cmd_list(const char *dir)
     reply("END LIST %d", n);
 }
 
+// ---- MP3s auf der SD-Karte --------------------------------------------------------
+// Zwischen zwei Befehlen bleibt die Karte eingehaengt, das spart bei vielen Dateien Zeit.
+#define CARD_IDLE_US 4000000
+static bool s_card_held, s_card_dirty, s_up_mode;
+static int64_t s_card_used;
+
+bool console_uploading(void) { return s_up_mode; }
+
+static card_state_t hold_card(void)
+{
+    s_card_used = esp_timer_get_time();
+    if (s_card_held) return CARD_OK;
+    card_state_t st = card_open();
+    s_card_held = st == CARD_OK;
+    return st;
+}
+
+static void card_tick(void)
+{
+    if (s_up_on) { s_card_used = esp_timer_get_time(); return; }
+    if (!s_card_held || esp_timer_get_time() - s_card_used < CARD_IDLE_US) return;
+    if (s_card_dirty) card_scan();
+    s_card_dirty = false;
+    card_close();
+    s_card_held = false;
+    if (s_up_mode) {
+        s_up_mode = false;
+        wake_pause(false);
+        audio_tone(TONE_DONE);
+        ui_idle();
+    }
+}
+
+void console_upload_abort(void)
+{
+    s_up_abort = true;
+    while (s_up_on) vTaskDelay(1);
+    s_up_abort = false;
+    s_card_used = 0;
+    if (s_card_held) card_tick();
+}
+
+static bool path_arg(const char *b64, char *out, size_t cap)
+{
+    size_t n = 0;
+    if (!b64 || mbedtls_base64_decode((unsigned char *)out, cap - 1, &n, (const unsigned char *)b64, strlen(b64)) != 0) return false;
+    out[n] = 0;
+    return strlen(out) == n && name_valid_path(out);
+}
+
+static void cmd_list_mp3(void)
+{
+    card_state_t st = hold_card();
+    if (st != CARD_OK) {
+        reply("CARD %s 0 0", st == CARD_BAD ? "format" : "keine");
+        reply("END LIST 0");
+        return;
+    }
+    if (!mp3_active()) { card_scan(); s_card_dirty = false; }
+    uint32_t total = 0, free_mb = 0;
+    card_space(&total, &free_mb);
+    reply("CARD ok %lu %lu", (unsigned long)total, (unsigned long)free_mb);
+    char path[256], b64[360];
+    card_lock();
+    const album_t *all;
+    int n = card_albums(&all), sent = 0;
+    for (int i = 0; i < n; i++) {
+        for (int k = 0; k < all[i].n; k++) {
+            size_t o = 0;
+            int l = snprintf(path, sizeof(path), "%s%s%s", all[i].dir, all[i].dir[0] ? "/" : "", all[i].tracks[k].file);
+            if (l >= (int)sizeof(path) || mbedtls_base64_encode((unsigned char *)b64, sizeof(b64), &o, (unsigned char *)path, l) != 0) continue;
+            reply("FILE %lu %s", (unsigned long)all[i].tracks[k].size, b64);
+            sent++;
+        }
+    }
+    card_unlock();
+    s_card_used = esp_timer_get_time();
+    reply("END LIST %d", sent);
+}
+
+static void cmd_up(char *arg)
+{
+    char path[256];
+    unsigned long len = strtoul(arg, NULL, 10);
+    char *sp = strchr(arg, ' ');
+    if (!len || !path_arg(sp ? sp + 1 : NULL, path, sizeof(path))) { reply("ERR UP Name"); return; }
+    if (rt_active() || !wake_ready()) { reply("ERR UP beschaeftigt"); return; }
+    mp3_stop();
+    card_state_t st = hold_card();
+    if (st != CARD_OK) { reply("ERR UP %s", st == CARD_BAD ? "format" : "keine"); return; }
+    if (!s_up.block) s_up.block = heap_caps_malloc(UP_BLOCK, MALLOC_CAP_SPIRAM);
+    if (!s_up.block) { reply("ERR UP Speicher"); return; }
+    const char *e = card_put_begin(path, len);
+    if (e) { reply("ERR UP %s", e); return; }
+    if (!s_up_mode) {
+        s_up_mode = true;
+        wake_pause(true);        // mehr Rechenzeit fuers Schreiben
+        ui_upload();
+    }
+    s_card_dirty = true;
+    s_up.crc = up_crc;
+    s_up.write = card_put_write;
+    upload_begin(&s_up, len);
+    s_up_err = NULL;
+    s_up_abort = false;
+    s_up_t0 = s_up_last = esp_timer_get_time();
+    s_up_on = true;
+    reply("OK UP %d %d", UP_BLOCK, UP_WINDOW);
+}
+
+static void cmd_delete_mp3(const char *arg)
+{
+    char path[256];
+    if (!path_arg(arg, path, sizeof(path))) { reply("ERR DELMP3 Name"); return; }
+    mp3_stop();
+    card_state_t st = hold_card();
+    if (st != CARD_OK) { reply("ERR DELMP3 %s", st == CARD_BAD ? "format" : "keine"); return; }
+    s_card_dirty = true;
+    if (card_delete(path)) reply("OK DELMP3");
+    else reply("ERR DELMP3 Karte");
+}
+
 // ---- Passwort ---------------------------------------------------------------------
 static void cmd_login(const char *pw)
 {
@@ -407,13 +613,14 @@ static void execute(char *l)
         lock_close();
         pend_clear();
         write_abort();
-        reply("HELLO Schlaumeier %s %s|%s", __DATE__, __TIME__, wake_word_name());
+        reply("HELLO Schlaumeier %s %s|%s|%s", __DATE__, __TIME__, wake_word_name(), esp_app_get_description()->version);
     }
     else if (!strcmp(cmd, "LOCK")) reply("OK LOCK %d %d %d", lock_is_set(), lock_is_open(), lock_wait_s());
     else if (!strcmp(cmd, "LOGIN")) cmd_login(arg);
     else if (!strcmp(cmd, "PASSWORT")) cmd_password(arg);
     else if (!strcmp(cmd, "RESET")) {
         reply("OK RESET");
+        mp3_stop();
         vTaskDelay(pdMS_TO_TICKS(300));
         factory_reset();
     }
@@ -421,6 +628,7 @@ static void execute(char *l)
         bool q = atoi(arg) != 0;
         esp_log_level_set("*", q ? ESP_LOG_WARN : ESP_LOG_INFO);
         esp_log_level_set("transport_ws", ESP_LOG_NONE);   // gab den API-Key aus
+        card_quiet();
         reply("OK QUIET %d", q);
     }
     else if (!strcmp(cmd, "GET")) cmd_get();
@@ -432,9 +640,13 @@ static void execute(char *l)
     else if (!strcmp(cmd, "DATA")) cmd_data(arg);
     else if (!strcmp(cmd, "COMMIT")) cmd_commit();
     else if (!strcmp(cmd, "DELETE")) cmd_delete(arg);
+    else if (!strcmp(cmd, "LIST") && !strcmp(arg, "mp3")) cmd_list_mp3();
     else if (!strcmp(cmd, "LIST")) cmd_list(arg);
+    else if (!strcmp(cmd, "UP")) cmd_up(arg);
+    else if (!strcmp(cmd, "DELMP3")) cmd_delete_mp3(arg);
     else if (!strcmp(cmd, "REBOOT")) {
         reply("OK REBOOT");
+        mp3_stop();              // merkt sich die Stelle
         vTaskDelay(pdMS_TO_TICKS(300));
         esp_restart();
     }
@@ -449,4 +661,5 @@ void console_poll(void)
         execute(l);
         free(l);
     }
+    card_tick();
 }

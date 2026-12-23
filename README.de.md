@@ -23,6 +23,7 @@ kein Ton das Gerät.
 | **Bus und Bahn** | Abfahrten an deinen Haltestellen, über [Transitous](https://transitous.org) |
 | **Bilder** | Fotos aus der Wikipedia, eigene Bilder und ein Bilderrahmen im Ruhezustand |
 | **Alltag** | Timer, Erinnerungen, Listen, Wetter, Notizen („Merk dir, dass ...“) |
+| **Geschichten und Musik** | Spielt MP3s von einer SD-Karte (freiwillig) und merkt sich die Stelle |
 | **Skills** | Bring ihm mit einer kleinen Textdatei Neues bei, ganz ohne Programmieren |
 | **Kosten im Blick** | Tageslimit und Monatskosten auf dem Display |
 | **Kindersicherung** | Kindgerechte Antworten, Websuche und Wikipedia-Fotos sperrbar, Einstellungen geschützt |
@@ -40,8 +41,7 @@ Bilder findest du in der [englischen Fassung](README.md#what-it-looks-like) und 
 - Einen **API-Key** von OpenAI (Standard, am besten getestet), Google Gemini oder Mistral. Setz dort am besten ein
   Ausgabenlimit. Beim kostenlosen Gemini-Key darf Google deine Daten zum Training nutzen. Mit Mistral dauern die
   Antworten etwas länger.
-
-Eine SD-Karte braucht er nicht.
+- Wenn du magst: eine **microSD-Karte** mit FAT32 für [MP3s](#geschichten-und-musik). Alles andere geht auch ohne.
 
 ## Aufspielen
 
@@ -54,7 +54,7 @@ Du musst nichts installieren, ein Browser reicht:
 3. Mach beim [Einrichten](#einrichten) mit Schritt 3 weiter.
 
 Steht das Board nicht in der Liste, schalte es aus, zieh das USB-Kabel ab, halte die obere Taste gedrückt und steck das
-Kabel wieder ein. Neue Versionen spielst du später genauso auf, unter **Wake Word und Firmware**. Deine Einstellungen
+Kabel wieder ein. Gibt es später eine neuere Version, sagt es dir die Seite beim Verbinden, und du spielst sie mit einem Klick auf. Deine Einstellungen
 bleiben erhalten.
 
 Die fertige Firmware hört auf „Hallo ESP“ und „Hi ESP“. Für ein eigenes Wake Word musst du sie aus Lizenzgründen selbst
@@ -105,12 +105,29 @@ Alle drei findest du im Reiter **Schutz**.
 | **Etwas fragen** | „Hallo ESP“ oder die obere Taste gedrückt halten |
 | **Rückfrage** | Nach dem Piep etwa 8 Sekunden lang einfach weitersprechen |
 | **Fertig** | „Danke“, „Tschüss“ oder nichts sagen |
-| **Obere Taste, kurz** | Nächste Seite: Termine, Listen, letzte Anzeigen; blättert auch lange Antworten um |
-| **Obere Taste, lang** | Abbrechen, Alarm ausschalten, zurück zum Startbildschirm |
+| **Obere Taste, kurz** | Nächste Seite: Termine, Listen, letzte Anzeigen; blättert auch lange Antworten um. Bei MP3s: Pause und weiter |
+| **Obere Taste, lang** | Abbrechen, MP3s beenden, Alarm ausschalten, zurück zum Startbildschirm |
 | **Untere Taste, 1 Sekunde** | Ausschalten. Noch einmal drücken schaltet ein. |
 | **Beide Tasten, 10 Sekunden** | Werksreset mit Countdown. Loslassen bricht ab. |
 
 Während er spricht, hört er nicht zu. Unterbrechen kannst du ihn mit der oberen Taste.
+
+### Geschichten und Musik
+
+Mit einer SD-Karte spielt der Schlaumeier MP3s ab. Die Karte ist nur dafür da, Einstellungen und Notizen bleiben im
+Flash.
+
+1. Nimm eine microSD-Karte mit **FAT32**. Karten bis 32 GB sind meist schon so formatiert, größere musst du umstellen.
+   Steck sie ein, solange der Schlaumeier aus ist.
+2. Öffne auf der Einrichtungsseite den Reiter **MP3**, wähl Dateien oder einen ganzen Ordner aus und lade sie auf die
+   Karte. Dort siehst du auch, was drauf ist, und kannst es löschen. Große Sammlungen gehen schneller mit einem
+   Kartenleser: Leg auf der Karte den Ordner `mp3` an und kopier alles hinein.
+3. Sag „Spiel die Bremer Stadtmusikanten“, „Spiel weiter“ oder „Was kannst du abspielen?“.
+
+Jeder Unterordner von `mp3` ist eine Geschichte, die Dateien darin laufen in der Reihenfolge ihrer Namen. Dateien direkt
+in `mp3` stehen für sich. Beim Abspielen hört er **nicht** zu: Die obere Taste macht kurz gedrückt Pause und weiter,
+lang gedrückt Schluss. In der Pause kannst du normal mit ihm sprechen. Timer und Erinnerungen unterbrechen die
+Geschichte.
 
 Mehr dazu:
 
