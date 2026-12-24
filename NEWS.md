@@ -2,6 +2,7 @@
 
 ## 2026
 
+* **24.12.2026** 0.9.6: Listens for its own name: say "Schlaumeier". This is the default in German, in other languages you can choose it on the setup page. Your own wake word now works with the ready-made firmware too.
 * **24.12.2026** 0.9.5: Shows real tables with columns, for example for the football skill and the new timetable skill. You can upload skills on the setup page.
 * **24.12.2026** 0.9.4: Understands the shortcuts and the names of your skills more reliably.
 * **24.12.2026** 0.9.3: Shortcuts: say just "Shopping list", "Gallery", "Skills" or "Status" and it shows it silently. If it hears no question, it beeps and stops listening.
