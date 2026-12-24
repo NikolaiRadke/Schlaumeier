@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="de">
+<!-- Vorlage fuer alle Sprachen. Texte: texte/<sprache>.txt, zusammengesetzt von anleitung.py -->
+<html lang="{{lang}}">
 <head>
 <meta charset="utf-8">
-<title>Der Schlaumeier – Anleitung</title>
+<title>{{doctitle}}</title>
 <style>
-@font-face { font-family: "Nunito"; src: url("fonts/Nunito.ttf"); font-weight: 200 1000; }
+@font-face { font-family: "Nunito"; src: url("../fonts/Nunito.ttf"); font-weight: 200 1000; }
 @page { size: A4; margin: 13mm 15mm 12mm 15mm; }
 * { box-sizing: border-box; }
 body { font-family: "Nunito", "DejaVu Sans", sans-serif; font-size: 13pt; line-height: 1.4; color: #2b2b30; margin: 0; }
@@ -75,127 +76,109 @@ section { margin-bottom: 4.5mm; }
 .ideas { gap: 2.5mm; }
 .idea { padding: 2mm 3.5mm; font-size: 11.5pt; }
 .fix img { width: 22mm; flex-basis: 22mm; }
+.adults section { margin-bottom: 3mm; }
+.adults .parents { padding: 2.5mm 4.5mm; border-width: 0.8mm; }
+.adults h3 { margin-bottom: 0.5mm; }
 </style>
 </head>
 <body>
 
 <!-- Seite 1 -->
 <div class="page blue">
-  <h1>Das ist der Schlaumeier!</h1>
+  <h1>{{title}}</h1>
   <div class="row">
-    <img src="img/geraet.png" style="width:52mm">
+    <img src="{{img}}/geraet.png" style="width:52mm">
     <div>
-      <p class="lead">Der Schlaumeier ist ein kleiner Computer, der zuhört und antwortet. Er weiß ganz schön viel, ist manchmal ein bisschen vorlaut und kann im Internet nachschauen.</p>
-      <p>Auf seinem Bildschirm stehen die Uhrzeit und die Einkaufsliste. Oben rechts siehst du, wie voll sein Akku ist. Wenn du mit ihm sprichst, zeigt er ein Gesicht. Daran erkennst du, was er gerade macht.</p>
+      <p class="lead">{{intro}}</p>
+      <p>{{intro2}}</p>
     </div>
   </div>
 
   <section class="green" style="margin-top:2mm">
-    <h2>Die zwei Knöpfe</h2>
+    <h2>{{btn_h}}</h2>
     <div class="box">
-      <p style="margin-top:0"><span class="btn g">1</span><b>Sprechknopf</b> (der obere) &nbsp; <span class="btn r">2</span><b>An/Aus-Knopf</b> (der untere)</p>
+      <p style="margin-top:0"><span class="btn g">1</span>{{btn_1}} &nbsp; <span class="btn r">2</span>{{btn_2}}</p>
       <div class="keys">
-        <div class="key"><b class="how">1 · gedrückt halten, bis es klickt oder piept</b>
-          <ul>
-            <li>eine Frage stellen, ohne „Schlaumeier“ zu sagen</li>
-            <li>ihn stoppen, wenn er zu viel redet</li>
-            <li>den Wecker ausmachen, wenn es klingelt</li>
-            <li>zurück zur Uhr</li>
-          </ul></div>
-        <div class="key"><b class="how">1 · kurz antippen</b>
-          <ul>
-            <li>lange Antwort: zur nächsten Seite blättern</li>
-            <li>beim Geschichtenhören: Pause und weiter</li>
-            <li>auf dem Startbildschirm: weiterblättern zu Terminen, Listen und den letzten Anzeigen</li>
-          </ul></div>
-        <div class="key red"><b class="how">2 · Einschalten</b>
-          <ul><li>einmal drücken</li></ul></div>
-        <div class="key red"><b class="how">2 · Ausschalten</b>
-          <ul><li>eine Sekunde festhalten, bis er „Gute Nacht!“ zeigt</li>
-          <li>Kurzes Antippen macht nichts. So geht er nicht aus Versehen aus.</li></ul></div>
+        <div class="key"><b class="how">1 · {{hold}}</b>
+          <ul><li>{{hold_1}}</li><li>{{hold_2}}</li><li>{{hold_3}}</li><li>{{hold_4}}</li></ul></div>
+        <div class="key"><b class="how">1 · {{tap}}</b>
+          <ul><li>{{tap_1}}</li><li>{{tap_2}}</li><li>{{tap_3}}</li></ul></div>
+        <div class="key red"><b class="how">2 · {{on}}</b>
+          <ul><li>{{on_1}}</li></ul></div>
+        <div class="key red"><b class="how">2 · {{off}}</b>
+          <ul><li>{{off_1}}</li><li>{{off_2}}</li></ul></div>
       </div>
-      <p class="small">Tipp: Ein grüner Punkt auf dem Sprechknopf und ein roter auf dem An/Aus-Knopf helfen, die beiden auseinanderzuhalten.</p>
+      <p class="small" style="margin-bottom:0">{{btn_tip}}</p>
     </div>
   </section>
   <section class="teal">
-    <h2>Sei schlau mit dem Schlaumeier</h2>
-    <div class="box">
-      <ul>
-        <li>Was du ihm sagst, schickt er übers Internet an einen Computer, der die Antwort ausdenkt. Verrate ihm deshalb <b>keine Geheimnisse</b>: keine Passwörter, keine Adresse und keine Telefonnummer.</li>
-        <li>Er kann sich irren. Wenn dir eine Antwort komisch vorkommt, frag lieber noch jemanden.</li>
-      </ul>
-    </div>
+    <h2>{{smart_h}}</h2>
+    <div class="box"><ul><li>{{smart_1}}</li><li>{{smart_2}}</li></ul></div>
   </section>
 </div>
 
 <!-- Seite 2 -->
 <div class="page blue">
   <section>
-    <h2>So fragst du ihn etwas</h2>
+    <h2>{{ask_h}}</h2>
     <div class="steps">
-      <div class="step"><div class="num">1</div><img src="img/face_idle.png"><p>Sag laut und deutlich:<br><span class="say">„Schlaumeier“</span><br><span class="small">oder halte den Sprechknopf gedrückt.</span></p></div>
-      <div class="step"><div class="num">2</div><img src="img/listening.png"><p>Es piept, und er macht große Ohren. Jetzt stellst du deine Frage.</p></div>
-      <div class="step"><div class="num">3</div><img src="img/thinking.png"><p>Er denkt nach. Das dauert nur einen Moment.</p></div>
-      <div class="step"><div class="num">4</div><img src="img/speaking.png"><p>Er antwortet. Gut zuhören!</p></div>
-      <div class="step"><div class="num">5</div><img src="img/answer.png"><p>Danach steht die Antwort auf dem Bildschirm.</p></div>
-      <div class="step"><div class="num">6</div><div><p><b>Noch eine Frage?</b> Wenn es noch einmal piept, sprich einfach weiter, ohne „Schlaumeier“. Fertig bist du mit <span class="say">„Danke“</span> oder <span class="say">„Tschüss“</span>, oder du sagst ein paar Sekunden lang nichts.</p></div></div>
+      <div class="step"><div class="num">1</div><img src="{{img}}/face_idle.png"><p>{{ask_1}}<br><span class="small">{{ask_1b}}</span></p></div>
+      <div class="step"><div class="num">2</div><img src="{{img}}/listening.png"><p>{{ask_2}}</p></div>
+      <div class="step"><div class="num">3</div><img src="{{img}}/thinking.png"><p>{{ask_3}}</p></div>
+      <div class="step"><div class="num">4</div><img src="{{img}}/speaking.png"><p>{{ask_4}}</p></div>
+      <div class="step"><div class="num">5</div><img src="{{img}}/answer.png"><p>{{ask_5}}</p></div>
+      <div class="step"><div class="num">6</div><div><p>{{ask_6}}</p></div></div>
     </div>
   </section>
 
   <section class="purple">
-    <h2>Was die Töne bedeuten</h2>
+    <h2>{{tone_h}}</h2>
     <div class="box tones">
-      <div><b>Piep:</b> Jetzt kannst du sprechen.</div>
-      <div><b>Tiefer Ton:</b> Er hört nicht mehr zu.</div>
-      <div><b>Klick:</b> Der Knopf hat geklappt.</div>
-      <div><b>Kleine Melodie:</b> Tschüss! Das Gespräch ist zu Ende, oder er geht aus.</div>
-      <div><b>Klingeln:</b> Ein Timer ist um oder eine Erinnerung ist fällig.</div>
+      <div>{{tone_1}}</div>
+      <div>{{tone_2}}</div>
+      <div>{{tone_3}}</div>
+      <div>{{tone_4}}</div>
+      <div>{{tone_5}}</div>
     </div>
   </section>
 
   <section class="purple">
-    <h2>Gut zu wissen</h2>
-    <div class="box">
-      <ul>
-        <li>Er hört nicht zu, während er selbst spricht. Warte, bis er fertig ist, oder halte den Sprechknopf gedrückt.</li>
-        <li>Sprich nicht zu leise und nicht von zu weit weg. Eine Armlänge Abstand ist gut.</li>
-        <li>„Äh“, Husten und Geräusche im Hintergrund überhört er einfach.</li>
-      </ul>
-    </div>
+    <h2>{{know_h}}</h2>
+    <div class="box"><ul><li>{{know_1}}</li><li>{{know_2}}</li><li>{{know_3}}</li><li>{{know_4}}</li></ul></div>
   </section>
 </div>
 
 <!-- Seite 3 -->
 <div class="page purple">
   <section>
-    <h2>Was sein Gesicht dir sagt</h2>
+    <h2>{{face_h}}</h2>
     <div class="faces">
-      <div><img src="img/face_idle.png"><b>Wartet</b><span>Er ist bereit für „Schlaumeier“.</span></div>
-      <div><img src="img/listening.png"><b>Hört zu</b><span>Jetzt kannst du sprechen.</span></div>
-      <div><img src="img/thinking.png"><b>Denkt nach</b><span>Kurz warten.</span></div>
-      <div><img src="img/speaking.png"><b>Spricht</b><span>Gut zuhören.</span></div>
-      <div><img src="img/sleeping.png"><b>Schläft</b><span>Ruhezeit, er hört nicht zu.</span></div>
-      <div><img src="img/sad.png"><b>Traurig</b><span>Etwas hat nicht geklappt.</span></div>
+      <div><img src="{{img}}/face_idle.png">{{face_1}}</div>
+      <div><img src="{{img}}/listening.png">{{face_2}}</div>
+      <div><img src="{{img}}/thinking.png">{{face_3}}</div>
+      <div><img src="{{img}}/speaking.png">{{face_4}}</div>
+      <div><img src="{{img}}/sleeping.png">{{face_5}}</div>
+      <div><img src="{{img}}/sad.png">{{face_6}}</div>
     </div>
   </section>
 
   <section class="orange">
-    <h2>Das kannst du ihn fragen</h2>
+    <h2>{{idea_h}}</h2>
     <div class="ideas">
-      <div class="idea"><b>🧠 Alles, was du wissen willst</b><i>„Wie groß ist ein Blauwal?“</i></div>
-      <div class="idea"><b>🔎 Im Internet nachschauen</b><i>„Wann hat der Zoo heute offen?“</i></div>
-      <div class="idea"><b>🖼️ Bilder zeigen</b><i>„Zeig mir ein Bild von einem Otter.“</i></div>
-      <div class="idea"><b>🚋 Bus und Bahn</b><i>„Wie komme ich zum Zoo?“</i></div>
-      <div class="idea"><b>⏱️ Timer stellen</b><i>„Stell einen Timer auf zwei Minuten fürs Zähneputzen.“</i></div>
-      <div class="idea"><b>⏰ An etwas erinnern</b><i>„Erinnere mich um vier an die Hausaufgaben.“</i></div>
-      <div class="idea"><b>☀️ Wetter</b><i>„Wie wird das Wetter morgen?“</i></div>
-      <div class="idea"><b>🛒 Einkaufsliste</b><i>„Setz Kakao auf die Einkaufsliste.“</i></div>
-      <div class="idea"><b>📝 Sich etwas merken</b><i>„Merk dir, dass ich dienstags Schwimmen habe.“</i></div>
-      <div class="idea"><b>🔊 Lauter oder leiser</b><i>„Sprich lauter.“ oder „Leiser, bitte.“</i></div>
-      <div class="idea"><b>🎭 Anders klingen</b><i>„Sprich mit einer anderen Stimme.“</i></div>
-      <div class="idea"><b>🎧 Geschichten und Musik</b><i>„Spiel die Bremer Stadtmusikanten.“</i></div>
-      <div class="idea"><b>💡 Tipps bekommen</b><i>„Was kannst du alles?“</i></div>
-      <div class="idea"><b>🤫 Ruhe bitte</b><i>„Sei still bis morgen.“</i></div>
+      <div class="idea">🧠 {{idea_1}}</div>
+      <div class="idea">🔎 {{idea_2}}</div>
+      <div class="idea">🖼️ {{idea_3}}</div>
+      <div class="idea">🚋 {{idea_4}}</div>
+      <div class="idea">⏱️ {{idea_5}}</div>
+      <div class="idea">⏰ {{idea_6}}</div>
+      <div class="idea">☀️ {{idea_7}}</div>
+      <div class="idea">🛒 {{idea_8}}</div>
+      <div class="idea">📝 {{idea_9}}</div>
+      <div class="idea">🔊 {{idea_10}}</div>
+      <div class="idea">🎭 {{idea_11}}</div>
+      <div class="idea">🎧 {{idea_12}}</div>
+      <div class="idea">💡 {{idea_13}}</div>
+      <div class="idea">🤫 {{idea_14}}</div>
     </div>
   </section>
 </div>
@@ -203,91 +186,102 @@ section { margin-bottom: 4.5mm; }
 <!-- Seite 4 -->
 <div class="page orange">
   <section>
-    <h2>Das zeigt er dir an</h2>
+    <h2>{{show_h}}</h2>
     <div class="faces small-faces">
-      <div><img src="img/timer.png"><b>Timer</b><span>Der Balken füllt sich, bis die Zeit um ist.</span></div>
-      <div><img src="img/wetter.png"><b>Wetter</b><span>Heute und die nächsten Tage.</span></div>
-      <div><img src="img/alarm.png"><b>Erinnerung</b><span>Es klingelt. Sprechknopf drücken!</span></div>
-      <div><img src="img/abfahrten.png"><b>Bus und Bahn</b><span>Die Minuten zählen von selbst herunter.</span></div>
-      <div><img src="img/bild.png"><b>Bild</b><span>Ein Foto, in Schwarz-Weiß.</span></div>
-      <div><img src="img/pages.png"><b>Lange Antwort</b><span>Unten steht „1/3“. Er blättert selbst, oder du tippst kurz auf den Sprechknopf.</span></div>
+      <div><img src="{{img}}/timer.png">{{show_1}}</div>
+      <div><img src="{{img}}/wetter.png">{{show_2}}</div>
+      <div><img src="{{img}}/alarm.png">{{show_3}}</div>
+      <div><img src="{{img}}/abfahrten.png">{{show_4}}</div>
+      <div><img src="{{img}}/bild.png">{{show_5}}</div>
+      <div><img src="{{img}}/pages.png">{{show_6}}</div>
     </div>
   </section>
 
   <section class="teal">
-    <h2>Was war das noch mal?</h2>
+    <h2>{{again_h}}</h2>
     <div class="box hist">
-      <img src="img/idle.png">
+      <img src="{{img}}/idle.png">
       <div>
-        <p style="margin-top:0">Die Anzeige ist schon wieder weg? Tipp auf dem Startbildschirm kurz auf den <b>Sprechknopf</b>. Zuerst kommen die Termine und Listen (wenn es welche gibt), dann die letzten Anzeigen.</p>
-        <p>Jedes Tippen geht eine Seite weiter, bei den Anzeigen bis zu zehn zurück. Bus und Bahn holt er dabei frisch aus dem Internet. Danach kommt wieder die Uhr.</p>
-        <p style="margin-bottom:0">Gleich zurück zur Uhr: Sprechknopf gedrückt halten.</p>
+        <p style="margin-top:0">{{again_1}}</p>
+        <p>{{again_2}}</p>
+        <p style="margin-bottom:0">{{again_3}}</p>
       </div>
     </div>
   </section>
 
   <section class="purple">
-    <h2>Kurzbefehle</h2>
+    <h2>{{short_h}}</h2>
     <div class="box">
-      <p style="margin-top:0">Sag nach „Schlaumeier“ nur ein Wort. Dann zeigt er es dir, ohne zu sprechen: <span class="say">„Bildergalerie“</span>, <span class="say">„Abfahrten“</span>, <span class="say">„Einkaufsliste“</span>, <span class="say">„Todo-Liste“</span>, <span class="say">„Termine“</span>, <span class="say">„Wetter“</span>, <span class="say">„Skills“</span> oder <span class="say">„Status“</span></p>
-      <p style="margin-bottom:0">Das zählt nicht als Frage. In der Galerie blättert der Sprechknopf, gedrückt halten beendet sie. Sagst du <span class="say">„Skill Einmaleins“</span>, startet dieser Skill, und er spricht wieder. Hört er keine Frage, piept er kurz und geht aus.</p>
+      <p style="margin-top:0">{{short_1}}</p>
+      <p style="margin-bottom:0">{{short_2}}</p>
     </div>
   </section>
 </div>
 
 <!-- Seite 5 -->
-<div class="page purple">
+<div class="page blue">
   <section class="teal">
-    <h2>Wie komme ich hin?</h2>
+    <h2>{{route_h}}</h2>
     <div class="box hist">
-      <div style="flex:0 0 30mm"><img src="img/verbindung.png"></div>
+      <div style="flex:0 0 30mm"><img src="{{img}}/verbindung.png"></div>
       <div>
-        <p style="margin-top:0">Frag <span class="say">„Wie komme ich zum Zoo?“</span> oder <span class="say">„Wann muss ich los, wenn ich um fünf am Alexanderplatz sein will?“</span> Er sucht den Weg mit Bus und Bahn, von eurer Haustür an.</p>
-        <p style="margin-bottom:0">Oben steht, wann du losgehst und wann du da bist. Darunter kommen Fußweg, Linie, Abfahrt und wo du aussteigst. Ganz unten stehen die nächsten Möglichkeiten.</p>
+        <p style="margin-top:0">{{route_1}}</p>
+        <p style="margin-bottom:0">{{route_2}}</p>
       </div>
     </div>
   </section>
 
   <section class="purple">
-    <h2>Geschichten und Musik hören</h2>
+    <h2>{{mp3_h}}</h2>
     <div class="box hist">
-      <div style="flex:0 0 30mm"><img src="img/hoeren.png"><img src="img/pause.png" style="margin-top:2mm"></div>
+      <div style="flex:0 0 30mm"><img src="{{img}}/hoeren.png"><img src="{{img}}/pause.png" style="margin-top:2mm"></div>
       <div>
-        <p style="margin-top:0">Wenn eine Speicherkarte mit MP3s in ihm steckt, spielt der Schlaumeier sie ab. Sag zum Beispiel <span class="say">„Spiel die Bremer Stadtmusikanten“</span>, <span class="say">„Spiel weiter“</span> oder <span class="say">„Was kannst du abspielen?“</span></p>
-        <ul>
-          <li><b>Sprechknopf kurz antippen:</b> Pause. Noch einmal antippen: weiter.</li>
-          <li><b>Sprechknopf gedrückt halten:</b> aufhören, zurück zur Uhr.</li>
-        </ul>
-        <p style="margin-bottom:0">Beim Abspielen hört er <b>nicht</b> zu, auch nicht auf „Schlaumeier“. Mach dafür erst Pause. Er merkt sich, wo du aufgehört hast. Klingelt ein Timer, macht die Geschichte von selbst Pause.</p>
+        <p style="margin-top:0">{{mp3_1}}</p>
+        <ul><li>{{mp3_2}}</li><li>{{mp3_3}}</li></ul>
+        <p style="margin-bottom:0">{{mp3_4}}</p>
       </div>
     </div>
   </section>
 
-  <section class="parents">
-    <h3>Für die Großen: Heimatadresse</h3>
-    Damit er weiß, wo es losgeht, trag eure Adresse auf der Einrichtungsseite unter „Ort und Termine“ ein. Ohne Adresse startet er an der ersten Heimat-Haltestelle.
-  </section>
-
-  <section class="parents">
-    <h3>Für die Großen: MP3s und Speicherkarte</h3>
-    Die Karte ist freiwillig, ohne sie geht alles andere genauso. Sie muss mit FAT32 formatiert sein, wie es Karten bis 32 GB meist sind. Größere lassen sich am Computer auf FAT32 umstellen. Steck sie ein, solange der Schlaumeier aus ist. Neue MP3s kommen über den Reiter „MP3“ der Einrichtungsseite darauf. Große Sammlungen gehen schneller mit einem Kartenleser: Leg den Ordner „mp3“ an und darin für jede Geschichte einen eigenen Ordner. Die Dateien spielen in der Reihenfolge ihrer Namen, also am besten 01, 02, 03 voranstellen.
+  <section class="green">
+    <h2>{{skill_h}}</h2>
+    <div class="box hist">
+      <div style="flex:0 0 30mm"><img src="{{img}}/tabelle.png"></div>
+      <div>
+        <p style="margin-top:0">{{skill_1}}</p>
+        <ul><li>{{skill_2}}</li><li>{{skill_3}}</li><li>{{skill_4}}</li><li>{{skill_5}}</li></ul>
+        <p style="margin-bottom:0">{{skill_6}}</p>
+      </div>
+    </div>
   </section>
 </div>
 
 <!-- Seite 6 -->
 <div class="page red">
   <section>
-    <h2>Wenn etwas nicht klappt</h2>
-    <div class="fix"><img src="img/limit.png"><p><b>„Feierabend“:</b> Er beantwortet nur eine bestimmte Zahl von Fragen am Tag. Morgen ist er wieder da.</p></div>
-    <div class="fix"><img src="img/ruhe.png"><p><b>„Ruhe“:</b> Jemand hat ihm gesagt, dass er still sein soll. Wenn du ihn wecken möchtest, drück den Sprechknopf.</p></div>
-    <div class="fix"><img src="img/fehler.png"><p><b>„Hoppla“:</b> Er hat gerade keine Verbindung. Warte kurz und versuch es noch einmal.</p></div>
-    <div class="fix"><img src="img/akku.png"><p><b>„Akku“:</b> Er ist müde und muss an das Ladekabel. Wenn der Akku ganz leer ist, schaltet er sich von selbst aus.</p></div>
-    <div class="fix"><img src="img/gutenacht.png"><p><b>„Gute Nacht!“:</b> Er ist aus. Zum Einschalten einmal den An/Aus-Knopf drücken.</p></div>
-    <div class="box"><b>Er reagiert gar nicht?</b> Sag „Schlaumeier“ etwas lauter und deutlicher, oder halte den Sprechknopf gedrückt. Hilft das nicht, schalte ihn aus (An/Aus-Knopf eine Sekunde festhalten) und wieder ein.</div>
-    <div class="fix" style="margin-top:3mm"><img src="img/werksreset.png"><p><b>„Werksreset“:</b> Du hältst beide Knöpfe gleichzeitig fest. Lass schnell los! Nach 10 Sekunden vergisst er sonst alles, auch das WLAN, und muss neu eingerichtet werden.</p></div>
-    <div class="box" style="margin-bottom:3mm"><b>Er findet keine Speicherkarte oder keine MP3s?</b> Schalte ihn aus, schau nach, ob die Karte richtig steckt, und schalte ihn wieder ein. Wie neue Geschichten auf die Karte kommen, steht auf Seite 5 für die Großen.</div>
-    <div class="box"><b>Er sagt, etwas ist gesperrt?</b> Dann ist die Kindersicherung an. Frag deine Eltern, sie können das auf der Einrichtungsseite ändern.</div>
+    <h2>{{fix_h}}</h2>
+    <div class="fix"><img src="{{img}}/limit.png"><p>{{fix_1}}</p></div>
+    <div class="fix"><img src="{{img}}/ruhe.png"><p>{{fix_2}}</p></div>
+    <div class="fix"><img src="{{img}}/fehler.png"><p>{{fix_3}}</p></div>
+    <div class="fix"><img src="{{img}}/akku.png"><p>{{fix_4}}</p></div>
+    <div class="fix"><img src="{{img}}/gutenacht.png"><p>{{fix_5}}</p></div>
+    <div class="fix"><img src="{{img}}/werksreset.png"><p>{{fix_6}}</p></div>
+    <div class="box" style="margin-bottom:3mm">{{fix_7}}</div>
+    <div class="box" style="margin-bottom:3mm">{{fix_8}}</div>
+    <div class="box">{{fix_9}}</div>
   </section>
+</div>
+
+<!-- Seite 7 -->
+<div class="page blue adults">
+  <h2>{{adult_h}}</h2>
+  <section class="parents">{{adult_1}}</section>
+  <section class="parents">{{adult_2}}</section>
+  <section class="parents">{{adult_3}}</section>
+  <section class="parents">{{adult_4}}</section>
+  <section class="parents">{{adult_5}}</section>
+  <section class="parents">{{adult_6}}</section>
+  <section class="parents">{{adult_7}}</section>
 </div>
 
 </body>

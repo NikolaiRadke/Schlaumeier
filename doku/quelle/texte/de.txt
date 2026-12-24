@@ -1,0 +1,128 @@
+doctitle = Der Schlaumeier – Anleitung
+title = Das ist der Schlaumeier!
+intro = Der Schlaumeier ist ein kleiner Computer, der zuhört und antwortet. Er weiß ganz schön viel, ist manchmal ein bisschen vorlaut und kann im Internet nachschauen.
+intro2 = Auf seinem Bildschirm stehen die Uhrzeit und die Einkaufsliste. Oben rechts siehst du, wie voll sein Akku ist. Wenn du mit ihm sprichst, zeigt er ein Gesicht. Daran erkennst du, was er gerade macht.
+
+btn_h = Die zwei Knöpfe
+btn_1 = **Sprechknopf** (der obere)
+btn_2 = **An/Aus-Knopf** (der untere)
+hold = gedrückt halten, bis es klickt oder piept
+hold_1 = eine Frage stellen, ohne „{wake}“ zu sagen
+hold_2 = ihn stoppen, wenn er zu viel redet
+hold_3 = den Wecker ausmachen, wenn es klingelt
+hold_4 = zurück zur Uhr
+tap = kurz antippen
+tap_1 = lange Antwort: zur nächsten Seite blättern
+tap_2 = beim Geschichtenhören: Pause und weiter
+tap_3 = auf dem Startbildschirm: weiterblättern zu Terminen, Listen und den letzten Anzeigen
+on = Einschalten
+on_1 = einmal drücken
+off = Ausschalten
+off_1 = eine Sekunde festhalten, bis er „Gute Nacht!“ zeigt
+off_2 = Kurzes Antippen macht nichts. So geht er nicht aus Versehen aus.
+btn_tip = Tipp: Ein grüner Punkt auf dem Sprechknopf und ein roter auf dem An/Aus-Knopf helfen, die beiden auseinanderzuhalten.
+
+smart_h = Sei schlau mit dem Schlaumeier
+smart_1 = Was du ihm sagst, schickt er übers Internet an einen Computer, der die Antwort ausdenkt. Verrate ihm deshalb **keine Geheimnisse**: keine Passwörter, keine Adresse und keine Telefonnummer.
+smart_2 = Er kann sich irren. Wenn dir eine Antwort komisch vorkommt, frag lieber noch jemanden.
+
+ask_h = So fragst du ihn etwas
+ask_1 = Sag laut und deutlich:<br>[[„{wake}“]]
+ask_1b = oder halte den Sprechknopf gedrückt.
+ask_2 = Es piept, und er macht große Ohren. Jetzt stellst du deine Frage.
+ask_3 = Er denkt nach. Das dauert nur einen Moment.
+ask_4 = Er antwortet. Gut zuhören!
+ask_5 = Danach steht die Antwort auf dem Bildschirm.
+ask_6 = **Noch eine Frage?** Wenn es noch einmal piept, sprich einfach weiter, ohne „{wake}“. Fertig bist du mit [[„Danke“]] oder [[„Tschüss“]], oder du sagst ein paar Sekunden lang nichts.
+
+tone_h = Was die Töne bedeuten
+tone_1 = **Piep:** Jetzt kannst du sprechen.
+tone_2 = **Tiefer Ton:** Er hört nicht mehr zu.
+tone_3 = **Klick:** Der Knopf hat geklappt.
+tone_4 = **Kleine Melodie:** Tschüss! Das Gespräch ist zu Ende, oder er geht aus.
+tone_5 = **Klingeln:** Ein Timer ist um oder eine Erinnerung ist fällig.
+
+know_h = Gut zu wissen
+know_1 = Er hört nicht zu, während er selbst spricht. Warte, bis er fertig ist, oder halte den Sprechknopf gedrückt.
+know_2 = Sprich nicht zu leise und nicht von zu weit weg. Eine Armlänge Abstand ist gut.
+know_3 = „Äh“, Husten und Geräusche im Hintergrund überhört er einfach.
+know_4 = Manchmal verhört er sich und springt an, obwohl ihn niemand gerufen hat. Sag dann einfach nichts, und er geht von selbst wieder aus.
+
+face_h = Was sein Gesicht dir sagt
+face_1 = Wartet :: Er ist bereit für „{wake}“.
+face_2 = Hört zu :: Jetzt kannst du sprechen.
+face_3 = Denkt nach :: Kurz warten.
+face_4 = Spricht :: Gut zuhören.
+face_5 = Schläft :: Ruhezeit, er hört nicht zu.
+face_6 = Traurig :: Etwas hat nicht geklappt.
+
+idea_h = Das kannst du ihn fragen
+idea_1 = Alles, was du wissen willst :: „Wie groß ist ein Blauwal?“
+idea_2 = Im Internet nachschauen :: „Wann hat der Zoo heute offen?“
+idea_3 = Bilder zeigen :: „Zeig mir ein Bild von einem Otter.“
+idea_4 = Bus und Bahn :: „Wann fährt die nächste Bahn?“
+idea_5 = Timer stellen :: „Stell einen Timer auf zwei Minuten fürs Zähneputzen.“
+idea_6 = An etwas erinnern :: „Erinnere mich um vier an die Hausaufgaben.“
+idea_7 = Wetter :: „Wie wird das Wetter morgen?“
+idea_8 = Einkaufsliste :: „Setz Kakao auf die Einkaufsliste.“
+idea_9 = Sich etwas merken :: „Merk dir, dass ich dienstags Schwimmen habe.“
+idea_10 = Lauter oder leiser :: „Sprich lauter.“ oder „Leiser, bitte.“
+idea_11 = Anders klingen :: „Sprich mit einer anderen Stimme.“
+idea_12 = Geschichten und Musik :: „Spiel die Bremer Stadtmusikanten.“
+idea_13 = Tipps bekommen :: „Was kannst du alles?“
+idea_14 = Ruhe bitte :: „Sei still bis morgen.“
+
+show_h = Das zeigt er dir an
+show_1 = Timer :: Der Balken füllt sich, bis die Zeit um ist.
+show_2 = Wetter :: Heute und die nächsten Tage.
+show_3 = Erinnerung :: Es klingelt. Sprechknopf drücken!
+show_4 = Bus und Bahn :: Die Minuten zählen von selbst herunter.
+show_5 = Bild :: Ein Foto, in Schwarz-Weiß.
+show_6 = Lange Antwort :: Unten steht „1/3“. Er blättert selbst, oder du tippst kurz auf den Sprechknopf.
+
+again_h = Was war das noch mal?
+again_1 = Die Anzeige ist schon wieder weg? Tipp auf dem Startbildschirm kurz auf den **Sprechknopf**. Zuerst kommen die Termine und Listen (wenn es welche gibt), dann die letzten Anzeigen.
+again_2 = Jedes Tippen geht eine Seite weiter, bei den Anzeigen bis zu zehn zurück. Bus und Bahn holt er dabei frisch aus dem Internet. Danach kommt wieder die Uhr.
+again_3 = Gleich zurück zur Uhr: Sprechknopf gedrückt halten.
+
+short_h = Kurzbefehle
+short_1 = Sag nach „{wake}“ nur ein Wort. Dann zeigt er es dir, ohne zu sprechen: [[„Bildergalerie“]], [[„Abfahrten“]], [[„Einkaufsliste“]], [[„Todo-Liste“]], [[„Termine“]], [[„Wetter“]], [[„Skills“]] oder [[„Status“]].
+short_2 = Das zählt nicht als Frage. In der Galerie blättert der Sprechknopf, gedrückt halten beendet sie.
+
+route_h = Wie komme ich hin?
+route_1 = Frag [[„Wie komme ich zum Zoo?“]] oder [[„Wann muss ich los, wenn ich um fünf am Alexanderplatz sein will?“]] Er sucht den Weg mit Bus und Bahn, von eurer Haustür an.
+route_2 = Oben steht, wann du losgehst und wann du da bist. Darunter kommen Fußweg, Linie, Abfahrt und wo du aussteigst. Ganz unten stehen die nächsten Möglichkeiten.
+
+mp3_h = Geschichten und Musik hören
+mp3_1 = Wenn eine Speicherkarte mit MP3s in ihm steckt, spielt der Schlaumeier sie ab. Sag zum Beispiel [[„Spiel die Bremer Stadtmusikanten“]], [[„Spiel weiter“]] oder [[„Was kannst du abspielen?“]]
+mp3_2 = **Sprechknopf kurz antippen:** Pause. Noch einmal antippen: weiter.
+mp3_3 = **Sprechknopf gedrückt halten:** aufhören, zurück zur Uhr.
+mp3_4 = Beim Abspielen hört er **nicht** zu, auch nicht auf „{wake}“. Mach dafür erst Pause. Er merkt sich, wo du aufgehört hast. Klingelt ein Timer, macht die Geschichte von selbst Pause.
+
+skill_h = Er lernt dazu: Skills
+skill_1 = Mit Skills lernt der Schlaumeier Neues. Diese gibt es schon fertig, die Großen laden sie auf ihn:
+skill_2 = **Stundenplan:** [[„Was habe ich morgen in der Schule?“]]
+skill_3 = **Einmaleins-Quiz:** Er fragt, du rechnest.
+skill_4 = **Gute-Nacht-Geschichte:** Du suchst die Hauptfigur aus.
+skill_5 = **Fußball:** die Tabelle und das nächste Spiel eures Vereins.
+skill_6 = Mit [[„Skills“]] zeigt er dir, was er schon gelernt hat. Mit [[„Skill Einmaleins“]] geht es gleich los.
+
+fix_h = Wenn etwas nicht klappt
+fix_1 = **„Feierabend“:** Er beantwortet nur eine bestimmte Zahl von Fragen am Tag. Morgen ist er wieder da.
+fix_2 = **„Ruhe“:** Jemand hat ihm gesagt, dass er still sein soll. Wenn du ihn wecken möchtest, drück den Sprechknopf.
+fix_3 = **„Hoppla“:** Er hat gerade keine Verbindung. Warte kurz und versuch es noch einmal.
+fix_4 = **„Akku“:** Er ist müde und muss an das Ladekabel. Wenn der Akku ganz leer ist, schaltet er sich von selbst aus.
+fix_5 = **„Gute Nacht!“:** Er ist aus. Zum Einschalten einmal den An/Aus-Knopf drücken.
+fix_6 = **„Werksreset“:** Du hältst beide Knöpfe gleichzeitig fest. Lass schnell los! Nach 10 Sekunden vergisst er sonst alles, auch das WLAN, und muss neu eingerichtet werden.
+fix_7 = **Er reagiert gar nicht?** Sag „{wake}“ etwas lauter und deutlicher, oder halte den Sprechknopf gedrückt. Hilft das nicht, schalte ihn aus (An/Aus-Knopf eine Sekunde festhalten) und wieder ein.
+fix_8 = **Er findet keine Speicherkarte oder keine MP3s?** Schalte ihn aus, schau nach, ob die Karte richtig steckt, und schalte ihn wieder ein. Wie neue Geschichten auf die Karte kommen, steht auf Seite 7 für die Großen.
+fix_9 = **Er sagt, etwas ist gesperrt?** Dann ist die Kindersicherung an. Frag deine Eltern, sie können das auf der Einrichtungsseite ändern.
+
+adult_h = Für die Großen
+adult_1 = Einrichtungsseite und Updates :: Alles stellst du auf der Einrichtungsseite ein. Das ist die Datei „tools/schlaumeier.html“ aus dem Projekt auf GitHub (github.com/NikolaiRadke/Schlaumeier). Öffne sie am Computer in Chrome oder Edge, schließ den Schlaumeier per USB an und klick auf „Verbinden“. Gibt es neue Firmware, sagt sie dir Bescheid. Deine Einstellungen bleiben beim Aufspielen erhalten.
+adult_2 = Wake Word :: Er hört auf „Schlaumeier“. Unter „Einstellungen“ kannst du auch „Hallo ESP“, „Hi ESP“ oder ein selbst trainiertes Wort wählen.
+adult_3 = Heimatadresse :: Damit er weiß, wo es losgeht, trag eure Adresse unter „Ort und Termine“ ein. Ohne Adresse startet er an der ersten Heimat-Haltestelle.
+adult_4 = MP3s und Speicherkarte :: Die Karte ist freiwillig, ohne sie geht alles andere genauso. Sie muss mit FAT32 formatiert sein, wie es Karten bis 32 GB meist sind. Größere lassen sich am Computer umstellen. Steck sie ein, solange der Schlaumeier aus ist. Neue MP3s kommen über den Reiter „MP3“ darauf. Große Sammlungen gehen schneller mit einem Kartenleser: Leg den Ordner „mp3“ an und darin für jede Geschichte einen eigenen Ordner. Die Dateien spielen in der Reihenfolge ihrer Namen, also am besten 01, 02, 03 voranstellen.
+adult_5 = Skills :: Die fertigen Skills liegen im Projekt im Ordner „skills/de“. Lade sie im Reiter „Skills“ mit „Hochladen“ auf den Schlaumeier. Beim Stundenplan trägst du vorher die Fächer ein, beim Fußball euren Verein. Fußball braucht außerdem die Websuche.
+adult_6 = Kindersicherung :: Im Reiter „Schutz“ schaltest du kindgerechte Antworten ein, sperrst Websuche und Wikipedia-Fotos und vergibst ein Passwort für die Einrichtungsseite. An den richtigen Ton hält sich die KI meistens, aber nicht garantiert.
+adult_7 = Kosten und Privates :: Nach dem Wake Word geht der Ton an den KI-Anbieter, den du ausgesucht hast. Jede Frage kostet dort ein bisschen. Voreingestellt sind höchstens 10 Fragen am Tag, das änderst du unter „Einstellungen“. Unten auf dem Startbildschirm stehen die Fragen von heute und die geschätzten Kosten im Monat. WLAN-Passwort und Schlüssel liegen unverschlüsselt im Gerät.

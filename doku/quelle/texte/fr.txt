@@ -1,0 +1,128 @@
+doctitle = Schlaumeier – Mode d’emploi
+title = Voici Schlaumeier !
+intro = Schlaumeier est un petit ordinateur qui écoute et qui répond. Il sait plein de choses, il est parfois un peu effronté et il peut chercher sur Internet. Son nom est allemand et veut dire « Monsieur Je-sais-tout ».
+intro2 = Sur son écran, il y a l’heure et la liste de courses. En haut à droite, tu vois s’il lui reste de la batterie. Quand tu lui parles, il montre un visage. Tu sais ainsi ce qu’il est en train de faire.
+
+btn_h = Les deux boutons
+btn_1 = **Bouton parler** (celui du haut)
+btn_2 = **Bouton marche/arrêt** (celui du bas)
+hold = maintenir jusqu’au clic ou au bip
+hold_1 = poser une question sans dire « {wake} »
+hold_2 = l’arrêter quand il parle trop
+hold_3 = éteindre l’alarme quand ça sonne
+hold_4 = revenir à l’heure
+tap = appuyer brièvement
+tap_1 = longue réponse : passer à la page suivante
+tap_2 = pendant une histoire : pause et reprise
+tap_3 = sur l’écran d’accueil : voir les rendez-vous, les listes et les derniers affichages
+on = Allumer
+on_1 = appuyer une fois
+off = Éteindre
+off_1 = maintenir une seconde, jusqu’à ce qu’il affiche « Bonne nuit ! »
+off_2 = Un appui bref ne fait rien. Comme ça, il ne s’éteint pas par accident.
+btn_tip = Astuce : un point vert sur le bouton parler et un point rouge sur le bouton marche/arrêt aident à ne pas les confondre.
+
+smart_h = Sois malin avec Schlaumeier
+smart_1 = Ce que tu lui dis part par Internet vers un ordinateur qui invente la réponse. Alors **ne lui confie pas de secrets** : pas de mot de passe, pas d’adresse et pas de numéro de téléphone.
+smart_2 = Il peut se tromper. Si une réponse te paraît bizarre, demande aussi à quelqu’un d’autre.
+
+ask_h = Comment lui poser une question
+ask_1 = Dis bien fort et clairement :<br>[[« {wake} »]]
+ask_1b = ou maintiens le bouton parler.
+ask_2 = Il fait bip et tend l’oreille. Pose maintenant ta question.
+ask_3 = Il réfléchit. Ça ne dure qu’un instant.
+ask_4 = Il répond. Écoute bien !
+ask_5 = Ensuite, la réponse est écrite sur l’écran.
+ask_6 = **Encore une question ?** S’il refait bip, continue à parler, sans dire « {wake} ». Pour finir, dis [[« Merci »]] ou [[« Au revoir »]], ou ne dis rien pendant quelques secondes.
+
+tone_h = Ce que veulent dire les sons
+tone_1 = **Bip :** tu peux parler.
+tone_2 = **Son grave :** il n’écoute plus.
+tone_3 = **Clic :** le bouton a marché.
+tone_4 = **Petite mélodie :** au revoir ! La conversation est finie, ou il s’éteint.
+tone_5 = **Sonnerie :** un minuteur est terminé ou c’est l’heure d’un rappel.
+
+know_h = Bon à savoir
+know_1 = Il n’écoute pas pendant qu’il parle. Attends qu’il ait fini ou maintiens le bouton parler.
+know_2 = Ne parle pas trop doucement ni de trop loin. À une longueur de bras, c’est bien.
+know_3 = Il ne fait pas attention aux « euh », à la toux et aux bruits de fond.
+know_4 = Parfois, il entend mal et se met à écouter alors que personne ne l’a appelé. Ne dis rien, il s’arrêtera tout seul.
+
+face_h = Ce que te dit son visage
+face_1 = Il attend :: Il est prêt pour « {wake} ».
+face_2 = Il écoute :: Tu peux parler.
+face_3 = Il réfléchit :: Attends un peu.
+face_4 = Il parle :: Écoute bien.
+face_5 = Il dort :: C’est l’heure du silence, il n’écoute pas.
+face_6 = Il est triste :: Quelque chose n’a pas marché.
+
+idea_h = Ce que tu peux lui demander
+idea_1 = Tout ce que tu veux savoir :: « Quelle taille fait une baleine bleue ? »
+idea_2 = Chercher sur Internet :: « À quelle heure ouvre le zoo aujourd’hui ? »
+idea_3 = Montrer des images :: « Montre-moi une photo de loutre. »
+idea_4 = Bus et train :: « Quand part le prochain tram ? »
+idea_5 = Régler un minuteur :: « Mets un minuteur de deux minutes pour me brosser les dents. »
+idea_6 = Te rappeler quelque chose :: « Rappelle-moi mes devoirs à quatre heures. »
+idea_7 = La météo :: « Quel temps fera-t-il demain ? »
+idea_8 = Liste de courses :: « Mets du cacao sur la liste de courses. »
+idea_9 = Retenir quelque chose :: « Retiens que j’ai piscine le mardi. »
+idea_10 = Plus fort ou moins fort :: « Parle plus fort. » ou « Moins fort, s’il te plaît. »
+idea_11 = Changer de voix :: « Parle avec une autre voix. »
+idea_12 = Histoires et musique :: « Mets Les musiciens de Brême. »
+idea_13 = Avoir des idées :: « Qu’est-ce que tu sais faire ? »
+idea_14 = Silence, s’il te plaît :: « Tais-toi jusqu’à demain. »
+
+show_h = Ce qu’il te montre
+show_1 = Minuteur :: La barre se remplit jusqu’à la fin du temps.
+show_2 = Météo :: Aujourd’hui et les prochains jours.
+show_3 = Rappel :: Ça sonne. Appuie sur le bouton parler !
+show_4 = Bus et train :: Les minutes diminuent toutes seules.
+show_5 = Image :: Une photo en noir et blanc.
+show_6 = Longue réponse :: En bas, il y a « 1/3 ». Il tourne les pages tout seul, ou tu appuies brièvement sur le bouton parler.
+
+again_h = C’était quoi, déjà ?
+again_1 = L’affichage a déjà disparu ? Sur l’écran d’accueil, appuie brièvement sur le **bouton parler**. D’abord viennent les rendez-vous et les listes (s’il y en a), puis les derniers affichages.
+again_2 = Chaque appui avance d’une page, jusqu’à dix affichages en arrière. Pour les bus et les trains, il va rechercher les horaires sur Internet. Ensuite, l’heure revient.
+again_3 = Pour revenir tout de suite à l’heure, maintiens le bouton parler.
+
+short_h = Mots magiques
+short_1 = Après « {wake} », dis seulement un de ces mots. Il te le montre sans parler : [[« Galerie »]], [[« Départs »]], [[« Liste de courses »]], [[« Tâches »]], [[« Agenda »]], [[« Météo »]], [[« Compétences »]] ou [[« Statut »]].
+short_2 = Ça ne compte pas comme une question. Dans la galerie, le bouton parler passe à l’image suivante. Maintiens-le pour sortir.
+
+route_h = Comment y aller ?
+route_1 = Demande [[« Comment aller au zoo ? »]] ou [[« Quand dois-je partir pour être à cinq heures à Alexanderplatz ? »]] Il cherche le trajet en bus et en train, depuis la porte de chez toi.
+route_2 = En haut, tu vois quand tu pars et quand tu arrives. En dessous, il y a le chemin à pied, la ligne, le départ et l’arrêt où tu descends. Tout en bas, il y a les possibilités suivantes.
+
+mp3_h = Écouter des histoires et de la musique
+mp3_1 = S’il contient une carte mémoire avec des MP3, Schlaumeier peut les jouer. Dis par exemple [[« Mets Les musiciens de Brême »]], [[« Continue l’histoire »]] ou [[« Qu’est-ce que tu peux jouer ? »]]
+mp3_2 = **Appuyer brièvement sur le bouton parler :** pause. Encore une fois : reprise.
+mp3_3 = **Maintenir le bouton parler :** arrêter et revenir à l’heure.
+mp3_4 = Pendant la lecture, il **n’écoute pas**, même pas « {wake} ». Mets d’abord en pause. Il se souvient de l’endroit où tu t’es arrêté. Si un minuteur sonne, l’histoire se met toute seule en pause.
+
+skill_h = Il apprend : les compétences
+skill_1 = Avec les compétences, Schlaumeier apprend de nouvelles choses. Celles-ci sont déjà prêtes, les grands peuvent les lui envoyer :
+skill_2 = **Emploi du temps :** [[« Qu’est-ce que j’ai demain à l’école ? »]]
+skill_3 = **Tables de multiplication :** il demande, tu calcules.
+skill_4 = **Histoire du soir :** tu choisis le héros.
+skill_5 = **Football :** le classement et le prochain match de ton club.
+skill_6 = Avec [[« Compétences »]], il te montre ce qu’il a déjà appris. Avec [[« Skill tables de multiplication »]], ça commence tout de suite.
+
+fix_h = Quand quelque chose ne marche pas
+fix_1 = **« C’est fini » :** il ne répond qu’à un certain nombre de questions par jour. Demain, il sera de retour.
+fix_2 = **« Silence » :** quelqu’un lui a dit de se taire. Pour le réveiller, appuie sur le bouton parler.
+fix_3 = **« Oups » :** il n’a pas de connexion en ce moment. Attends un peu et réessaie.
+fix_4 = **« Batterie » :** il est fatigué et a besoin de son câble de charge. Quand la batterie est vide, il s’éteint tout seul.
+fix_5 = **« Bonne nuit ! » :** il est éteint. Pour l’allumer, appuie une fois sur le bouton marche/arrêt.
+fix_6 = **« Réinitialiser » :** tu appuies sur les deux boutons en même temps. Lâche-les vite ! Au bout de 10 secondes, il oublie tout, même le Wi-Fi, et il faut le configurer à nouveau.
+fix_7 = **Il ne réagit pas du tout ?** Dis « {wake} » un peu plus fort et plus clairement, ou maintiens le bouton parler. Si ça ne suffit pas, éteins-le (maintiens le bouton marche/arrêt une seconde) et rallume-le.
+fix_8 = **Il ne trouve pas la carte mémoire ou les MP3 ?** Éteins-le, vérifie que la carte est bien enfoncée et rallume-le. À la page 7, les grands peuvent lire comment mettre de nouvelles histoires sur la carte.
+fix_9 = **Il dit que quelque chose est bloqué ?** Alors le contrôle parental est activé. Demande à tes parents, ils peuvent le changer sur la page de configuration.
+
+adult_h = Pour les grands
+adult_1 = Page de configuration et mises à jour :: Tout se règle sur la page de configuration. C’est le fichier « tools/schlaumeier.html » du projet sur GitHub (github.com/NikolaiRadke/Schlaumeier). Ouvre-le sur un ordinateur dans Chrome ou Edge, branche Schlaumeier en USB et clique sur « Connecter ». La page te prévient quand il y a un nouveau firmware. Tes réglages sont conservés lors de l’installation.
+adult_2 = Mot d’éveil :: Il réagit à « Hi ESP ». Dans « Réglages », tu peux aussi choisir « Schlaumeier », « Hallo ESP » ou un mot que tu as entraîné toi-même.
+adult_3 = Adresse du domicile :: Pour qu’il sache d’où vous partez, saisis votre adresse dans « Lieu et agenda ». Sans adresse, il part du premier arrêt enregistré.
+adult_4 = MP3 et carte mémoire :: La carte est facultative, tout le reste marche sans elle. Elle doit être formatée en FAT32, comme le sont souvent les cartes jusqu’à 32 Go. Les plus grandes peuvent être reformatées sur un ordinateur. Insère-la quand Schlaumeier est éteint. Les nouveaux MP3 s’ajoutent dans l’onglet « MP3 ». Pour les grandes collections, un lecteur de cartes est plus rapide : crée un dossier « mp3 » et, dedans, un dossier par histoire. Les fichiers sont lus dans l’ordre de leurs noms, le mieux est donc de commencer par 01, 02, 03.
+adult_5 = Compétences :: Les compétences toutes prêtes sont dans le dossier « skills/fr » du projet. Ajoute-les dans l’onglet « Compétences » avec « Envoyer ». Saisis d’abord les matières dans l’emploi du temps et votre club dans celle de football. Le football a aussi besoin de la recherche web.
+adult_6 = Contrôle parental :: Dans l’onglet « Protection », tu actives les réponses adaptées aux enfants, tu bloques la recherche web et les photos de Wikipédia et tu protèges la page de configuration par un mot de passe. L’IA respecte le plus souvent le bon ton, mais ce n’est pas garanti.
+adult_7 = Coût et vie privée :: Après le mot d’éveil, le son part vers le fournisseur d’IA que tu as choisi. Chaque question y coûte un petit peu. Par défaut, c’est 10 questions par jour au maximum, tu peux le changer dans « Réglages ». En bas de l’écran d’accueil, tu vois les questions du jour et le coût estimé du mois. Le mot de passe Wi-Fi et les clés sont enregistrés sans chiffrement dans l’appareil.

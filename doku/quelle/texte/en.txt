@@ -1,0 +1,128 @@
+doctitle = Schlaumeier – Manual
+title = This is Schlaumeier!
+intro = Schlaumeier is a little computer that listens and answers. It knows quite a lot, can be a bit cheeky and looks things up on the internet. Its name is German for “smart aleck”.
+intro2 = Its screen shows the time and the shopping list. At the top right you can see how full its battery is. When you talk to it, it shows a face. The face tells you what it is doing.
+
+btn_h = The two buttons
+btn_1 = **Talk button** (the top one)
+btn_2 = **Power button** (the bottom one)
+hold = hold until it clicks or beeps
+hold_1 = ask a question without saying “{wake}”
+hold_2 = stop it when it talks too much
+hold_3 = switch off the alarm when it rings
+hold_4 = go back to the clock
+tap = tap briefly
+tap_1 = long answer: go to the next page
+tap_2 = while listening to stories: pause and resume
+tap_3 = on the home screen: flip through appointments, lists and the last things it showed
+on = Switching on
+on_1 = press once
+off = Switching off
+off_1 = hold for one second until it shows “Good night!”
+off_2 = A short tap does nothing, so it won’t go off by accident.
+btn_tip = Tip: Put a green dot on the talk button and a red one on the power button. That helps to tell them apart.
+
+smart_h = Be smart with Schlaumeier
+smart_1 = What you say is sent over the internet to a computer that thinks up the answer. So **don’t tell it any secrets**: no passwords, no address and no phone number.
+smart_2 = It can be wrong. If an answer sounds odd, better ask someone else too.
+
+ask_h = How to ask something
+ask_1 = Say loud and clear:<br>[[“{wake}”]]
+ask_1b = or hold the talk button.
+ask_2 = It beeps and pricks up its ears. Now ask your question.
+ask_3 = It is thinking. That only takes a moment.
+ask_4 = It answers. Listen carefully!
+ask_5 = Then the answer is on the screen.
+ask_6 = **Another question?** When it beeps again, just keep talking, without “{wake}”. To finish, say [[“Thanks”]] or [[“Bye”]], or say nothing for a few seconds.
+
+tone_h = What the sounds mean
+tone_1 = **Beep:** You can talk now.
+tone_2 = **Low tone:** It has stopped listening.
+tone_3 = **Click:** The button worked.
+tone_4 = **Little tune:** Bye! The conversation is over, or it is switching off.
+tone_5 = **Ringing:** A timer is up or a reminder is due.
+
+know_h = Good to know
+know_1 = It doesn’t listen while it is talking. Wait until it has finished, or hold the talk button.
+know_2 = Don’t speak too quietly or from too far away. An arm’s length is good.
+know_3 = It simply ignores “um”, coughing and noises in the background.
+know_4 = Sometimes it mishears and starts listening although nobody called it. Just say nothing, and it stops by itself.
+
+face_h = What its face tells you
+face_1 = Waiting :: It is ready for “{wake}”.
+face_2 = Listening :: You can talk now.
+face_3 = Thinking :: Wait a moment.
+face_4 = Talking :: Listen carefully.
+face_5 = Sleeping :: Quiet time, it isn’t listening.
+face_6 = Sad :: Something went wrong.
+
+idea_h = Things you can ask
+idea_1 = Anything you want to know :: “How big is a blue whale?”
+idea_2 = Look something up online :: “When is the zoo open today?”
+idea_3 = Show pictures :: “Show me a picture of an otter.”
+idea_4 = Bus and train :: “When does the next tram leave?”
+idea_5 = Set a timer :: “Set a timer for two minutes for brushing my teeth.”
+idea_6 = Get a reminder :: “Remind me about my homework at four.”
+idea_7 = Weather :: “What’s the weather tomorrow?”
+idea_8 = Shopping list :: “Put cocoa on the shopping list.”
+idea_9 = Remember something :: “Remember that I have swimming on Tuesdays.”
+idea_10 = Louder or quieter :: “Speak louder.” or “Quieter, please.”
+idea_11 = Sound different :: “Use a different voice.”
+idea_12 = Stories and music :: “Play the Town Musicians of Bremen.”
+idea_13 = Get tips :: “What can you do?”
+idea_14 = Quiet, please :: “Be quiet until tomorrow.”
+
+show_h = What it shows you
+show_1 = Timer :: The bar fills up until the time is over.
+show_2 = Weather :: Today and the next few days.
+show_3 = Reminder :: It rings. Press the talk button!
+show_4 = Bus and train :: The minutes count down by themselves.
+show_5 = Picture :: A photo in black and white.
+show_6 = Long answer :: At the bottom it says “1/3”. It turns the pages itself, or you tap the talk button.
+
+again_h = What was that again?
+again_1 = Is the screen gone already? On the home screen, tap the **talk button** briefly. First come the appointments and lists (if there are any), then the last things it showed.
+again_2 = Every tap goes one page further, up to ten screens back. It gets bus and train times fresh from the internet. After that the clock comes back.
+again_3 = Straight back to the clock: hold the talk button.
+
+short_h = Shortcuts
+short_1 = After “{wake}”, say just one of these. Then it shows it to you without talking: [[“Gallery”]], [[“Departures”]], [[“Shopping list”]], [[“To-do list”]], [[“Calendar”]], [[“Weather”]], [[“Skills”]] or [[“Status”]].
+short_2 = This doesn’t count as a question. In the gallery, the talk button goes to the next picture. Hold it to leave.
+
+route_h = How do I get there?
+route_1 = Ask [[“How do I get to the zoo?”]] or [[“When do I have to leave to be at Alexanderplatz at five?”]] It finds the way by bus and train, starting at your front door.
+route_2 = At the top you see when to leave and when you will arrive. Below that are the walk, the line, the departure and where to get off. The next options are at the very bottom.
+
+mp3_h = Listening to stories and music
+mp3_1 = With a memory card full of MP3s inside, Schlaumeier can play them. Say, for example, [[“Play the Town Musicians of Bremen”]], [[“Continue the story”]] or [[“What can you play?”]]
+mp3_2 = **Tap the talk button:** pause. Tap again: continue.
+mp3_3 = **Hold the talk button:** stop and go back to the clock.
+mp3_4 = While playing, it does **not** listen, not even to “{wake}”. Pause it first. It remembers where you stopped. If a timer rings, the story pauses by itself.
+
+skill_h = It can learn: skills
+skill_1 = Schlaumeier learns new things with skills. These are ready to use, a grown-up can load them onto it:
+skill_2 = **Timetable:** [[“What do I have at school tomorrow?”]]
+skill_3 = **Times tables quiz:** It asks, you work it out.
+skill_4 = **Bedtime story:** You choose the main character.
+skill_5 = **Football:** the league table and your club’s next match.
+skill_6 = Say [[“Skills”]] and it shows you what it has learned. Say [[“Skill times tables”]] to start right away.
+
+fix_h = When something goes wrong
+fix_1 = **“That’s it”:** It only answers a certain number of questions a day. It will be back tomorrow.
+fix_2 = **“Quiet”:** Someone told it to be quiet. Press the talk button if you want to wake it.
+fix_3 = **“Oops”:** It has no connection at the moment. Wait a little and try again.
+fix_4 = **“Battery”:** It is tired and needs its charging cable. When the battery is completely empty, it switches itself off.
+fix_5 = **“Good night!”:** It is off. Press the power button once to switch it on.
+fix_6 = **“Factory reset”:** You are holding both buttons at the same time. Let go quickly! After 10 seconds it forgets everything, even the Wi-Fi, and has to be set up again.
+fix_7 = **It doesn’t react at all?** Say “{wake}” a little louder and clearer, or hold the talk button. If that doesn’t help, switch it off (hold the power button for one second) and on again.
+fix_8 = **It can’t find a memory card or any MP3s?** Switch it off, check that the card is in properly and switch it on again. Page 7 tells the grown-ups how to put new stories on the card.
+fix_9 = **It says something is blocked?** Then parental controls are on. Ask your parents, they can change that on the setup page.
+
+adult_h = For grown-ups
+adult_1 = Setup page and updates :: You change everything on the setup page. It is the file “tools/schlaumeier.html” from the project on GitHub (github.com/NikolaiRadke/Schlaumeier). Open it on a computer in Chrome or Edge, connect Schlaumeier via USB and click “Connect”. It tells you when there is new firmware. Your settings are kept when you install it.
+adult_2 = Wake word :: It listens for “Hi ESP”. Under “Settings” you can also choose “Schlaumeier”, “Hallo ESP” or a word you trained yourself.
+adult_3 = Home address :: To tell it where to start from, enter your address under “Place and dates”. Without an address it starts at your first home stop.
+adult_4 = MP3s and memory card :: The card is optional, everything else works without it. It must be formatted as FAT32, which cards up to 32 GB usually are. Larger ones can be reformatted on a computer. Insert it while Schlaumeier is switched off. Load new MP3s onto it on the “MP3” tab. For large collections a card reader is faster: create a folder called “mp3” and inside it one folder for each story. The files play in the order of their names, so it is best to start them with 01, 02, 03.
+adult_5 = Skills :: The ready-made skills are in the project’s “skills/en” folder. Load them onto Schlaumeier with “Upload” on the “Skills” tab. Enter the subjects in the timetable first, and your club in the football skill. Football also needs web search.
+adult_6 = Parental controls :: On the “Protection” tab you switch on child-friendly answers, block web search and Wikipedia photos and set a password for the setup page. The AI follows the right tone most of the time, but not with certainty.
+adult_7 = Cost and privacy :: After the wake word, the sound goes to the AI provider you chose. Every question costs a little there. The default is no more than 10 questions a day, you can change that under “Settings”. The bottom of the home screen shows today’s questions and the estimated cost this month. Wi-Fi password and keys are stored unencrypted in the device.
