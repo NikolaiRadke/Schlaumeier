@@ -8,6 +8,8 @@ Beispiele: ein Einmaleins-Quiz, eine Gute-Nacht-Geschichte, ein Vokabeltrainer, 
 
 Der Schlaumeier kennt von jedem Skill nur den **Namen** und das **„Wann“**. Passt eine Bitte dazu, lädt er die Anweisungen des Skills und folgt ihnen, bis das Thema erledigt ist. Deshalb bleibt er auch mit vielen Skills schnell und günstig.
 
+Sagst du nach dem Wake Word nur „Skills“, zeigt er die Liste der installierten Skills. Mit „Skill Einmaleins“ startest du einen direkt, der Name muss nur ungefähr stimmen.
+
 Skills gelten ab dem nächsten Gespräch. Ein Neustart ist nicht nötig.
 
 ## Einen Skill anlegen

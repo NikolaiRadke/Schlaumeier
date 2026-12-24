@@ -1,7 +1,7 @@
 #pragma once
 // Kurzbefehle: Sagt jemand nach dem Wake Word nur "Einkaufsliste" oder "Status", zeigt der
 // Schlaumeier das gleich an, ohne das Sprachmodell zu fragen und ohne etwas zu sagen.
-typedef enum { SC_NONE, SC_GALLERY, SC_DEPARTURES, SC_SHOPPING, SC_TODO, SC_EVENTS, SC_WEATHER, SC_STATUS } shortcut_t;
+typedef enum { SC_NONE, SC_GALLERY, SC_DEPARTURES, SC_SHOPPING, SC_TODO, SC_EVENTS, SC_WEATHER, SC_SKILLS, SC_STATUS } shortcut_t;
 
 // Kleinschreiben (ASCII und Umlaute in UTF-8), Satzzeichen zu Leerzeichen
 void text_normalize(const char *in, char *out, int cap);

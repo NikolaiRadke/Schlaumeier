@@ -17,6 +17,7 @@
 void skills_init(void);                    // legt beim ersten Start einen Beispielskill an
 bool skills_valid_id(const char *id);      // a-z, 0-9, _ und -, hoechstens SKILL_ID_MAX Zeichen
 bool skills_valid_path(const char *path);  // "skills/<id>.txt"
+int skills_names(char names[][64], int max);   // Namen zum Anzeigen; gibt zurueck, wie viele es insgesamt sind
 char *skills_summary(void);                // Liste fuer die Anweisungen ans Modell (NULL, wenn keine)
 cJSON *skills_tool(void);                  // Werkzeug "skill" (NULL, wenn keine Skills da sind)
 char *skills_load(const char *id);         // Ergebnis des Werkzeugs als JSON-Text

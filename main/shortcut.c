@@ -63,6 +63,12 @@ static const entry_t CMDS[] = {
         "tiempo eltiempo pronóstico",
         "météo meteo",
         "meteo previsioni previsionideltempo" } },
+    { SC_SKILLS, {
+        "skills skill skillliste skillsliste installierteskills fähigkeiten erweiterungen",
+        "skills skill skilllist skillslist installedskills",
+        "skills skill habilidades",
+        "skills skill compétences",
+        "skills skill abilità competenze" } },
     { SC_STATUS, {
         "status info infos information informationen statusinfo systemstatus geräteinfo",
         "status info information systemstatus deviceinfo",
@@ -113,6 +119,7 @@ shortcut_t shortcut_take(void) { shortcut_t s = s_next; s_next = SC_NONE; return
 #include "config.h"
 #include "net.h"
 #include "pics.h"
+#include "skills.h"
 #include "storage.h"
 #include "tools.h"
 #include "ui.h"
@@ -169,6 +176,19 @@ int shortcut_run(shortcut_t s)
             ui_face(FACE_THINKING, T("Moment…", "One moment…", "Un momento…", "Un instant…", "Un attimo…"));
             res = tools_execute("wetter", "{}", &end, &shown);
             break;
+        case SC_SKILLS: {
+            enum { SHOW = 9 };         // so viele Zeilen passen aufs Display
+            char names[SHOW][64];
+            const char *items[SHOW];
+            int n = skills_names(names, SHOW), rows = n > SHOW ? SHOW : n;
+            for (int i = 0; i < rows; i++) items[i] = names[i];
+            if (n > SHOW) snprintf(names[SHOW - 1], 64, T("%d weitere", "%d more", "%d más", "%d autres", "altri %d"), n - SHOW + 1);
+            if (n) ui_show_list("Skills", items, rows);
+            else ui_show_text("Skills", T("Noch keine Skills installiert. Auf der Einrichtungsseite kannst du welche anlegen.", "No skills installed yet. You can add some on the setup page.",
+                "Todavía no hay skills. Puedes añadirlas en la página de configuración.", "Pas encore de skills. Tu peux en ajouter sur la page de configuration.",
+                "Non ci sono ancora skill. Puoi aggiungerle nella pagina di configurazione."));
+            return 60;
+        }
         case SC_STATUS: status(); return 60;
         default: return 0;
     }
