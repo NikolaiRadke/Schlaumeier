@@ -196,6 +196,13 @@ static void send_session_update(void)
     cJSON *tr = cJSON_AddObjectToObject(in, "transcription");
     cJSON_AddStringToObject(tr, "model", "gpt-transcribe");
     cJSON_AddStringToObject(tr, "language", lang_code());
+    char (*hints)[64] = heap_caps_calloc(SHORTCUT_HINTS, 64, MALLOC_CAP_SPIRAM);
+    if (hints) {
+        cJSON *kw = cJSON_AddArrayToObject(tr, "keywords");
+        int n = shortcut_hints(hints, SHORTCUT_HINTS);
+        for (int i = 0; i < n; i++) cJSON_AddItemToArray(kw, cJSON_CreateString(hints[i]));
+        free(hints);
+    }
     cJSON *nr = cJSON_AddObjectToObject(in, "noise_reduction");
     cJSON_AddStringToObject(nr, "type", "near_field");
     cJSON *out = cJSON_AddObjectToObject(audio, "output");

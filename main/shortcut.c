@@ -105,6 +105,14 @@ shortcut_t shortcut_match(const char *t)
     return SC_NONE;
 }
 
+// Richtig geschrieben, durch Komma getrennt
+static const char *const HINTS[LANG_COUNT] = {
+    "Skills,Skill,Status,Info,Bildergalerie,Abfahrten,Einkaufsliste,To-do-Liste,Termine,Wetter",
+    "Skills,Skill,Status,Info,Gallery,Departures,Shopping list,To-do list,Calendar,Weather",
+    "Skills,Skill,Estado,Info,Galería,Salidas,Lista de la compra,Tareas,Citas,Tiempo",
+    "Skills,Skill,Statut,Info,Galerie,Départs,Liste de courses,Tâches,Agenda,Météo",
+    "Skills,Skill,Stato,Info,Galleria,Partenze,Lista della spesa,Attività,Appuntamenti,Meteo" };
+
 static volatile shortcut_t s_next;
 void shortcut_set(shortcut_t s) { s_next = s; }
 bool shortcut_pending(void) { return s_next != SC_NONE; }
@@ -125,6 +133,25 @@ shortcut_t shortcut_take(void) { shortcut_t s = s_next; s_next = SC_NONE; return
 #include "tools.h"
 #include "ui.h"
 #include "usage.h"
+
+int shortcut_hints(char out[][64], int max)
+{
+    int n = 0;
+    for (const char *p = HINTS[lang()]; *p && n < max; n++) {
+        size_t l = strcspn(p, ",");
+        snprintf(out[n], 64, "%.*s", (int)l, p);
+        p += l + (p[l] == ',');
+    }
+    int k = skills_names(out + n, max - n);
+    if (k > max - n) k = max - n;
+    for (int i = n, end = n + k; i < end; i++) {
+        // Zeilenumbrueche und spitze Klammern lehnt die API ab
+        if (!out[i][0] || strpbrk(out[i], "<>\r\n")) continue;
+        if (i != n) memcpy(out[n], out[i], 64);
+        n++;
+    }
+    return n;
+}
 
 static void status(void)
 {

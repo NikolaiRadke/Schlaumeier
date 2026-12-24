@@ -176,12 +176,20 @@ static void wav_header(uint8_t *h, int samples, int rate)
 static char *transcribe(void)
 {
     static const char B[] = "----schlaumeierGrenze7d1";
-    char pre[512], post[64];
-    int pl = snprintf(pre, sizeof(pre),
+    enum { PRE = 5120, HEAD = 200 };       // HEAD: Platz fuer den Kopf der Datei am Ende
+    char post[64];
+    char *pre = heap_caps_malloc(PRE, MALLOC_CAP_SPIRAM);
+    char (*hints)[64] = heap_caps_calloc(SHORTCUT_HINTS, 64, MALLOC_CAP_SPIRAM);
+    if (!pre || !hints) { free(pre); free(hints); http_error(0, NULL); return NULL; }
+    int pl = snprintf(pre, PRE,
         "--%s\r\nContent-Disposition: form-data; name=\"model\"\r\n\r\n" STT_MODEL "\r\n"
-        "--%s\r\nContent-Disposition: form-data; name=\"language\"\r\n\r\n%s\r\n"
-        "--%s\r\nContent-Disposition: form-data; name=\"file\"; filename=\"frage.wav\"\r\n"
-        "Content-Type: audio/wav\r\n\r\n", B, B, lang_code(), B);
+        "--%s\r\nContent-Disposition: form-data; name=\"language\"\r\n\r\n%s\r\n", B, B, lang_code());
+    int nh = shortcut_hints(hints, SHORTCUT_HINTS);
+    for (int i = 0; i < nh && pl + 160 + HEAD < PRE; i++)
+        pl += snprintf(pre + pl, PRE - pl, "--%s\r\nContent-Disposition: form-data; name=\"context_bias\"\r\n\r\n%s\r\n", B, hints[i]);
+    free(hints);
+    pl += snprintf(pre + pl, PRE - pl, "--%s\r\nContent-Disposition: form-data; name=\"file\"; filename=\"frage.wav\"\r\n"
+        "Content-Type: audio/wav\r\n\r\n", B);
     int ql = snprintf(post, sizeof(post), "\r\n--%s--\r\n", B);
     uint8_t wh[44];
     wav_header(wh, s_rec_n, 16000);
@@ -189,8 +197,9 @@ static char *transcribe(void)
     char ctype[80];
     snprintf(ctype, sizeof(ctype), "multipart/form-data; boundary=%s", B);
     esp_http_client_handle_t h = open_post("https://api.mistral.ai/v1/audio/transcriptions", ctype, total);
-    if (!h) { http_error(0, NULL); return NULL; }
+    if (!h) { free(pre); http_error(0, NULL); return NULL; }
     bool ok = esp_http_client_write(h, pre, pl) == pl && esp_http_client_write(h, (char *)wh, 44) == 44;
+    free(pre);
     const char *p = (const char *)s_rec;
     int left = s_rec_n * 2;
     while (ok && left > 0) {
