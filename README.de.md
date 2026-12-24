@@ -25,11 +25,12 @@ kein Ton das Gerät.
 | **Bilder** | Fotos aus der Wikipedia, eigene Bilder und ein Bilderrahmen im Ruhezustand |
 | **Alltag** | Timer, Erinnerungen, Listen, Wetter, Notizen („Merk dir, dass ...“) |
 | **Geschichten und Musik** | Spielt MP3s von einer SD-Karte (freiwillig) und merkt sich die Stelle |
-| **Skills** | Bring ihm mit einer kleinen Textdatei Neues bei, ganz ohne Programmieren |
+| **Skills** | Bring ihm mit einer kleinen Textdatei Neues bei, ganz ohne Programmieren. [Schon fertig](skills): Stundenplan, Fußball, Einmaleins-Quiz und Gute-Nacht-Geschichte |
+| **Tabellen** | Zeigt Ergebnisse in Spalten, etwa die Bundesliga-Tabelle oder deinen Stundenplan |
 | **Kosten im Blick** | Tageslimit und Monatskosten auf dem Display |
 | **Kindersicherung** | Kindgerechte Antworten, Websuche und Wikipedia-Fotos sperrbar, Einstellungen geschützt |
 
-Anzeige, Gespräch und Einrichtungsseite gibt es auf Deutsch, Englisch, Spanisch, Französisch und Italienisch.
+Anzeige, Gespräch, Einrichtungsseite und [Anleitung](#anleitungen) gibt es auf Deutsch, Englisch, Spanisch, Französisch und Italienisch.
 Bilder findest du in der [englischen Fassung](README.md#what-it-looks-like) und in der
 [Anleitung](doku/Schlaumeier-Anleitung.pdf).
 
@@ -81,8 +82,9 @@ halten, kurz RESET drücken, BOOT loslassen. `idf.py flash` lässt deine Einstel
 
 1. Schließ den Schlaumeier per USB an und öffne `tools/schlaumeier.html` aus dem geladenen Ordner in **Chrome** oder
    **Edge**.
-2. Klick auf **Verbinden**.
+2. Klick auf **Verbinden** und wähl oben die Sprache.
 3. Trag unter **Einstellungen** WLAN und API-Key ein und unter **Ort und Termine** deinen Ort.
+   Für Verbindungen von der Haustür an kommt dort auch deine Adresse hin.
 4. Klick auf **Einstellungen speichern** und starte den Schlaumeier neu.
 
 Passwörter, Keys und Kalenderadressen werden nie vom Gerät zurückgelesen. Die Seite belegt den USB-Port. Trenn sie
@@ -99,12 +101,32 @@ Alle drei findest du im Reiter **Schutz**.
 - Der **Werksreset** löscht alle Einstellungen und Daten, die Firmware bleibt. Passwort vergessen? Halte beide Tasten
   10 Sekunden lang, das Display zählt herunter.
 
+### Skills
+
+Mit Skills lernt der Schlaumeier Neues. Vier fertige in fünf Sprachen liegen im Ordner [`skills`](skills).
+
+1. Öffne auf der Einrichtungsseite den Reiter **Skills**, klick auf **Hochladen** und wähl eine Datei aus.
+2. Eine einzelne Datei öffnet sich zum Anpassen. Beim Stundenplan trägst du die Fächer ein, beim Fußball deinen Verein.
+   Fußball braucht außerdem die Websuche.
+3. Klick auf **Speichern**. Der Skill gilt ab dem nächsten Gespräch, ein Neustart ist nicht nötig.
+
+Mit „Skills“ zeigt er die Liste, mit „Skill Stundenplan“ startest du einen direkt. Wie du eigene schreibst, steht in
+[Skills.md](doku/Skills.md).
+
+### Eigenes Wake Word
+
+Er kann auch auf ein Wort deiner Wahl hören. Das Notebook
+[`wakeword/Schlaumeier_WakeWord_Training.ipynb`](wakeword/Schlaumeier_WakeWord_Training.ipynb) trainiert es in Google
+Colab. Die zwei Dateien, die dabei herauskommen, lädst du im Reiter **Wake Word und Firmware** hoch und stellst das Wake
+Word unter **Einstellungen** auf „eigenes“. Das geht auch mit der fertigen Firmware. Wie gut er hört, hängt vom Training ab.
+
 ## Bedienung
 
 | | |
 |---|---|
 | **Etwas fragen** | „Schlaumeier“ oder die obere Taste gedrückt halten |
 | **Rückfrage** | Nach dem Piep etwa 8 Sekunden lang einfach weitersprechen |
+| **Kurzbefehle** | Sag nur „Bildergalerie“, „Abfahrten“, „Einkaufsliste“, „Todo-Liste“, „Termine“, „Wetter“, „Skills“ oder „Status“. Er zeigt es, ohne zu sprechen, und es zählt nicht als Frage. |
 | **Fertig** | „Danke“, „Tschüss“ oder nichts sagen |
 | **Obere Taste, kurz** | Nächste Seite: Termine, Listen, letzte Anzeigen; blättert auch lange Antworten um. Bei MP3s: Pause und weiter |
 | **Obere Taste, lang** | Abbrechen, MP3s beenden, Alarm ausschalten, zurück zum Startbildschirm |
@@ -130,9 +152,14 @@ in `mp3` stehen für sich. Beim Abspielen hört er **nicht** zu: Die obere Taste
 lang gedrückt Schluss. In der Pause kannst du normal mit ihm sprechen. Timer und Erinnerungen unterbrechen die
 Geschichte.
 
-Mehr dazu:
+### Anleitungen
 
-- [Anleitung](doku/Schlaumeier-Anleitung.pdf) (PDF), auch für Kinder verständlich
+- Anleitung (PDF), auch für Kinder verständlich, mit einer Seite für die Großen:
+  [Deutsch](doku/Schlaumeier-Anleitung.pdf) ·
+  [English](doku/Schlaumeier-Manual-EN.pdf) ·
+  [Español](doku/Schlaumeier-Manual-ES.pdf) ·
+  [Français](doku/Schlaumeier-Manuel-FR.pdf) ·
+  [Italiano](doku/Schlaumeier-Manuale-IT.pdf)
 - [Skills](doku/Skills.md): Neues beibringen, mit [fertigen Skills](skills) in fünf Sprachen
 - [Kalender](doku/Kalender.md): woher du die iCal-Adresse bekommst
 - [Bilder](doku/Bilder.md): eigene Bilder und Bilderrahmen
@@ -155,7 +182,7 @@ Dezember 2026 aus `main/usage.c` und ist eine Schätzung. Es zählt die Abrechnu
 
 ## Mehr
 
-Eigenes Wake Word, Aufbau des Codes, Quellen und Lizenzen stehen in der [englischen Fassung](README.md). Der
+Aufbau des Codes, Quellen und Lizenzen stehen in der [englischen Fassung](README.md). Der
 Schlaumeier steht unter der **GNU General Public License, Version 3 oder neuer**, siehe [LICENSE](LICENSE). Zusätzlich ist
 erlaubt, ihn zusammen mit den Bibliotheken von Espressif (etwa ESP-SR) weiterzugeben. Den verbindlichen Wortlaut dieser
 Ausnahme findest du in der [englischen Fassung](README.md).

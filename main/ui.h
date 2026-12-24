@@ -6,7 +6,7 @@
 // Die zwei Listen (Dateien im Speicher und Titel; Titel brauchen lang.h)
 #define LIST_SHOP_FILE "liste.txt"
 #define LIST_TODO_FILE "todo.txt"
-#define LIST_SHOP_TXT T("Einkaufsliste", "Shopping list", "Lista de la compra", "Courses", "Spesa")
+#define LIST_SHOP_TXT T("Einkaufsliste", "Shopping list", "Compra", "Courses", "Spesa")
 #define LIST_TODO_TXT T("Todo-Liste", "To-do list", "Pendientes", "À faire", "Da fare")
 
 typedef enum { FACE_IDLE, FACE_LISTENING, FACE_THINKING, FACE_SPEAKING, FACE_SLEEPING, FACE_SAD } face_t;

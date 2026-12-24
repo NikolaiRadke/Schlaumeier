@@ -1,0 +1,128 @@
+doctitle = Schlaumeier – Istruzioni
+title = Ecco Schlaumeier!
+intro = Schlaumeier è un piccolo computer che ascolta e risponde. Sa un sacco di cose, a volte è un po’ sfacciato e può cercare su Internet. Il suo nome è tedesco e vuol dire «saputello».
+intro2 = Sul suo schermo ci sono l’ora e la lista della spesa. In alto a destra vedi quanto è carica la batteria. Quando gli parli, mostra una faccia. Così capisci che cosa sta facendo.
+
+btn_h = I due tasti
+btn_1 = **Tasto per parlare** (quello in alto)
+btn_2 = **Tasto di accensione** (quello in basso)
+hold = tenere premuto finché fa clic o bip
+hold_1 = fare una domanda senza dire «{wake}»
+hold_2 = fermarlo quando parla troppo
+hold_3 = spegnere la sveglia quando suona
+hold_4 = tornare all’orologio
+tap = premere un attimo
+tap_1 = risposta lunga: andare alla pagina successiva
+tap_2 = durante una storia: pausa e ripresa
+tap_3 = nella schermata iniziale: sfogliare appuntamenti, liste e le ultime cose mostrate
+on = Accendere
+on_1 = premere una volta
+off = Spegnere
+off_1 = tenere premuto per un secondo, finché mostra «Buonanotte!»
+off_2 = Una pressione breve non fa niente. Così non si spegne per sbaglio.
+btn_tip = Consiglio: un punto verde sul tasto per parlare e uno rosso sul tasto di accensione aiutano a non confonderli.
+
+smart_h = Sii furbo con Schlaumeier
+smart_1 = Quello che gli dici viaggia su Internet fino a un computer che pensa la risposta. Perciò **non raccontargli segreti**: niente password, niente indirizzo e niente numero di telefono.
+smart_2 = Può sbagliarsi. Se una risposta ti sembra strana, chiedi anche a qualcun altro.
+
+ask_h = Come fargli una domanda
+ask_1 = Di’ forte e chiaro:<br>[[«{wake}»]]
+ask_1b = oppure tieni premuto il tasto per parlare.
+ask_2 = Fa bip e drizza le orecchie. Adesso fai la tua domanda.
+ask_3 = Sta pensando. Ci mette solo un attimo.
+ask_4 = Risponde. Ascolta bene!
+ask_5 = Poi la risposta è scritta sullo schermo.
+ask_6 = **Un’altra domanda?** Se fa ancora bip, continua a parlare, senza dire «{wake}». Per finire di’ [[«Grazie»]] o [[«Ciao»]], oppure non dire niente per qualche secondo.
+
+tone_h = Che cosa vogliono dire i suoni
+tone_1 = **Bip:** adesso puoi parlare.
+tone_2 = **Suono basso:** non ascolta più.
+tone_3 = **Clic:** il tasto ha funzionato.
+tone_4 = **Piccola melodia:** ciao! La conversazione è finita, oppure si sta spegnendo.
+tone_5 = **Squillo:** un timer è finito o è l’ora di un promemoria.
+
+know_h = Buono a sapersi
+know_1 = Non ascolta mentre parla. Aspetta che abbia finito o tieni premuto il tasto per parlare.
+know_2 = Non parlare troppo piano o da troppo lontano. Alla distanza di un braccio va bene.
+know_3 = Non fa caso agli «ehm», alla tosse e ai rumori di sottofondo.
+know_4 = A volte sente male e si attiva anche se nessuno l’ha chiamato. Non dire niente e smetterà di ascoltare da solo.
+
+face_h = Che cosa ti dice la sua faccia
+face_1 = Aspetta :: È pronto per «{wake}».
+face_2 = Ascolta :: Adesso puoi parlare.
+face_3 = Pensa :: Aspetta un attimo.
+face_4 = Parla :: Ascolta bene.
+face_5 = Dorme :: È l’ora del silenzio, non ascolta.
+face_6 = È triste :: Qualcosa non ha funzionato.
+
+idea_h = Che cosa puoi chiedergli
+idea_1 = Tutto quello che vuoi sapere :: «Quanto è grande una balenottera azzurra?»
+idea_2 = Cercare su Internet :: «A che ora apre oggi lo zoo?»
+idea_3 = Mostrare immagini :: «Fammi vedere una foto di una lontra.»
+idea_4 = Autobus e treno :: «Quando parte il prossimo tram?»
+idea_5 = Impostare un timer :: «Metti un timer di due minuti per lavarmi i denti.»
+idea_6 = Ricordarti qualcosa :: «Ricordami i compiti alle quattro.»
+idea_7 = Il tempo :: «Che tempo farà domani?»
+idea_8 = Lista della spesa :: «Metti il cacao nella lista della spesa.»
+idea_9 = Tenere a mente qualcosa :: «Tieni a mente che il martedì ho nuoto.»
+idea_10 = Più forte o più piano :: «Parla più forte.» o «Più piano, per favore.»
+idea_11 = Cambiare voce :: «Parla con un’altra voce.»
+idea_12 = Storie e musica :: «Metti I musicanti di Brema.»
+idea_13 = Avere idee :: «Che cosa sai fare?»
+idea_14 = Silenzio, per favore :: «Fai silenzio fino a domani.»
+
+show_h = Che cosa ti mostra
+show_1 = Timer :: La barra si riempie finché il tempo è finito.
+show_2 = Meteo :: Oggi e i prossimi giorni.
+show_3 = Promemoria :: Sta suonando. Premi il tasto per parlare!
+show_4 = Autobus e treno :: I minuti diminuiscono da soli.
+show_5 = Immagine :: Una foto in bianco e nero.
+show_6 = Risposta lunga :: In basso c’è «1/3». Gira le pagine da solo, oppure premi un attimo il tasto per parlare.
+
+again_h = Com’era, scusa?
+again_1 = Quello che mostrava è già sparito? Nella schermata iniziale premi un attimo il **tasto per parlare**. Prima arrivano gli appuntamenti e le liste (se ce ne sono), poi le ultime cose mostrate.
+again_2 = A ogni pressione vai avanti di una pagina, fino a dieci schermate indietro. Autobus e treni li cerca di nuovo su Internet. Alla fine torna l’orologio.
+again_3 = Per tornare subito all’orologio, tieni premuto il tasto per parlare.
+
+short_h = Comandi brevi
+short_1 = Dopo «{wake}» di’ solo una di queste cose. Te la mostra senza parlare: [[«Galleria»]], [[«Partenze»]], [[«Lista della spesa»]], [[«Attività»]], [[«Appuntamenti»]], [[«Meteo»]], [[«Abilità»]] o [[«Stato»]].
+short_2 = Non conta come domanda. Nella galleria il tasto per parlare passa all’immagine successiva. Tienilo premuto per uscire.
+
+route_h = Come ci arrivo?
+route_1 = Chiedi [[«Come arrivo allo zoo?»]] o [[«Quando devo partire per essere alle cinque ad Alexanderplatz?»]] Cerca la strada in autobus e in treno, dalla porta di casa tua.
+route_2 = In alto vedi quando parti e quando arrivi. Sotto ci sono il tratto a piedi, la linea, la partenza e dove scendi. In fondo ci sono le possibilità successive.
+
+mp3_h = Ascoltare storie e musica
+mp3_1 = Se dentro ha una scheda di memoria con degli MP3, Schlaumeier li riproduce. Di’ per esempio [[«Metti I musicanti di Brema»]], [[«Continua la storia»]] o [[«Che cosa puoi riprodurre?»]]
+mp3_2 = **Premere un attimo il tasto per parlare:** pausa. Ancora una volta: ripresa.
+mp3_3 = **Tenere premuto il tasto per parlare:** fermare e tornare all’orologio.
+mp3_4 = Durante l’ascolto **non** ti sente, nemmeno se dici «{wake}». Prima metti in pausa. Si ricorda dove hai smesso. Se suona un timer, la storia va in pausa da sola.
+
+skill_h = Può imparare: le abilità
+skill_1 = Con le abilità Schlaumeier impara cose nuove. Queste sono già pronte, i grandi possono caricargliele:
+skill_2 = **Orario scolastico:** [[«Che cosa ho domani a scuola?»]]
+skill_3 = **Quiz delle tabelline:** lui chiede, tu calcoli.
+skill_4 = **Storia della buonanotte:** scegli tu il protagonista.
+skill_5 = **Calcio:** la classifica e la prossima partita della tua squadra.
+skill_6 = Con [[«Abilità»]] ti mostra che cosa ha già imparato. Con [[«Skill tabelline»]] si comincia subito.
+
+fix_h = Quando qualcosa non funziona
+fix_1 = **«Basta così»:** risponde solo a un certo numero di domande al giorno. Domani torna.
+fix_2 = **«Silenzio»:** qualcuno gli ha detto di stare zitto. Se vuoi svegliarlo, premi il tasto per parlare.
+fix_3 = **«Ops»:** in questo momento non ha connessione. Aspetta un po’ e riprova.
+fix_4 = **«Batteria»:** è stanco e ha bisogno del cavo di ricarica. Quando la batteria è del tutto scarica, si spegne da solo.
+fix_5 = **«Buonanotte!»:** è spento. Per accenderlo premi una volta il tasto di accensione.
+fix_6 = **«Ripristino»:** stai premendo tutti e due i tasti insieme. Lasciali subito! Dopo 10 secondi dimentica tutto, anche il Wi-Fi, e bisogna configurarlo di nuovo.
+fix_7 = **Non reagisce?** Di’ «{wake}» un po’ più forte e più chiaro, oppure tieni premuto il tasto per parlare. Se non basta, spegnilo (tieni premuto il tasto di accensione per un secondo) e riaccendilo.
+fix_8 = **Non trova la scheda di memoria o gli MP3?** Spegnilo, controlla che la scheda sia inserita bene e riaccendilo. A pagina 7 i grandi possono leggere come si mettono nuove storie sulla scheda.
+fix_9 = **Dice che qualcosa è bloccato?** Allora è attivo il controllo parentale. Chiedi ai tuoi genitori, possono cambiarlo nella pagina di configurazione.
+
+adult_h = Per i grandi
+adult_1 = Pagina di configurazione e aggiornamenti :: Tutto si imposta nella pagina di configurazione. È il file «tools/schlaumeier.html» del progetto su GitHub (github.com/NikolaiRadke/Schlaumeier). Aprilo su un computer con Chrome o Edge, collega Schlaumeier via USB e fai clic su «Connetti». Se c’è un nuovo firmware, te lo dice. Le tue impostazioni restano salvate quando lo installi.
+adult_2 = Parola di attivazione :: Reagisce a «Hi ESP». In «Impostazioni» puoi scegliere anche «Schlaumeier», «Hallo ESP» o una parola addestrata da te.
+adult_3 = Indirizzo di casa :: Per fargli sapere da dove partite, scrivi il vostro indirizzo in «Luogo e appuntamenti». Senza indirizzo parte dalla prima fermata di casa.
+adult_4 = MP3 e scheda di memoria :: La scheda è facoltativa, senza funziona tutto il resto. Deve essere formattata in FAT32, come lo sono di solito le schede fino a 32 GB. Quelle più grandi si possono riformattare al computer. Inseriscila quando Schlaumeier è spento. I nuovi MP3 si caricano nella scheda «MP3» della pagina. Per le raccolte grandi è più veloce un lettore di schede: crea la cartella «mp3» e al suo interno una cartella per ogni storia. I file vengono riprodotti in ordine di nome, quindi è meglio iniziare con 01, 02, 03.
+adult_5 = Abilità :: Le abilità già pronte sono nella cartella «skills/it» del progetto. Caricale nella scheda «Abilità» con «Carica». Prima scrivi le materie nell’orario e la vostra squadra in quella di calcio. Per il calcio serve anche la ricerca web.
+adult_6 = Controllo parentale :: Nella scheda «Protezione» attivi le risposte adatte ai bambini, blocchi la ricerca web e le foto di Wikipedia e imposti una password per la pagina di configurazione. Di solito l’IA rispetta il tono giusto, ma non è garantito.
+adult_7 = Costi e privacy :: Dopo la parola di attivazione il suono va al fornitore di IA che hai scelto. Lì ogni domanda costa un pochino. In partenza il massimo è di 10 domande al giorno, si cambia in «Impostazioni». In basso nella schermata iniziale ci sono le domande di oggi e il costo stimato del mese. La password del Wi-Fi e le chiavi sono salvate nel dispositivo senza cifratura.

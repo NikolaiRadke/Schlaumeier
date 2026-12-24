@@ -2,6 +2,7 @@
 
 ## 2026
 
+* **24.12.2026** The manual is now available in German, English, Spanish, French and Italian.
 * **24.12.2026** 0.9.7: Fixes a bug in 0.9.6: after the wake word he sometimes could not connect and did not answer.
 * **24.12.2026** 0.9.6: Listens for its own name: say "Schlaumeier". This is the default in German, in other languages you can choose it on the setup page. Your own wake word now works with the ready-made firmware too.
 * **24.12.2026** 0.9.5: Shows real tables with columns, for example for the football skill and the new timetable skill. You can upload skills on the setup page.

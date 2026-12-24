@@ -6,13 +6,14 @@
 
 *🇩🇪 Deutsche Fassung: [README.de.md](README.de.md)*
 
-Say "Hi ESP", ask your question, and Schlaumeier (German for "smart aleck") answers through its speaker. Its
+Say "Hi ESP" (or "Schlaumeier" in German), ask your question, and Schlaumeier (German for "smart aleck") answers through its speaker. Its
 display shows a face while you talk, and then the answer, a picture, a timer or the next tram. There is no server
 in between: the device sits in your Wi-Fi and talks directly to the AI provider of your choice. Until it hears the
 wake word, no audio leaves the device.
 
 🆕 What's new?  
-* **23.12.2026** Plays audio stories and music from an SD card.  
+* **24.12.2026** 0.9.7: Listens for its own name, "Schlaumeier". Shows tables, for example your timetable.  
+* **24.12.2026** The [manual](#more-guides) is now available in five languages.  
       -- More news? Check the [newsblog](NEWS.md).  
 
 ## What it does
@@ -29,11 +30,12 @@ wake word, no audio leaves the device.
 | **Pictures** | Photos from Wikipedia, your own pictures, and a picture frame when idle |
 | **Everyday helpers** | Timers, reminders, lists, weather, notes ("Remember that ...") |
 | **Stories and music** | Plays MP3s from an optional SD card and remembers where you left off |
-| **Skills** | Teach it something new with a small text file, no programming |
+| **Skills** | Teach it something new with a small text file, no programming. [Ready-made](skills): timetable, football, times tables quiz and bedtime story |
+| **Tables** | Shows results in columns, such as the league table or your lessons |
 | **Cost control** | Daily question limit and monthly cost on the display |
 | **Parental controls** | Child-friendly answers, web search and Wikipedia photos can be blocked, settings locked |
 
-Display, conversation and setup page are available in German, English, Spanish, French and Italian.
+Display, conversation, setup page and [manual](#more-guides) are available in German, English, Spanish, French and Italian.
 
 ## What it looks like
 
@@ -45,8 +47,8 @@ Display, conversation and setup page are available in German, English, Spanish, 
 | Answer | Weather | Departures |
 | <img src="doku/bilder/timer.png" alt="Timer" width="240"> | <img src="doku/bilder/photo.png" alt="Photo" width="240"> | <img src="doku/bilder/usage.png" alt="Usage" width="240"> |
 | Timer | Photo | Cost |
-| <img src="doku/bilder/player.png" alt="MP3 player" width="240"> | <img src="doku/bilder/route.png" alt="Connection" width="240"> | |
-| MP3 player | Connection | |
+| <img src="doku/bilder/player.png" alt="MP3 player" width="240"> | <img src="doku/bilder/route.png" alt="Connection" width="240"> | <img src="doku/bilder/table.png" alt="Table" width="240"> |
+| MP3 player | Connection | Table |
 
 ## Hardware
 
@@ -125,6 +127,18 @@ All three are on the **Protection** tab.
 - A **factory reset** deletes all settings and data, but not the firmware. Forgot the password? Hold both buttons for
   10 seconds; the display counts down.
 
+### Skills
+
+Skills teach Schlaumeier something new. Four ready-made ones in five languages are in the folder [`skills`](skills).
+
+1. Open the **Skills** tab of the setup page, click **Upload** and choose a file.
+2. A single file opens for editing. For the timetable, enter your subjects; for football, enter your club. Football also needs
+   web search.
+3. Click **Save**. The skill works from the next conversation on, without a restart.
+
+Say "Skills" to see the list, or "Skill timetable" to start one directly. How to write your own is described in
+[Skills.md](doku/Skills.md) (in German).
+
 ### Stories and music
 
 With an SD card inside, Schlaumeier plays MP3s. The card is only used for that, settings and notes stay in the flash.
@@ -146,6 +160,7 @@ stop. While paused, you can talk to it as usual. Timers and reminders pause the 
 |---|---|
 | **Ask something** | "Hi ESP" ("Schlaumeier" in German), or hold the top button |
 | **Follow-up** | Just keep talking after the beep, for about 8 seconds |
+| **Shortcuts** | Say just "Gallery", "Departures", "Shopping list", "To-do list", "Calendar", "Weather", "Skills" or "Status". It shows it without talking, and it does not count as a question. |
 | **Finish** | "Thanks" or "Bye", or say nothing |
 | **Top button, short** | Next page: appointments, lists, last displays; also turns the pages of long answers. MP3s: pause and resume |
 | **Top button, long** | Stop, also MP3s, switch off an alarm, back to the home screen |
@@ -158,9 +173,17 @@ cost this month?", "Be quiet until tomorrow".
 
 While Schlaumeier is speaking it does not listen. Use the button to interrupt it.
 
-### More guides (in German)
+### More guides
 
-- [Manual](doku/Schlaumeier-Anleitung.pdf) (PDF), written so that children understand it too
+The manual (PDF) is written so that children understand it too, with a page for grown-ups at the end:
+[English](doku/Schlaumeier-Manual-EN.pdf) ·
+[Deutsch](doku/Schlaumeier-Anleitung.pdf) ·
+[Español](doku/Schlaumeier-Manual-ES.pdf) ·
+[Français](doku/Schlaumeier-Manuel-FR.pdf) ·
+[Italiano](doku/Schlaumeier-Manuale-IT.pdf)
+
+These guides are in German:
+
 - [Skills](doku/Skills.md): teach Schlaumeier something new, with [ready-made skills](skills) in five languages
 - [Calendar](doku/Kalender.md): where to find the iCal address
 - [Pictures](doku/Bilder.md): your own pictures and the picture frame
@@ -188,7 +211,8 @@ is what counts.
 Schlaumeier can also listen for a word of your choice. The notebook
 [`wakeword/Schlaumeier_WakeWord_Training.ipynb`](wakeword/Schlaumeier_WakeWord_Training.ipynb) (in German) trains a
 [microWakeWord](https://github.com/OHF-Voice/micro-wake-word) model in Google Colab. You upload the two resulting files on the setup
-page. This part is still experimental.
+page, on the **Wake word and firmware** tab, and set the wake word to your own under **Settings**. This works with the
+ready-made firmware. How well it listens depends on the training.
 
 ## Where to find things
 
@@ -198,14 +222,15 @@ page. This part is still experimental.
 | `main/realtime.c` | Conversation with OpenAI and Gemini over WebSocket |
 | `main/chain.c` | Conversation with Mistral: recognition, chat, speech output |
 | `main/tools.c` | Tools for the model: timer, reminders, lists, quiet mode |
-| `main/wake.c`, `main/mww.cc` | Audio front end and wake words |
+| `main/shortcut.c`, `main/skills.c`, `main/table.c` | Shortcuts, skills, tables from the web search |
+| `main/wake.c`, `main/mww.cc`, `main/wakeword/` | Audio front end, wake words, built-in "Schlaumeier" model |
 | `main/ui.c`, `main/gfx.c`, `main/epd.c` | Screens, graphics, e-paper driver |
 | `main/lang.h` | Languages; texts are written as `T(de, en, es, fr, it)` |
 | `main/cal.c`, `main/transit.c`, `main/weather.c`, `main/image.c`, `main/pics.c` | Calendar, departures, weather, pictures |
 | `main/mp3.c`, `main/mp3file.c`, `main/card.c` | MP3 player, decoding, SD card |
 | `main/console.c`, `main/upload.c` | USB protocol of the setup page, receiving MP3s |
 | `tools/` | Setup page, font and logo generators |
-| `doku/` | Guides; `doku/quelle/bauen.sh` draws the screens on a PC and builds the manual |
+| `doku/` | Guides; `doku/quelle/bauen.sh` draws the screens on a PC and builds the manual in all languages from `doku/quelle/texte/` |
 
 ## 💙 Support Schlaumeier
 
