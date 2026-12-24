@@ -161,7 +161,7 @@ While Schlaumeier is speaking it does not listen. Use the button to interrupt it
 ### More guides (in German)
 
 - [Manual](doku/Schlaumeier-Anleitung.pdf) (PDF), written so that children understand it too
-- [Skills](doku/Skills.md): teach Schlaumeier something new, with an [example](doku/beispiele/skill-einmaleins.txt)
+- [Skills](doku/Skills.md): teach Schlaumeier something new, with [ready-made skills](skills) in five languages
 - [Calendar](doku/Kalender.md): where to find the iCal address
 - [Pictures](doku/Bilder.md): your own pictures and the picture frame
 

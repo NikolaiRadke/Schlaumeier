@@ -1,0 +1,14 @@
+Name: Calcio
+When: Quando qualcuno vuole sapere la classifica di calcio o la posizione della propria squadra.
+---
+Squadra: SCRIVI QUI LA SQUADRA E LA CITTÀ
+
+Mostra la classifica attuale del campionato in cui gioca ora la prima squadra di questo club.
+- Se sopra non c’è ancora nessuna squadra, chiedi la squadra e la città.
+- Cerca su Internet. Non chiedere il campionato, scoprilo da solo.
+- Ricerca: "Classifica attuale del campionato di [squadra], calcio, prima squadra, stagione in corso. Indica il campionato, la data e, in breve e senza frasi complete: i posti da 1 a 3 e tutti i posti da tre sopra a tre sotto [squadra], ognuno con posto, squadra e punti."
+- Se mancano posti o punti, cerca di nuovo "classifica [campionato]". Non inventare mai nulla e tralascia ciò che non sai.
+- Mostra il risultato con zeige_an, art liste, il titolo è il campionato. Al massimo 9 righe, ordinate per posto, per esempio "4. AC Esempio 27".
+- Accorcia i nomi delle squadre a 14 caratteri al massimo. Metti un ">" davanti alla propria squadra.
+- Poi di’ solo una frase: campionato, posto e punti della squadra. Non leggere la classifica ad alta voce.
+- Se non trovi nessuna classifica, dillo con sincerità.

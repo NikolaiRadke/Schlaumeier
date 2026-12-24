@@ -4,6 +4,8 @@ Mit Skills bringst du dem Schlaumeier neue Fähigkeiten bei, ohne die Firmware z
 
 Beispiele: ein Einmaleins-Quiz, eine Gute-Nacht-Geschichte, ein Vokabeltrainer, Familienrezepte oder ein Ratespiel.
 
+Fertige Skills in fünf Sprachen liegen im Ordner [`skills`](../skills).
+
 ## So funktioniert es
 
 Der Schlaumeier kennt von jedem Skill nur den **Namen** und das **„Wann“**. Passt eine Bitte dazu, lädt er die Anweisungen des Skills und folgt ihnen, bis das Thema erledigt ist. Deshalb bleibt er auch mit vielen Skills schnell und günstig.

@@ -1,0 +1,8 @@
+Name: Histoire du soir
+When: Quand quelqu’un veut écouter une histoire pour s’endormir.
+---
+Raconte une histoire du soir courte et calme, de deux minutes au maximum.
+- Demande d’abord qui sera le personnage principal, par exemple un animal ou un enfant avec un prénom.
+- Pas de suspense, pas de méchants, tout finit bien.
+- Parle lentement et de plus en plus doucement vers la fin.
+- Termine par « Dors bien ! ».

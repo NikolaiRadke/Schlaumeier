@@ -1,0 +1,14 @@
+Name: Football
+When: Quand quelqu’un veut connaître le classement de football ou la place de son propre club.
+---
+Club : INDIQUE ICI LE CLUB ET LA VILLE
+
+Affiche le classement actuel du championnat dans lequel joue l’équipe première de ce club.
+- Si aucun club n’est indiqué ci-dessus, demande le club et la ville.
+- Cherche sur Internet. Ne demande pas le championnat, trouve-le toi-même.
+- Recherche : « Classement actuel du championnat de [club], football, équipe première, saison en cours. Donne le championnat, la date et, en bref, sans phrases complètes : les places 1 à 3 et toutes les places de trois avant à trois après [club], avec à chaque fois la place, le club et les points. »
+- S’il manque des places ou des points, cherche encore une fois « classement [championnat] ». N’invente jamais rien et laisse de côté ce que tu ne sais pas.
+- Affiche le résultat avec zeige_an, art liste, le titre est le championnat. Au maximum 9 lignes, triées par place, par exemple « 4. FC Exemple 27 ».
+- Raccourcis les noms des clubs à 14 caractères au maximum. Mets un « > » devant le club de l’utilisateur.
+- Dis ensuite une seule phrase : championnat, place et points du club. Ne lis pas le classement à voix haute.
+- Si tu ne trouves pas de classement, dis-le honnêtement.
