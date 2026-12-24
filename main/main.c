@@ -29,6 +29,7 @@
 #include "usage.h"
 #include "memory.h"
 #include "tools.h"
+#include "shortcut.h"
 #include "battery.h"
 #include "console.h"
 #include "lock.h"
@@ -62,11 +63,25 @@ static void mp3_hold(void)
     if (!mp3_active()) s_hold_until = ui_is_idle() ? 0 : time(NULL) + 15;
 }
 
+// Kurzbefehl "Bildergalerie": alle eigenen Bilder nacheinander, kurzer Tastendruck blaettert weiter
+#define GALLERY_S      600
+#define GALLERY_STEP_S 15
+static time_t s_gallery_next;          // 0 = keine Galerie
+
+static void gallery_set(bool on) { s_gallery_next = on ? time(NULL) + GALLERY_STEP_S : 0; }
+
+static void gallery_step(void)
+{
+    if (!pics_show_next()) { s_hold_until = 0; gallery_set(false); }
+    else gallery_set(true);
+}
+
 static void start_session(void)
 {
     if (rt_active()) return;
     if (mp3_playing() || console_uploading()) return;   // dann hoert er nicht zu
     browse_end();
+    gallery_set(false);
     if (tools_quiet_active()) return;
     if (tools_alarm_active()) { tools_alarm_dismiss(); return; }
     if (usage_limit_reached()) {
@@ -111,7 +126,13 @@ static void handle_rt(const ev_t *e)
             break;
         case RT_ENDED:
             usage_save();
-            if (tools_quiet_active()) {
+            shortcut_t sc = shortcut_take();
+            if (sc) {
+                if (mp3_after_session(false)) mp3_hold();
+                int hold = shortcut_run(sc);
+                gallery_set(sc == SC_GALLERY && !hold);
+                s_hold_until = time(NULL) + (hold ? hold : GALLERY_S);
+            } else if (tools_quiet_active()) {
                 mp3_after_session(true);
                 mp3_stop();
                 wake_set_listening(false);
@@ -403,7 +424,11 @@ void app_main(void)
         if (!btn_prev && btn && btn_down_us) {
             if (!btn_long_done) {
                 bool quiet = rt_active() || tools_alarm_active() || tools_quiet_active();
-                if (mp3_active() && !quiet) {
+                if (s_gallery_next && !quiet) {
+                    audio_tone(TONE_CLICK);
+                    s_hold_until = time(NULL) + GALLERY_S;
+                    gallery_step();
+                } else if (mp3_active() && !quiet) {
                     s_hold_until = 0;
                     mp3_toggle();
                     mp3_hold();
@@ -438,13 +463,15 @@ void app_main(void)
         }
         if (home_press) {
             browse_end();
+            bool gallery = s_gallery_next;
+            gallery_set(false);
             if (console_uploading()) {
                 // nichts: die Einrichtungsseite schickt gerade MP3s
             } else if (rt_active()) {
                 audio_stop();
                 audio_tone(TONE_CLICK);
                 rt_stop();            // RT_ENDED zeigt dann den Startbildschirm
-            } else if (tools_alarm_active() || tools_quiet_active() || !ui_is_idle()) {
+            } else if (tools_alarm_active() || tools_quiet_active() || !ui_is_idle() || gallery) {
                 if (tools_alarm_active()) tools_alarm_dismiss();   // eine Geschichte bleibt in der Pause
                 else mp3_stop();
                 if (tools_quiet_active()) { tools_quiet_clear(); wake_set_listening(true); }
@@ -476,6 +503,8 @@ void app_main(void)
             bool session = rt_active();
             tools_tick(session);
             cal_tick(now, session || mp3_playing());    // Kalender im Hintergrund laden
+            if (s_gallery_next && (tools_alarm_active() || now >= s_hold_until)) gallery_set(false);
+            else if (s_gallery_next && now >= s_gallery_next && !session) gallery_step();
             ui_departures_tick(now);   // Minuten der Abfahrtstafel herunterzaehlen
             // Neue Anzeigen erst nach dem Gespraech speichern: Schreiben in den Flash haelt
             // kurz alles an, was aus dem Flash laeuft, und das soll die Ansage nicht stoeren

@@ -200,8 +200,9 @@ static void draw_face(face_t f, int cx, int cy, int s)
             gfx_arc(cx - ex, cy + ey, er, 20, 160, 3, BLACK);
             gfx_arc(cx + ex, cy + ey, er, 20, 160, 3, BLACK);
             gfx_hline(cx - S(12), cy + S(28), S(24), BLACK);
-            gfx_text(&font_title, cx + S(48), cy - S(66), "z", BLACK);
-            gfx_text(&font_text, cx + S(62), cy - S(80), "z", BLACK);
+            // rechts neben dem Kopf, damit sie nicht auf der Umrandung liegen
+            gfx_text(&font_title, cx + S(70) + 5, cy - S(38), "z", BLACK);
+            gfx_text(&font_text, cx + S(70) + 18, cy - S(38) - 15, "z", BLACK);
             break;
         case FACE_THINKING:
             gfx_circle(cx - ex, cy + ey, er, BLACK);
@@ -1452,6 +1453,38 @@ void ui_upload(void)
     title_bar("MP3");
     draw_face(FACE_LISTENING, 100, 88, 62);
     gfx_text_box(&font_text, 4, 140, 192, 58, T("Ich bekomme neue MP3s. Bitte nicht ausschalten.", "I’m getting new MP3s. Please don’t switch me off.", "Estoy recibiendo MP3 nuevos. No me apagues, por favor.", "Je reçois de nouveaux MP3. Ne m’éteins pas, s’il te plaît.", "Sto ricevendo nuovi MP3. Non spegnermi, per favore."), ALIGN_CENTER, true, BLACK);
+    end();
+}
+
+void ui_show_status(const char *version, const status_row_t *r, int n)
+{
+    begin();
+    // Logo in halber Groesse, daneben Name und Version
+    for (int y = 0; y < LOGO_H / 2; y++)
+        for (int x = 0; x < LOGO_W / 2; x++) {
+            int on = 0, row = (LOGO_W + 7) / 8;
+            for (int k = 0; k < 4; k++) {
+                int px = 2 * x + (k & 1), py = 2 * y + (k >> 1);
+                on += (logo_bits[py * row + px / 8] >> (7 - px % 8)) & 1;
+            }
+            if (on >= 2) gfx_pixel(x, y, BLACK);
+        }
+    char buf[64];
+    gfx_text(&font_title, 199 - gfx_text_width(&font_title, "Schlaumeier"), 8, "Schlaumeier", BLACK);
+    snprintf(buf, sizeof(buf), "Version %s", version);
+    gfx_text(&font_text, 199 - gfx_text_width(&font_title, "Schlaumeier"), 30, buf, BLACK);
+    gfx_hline(6, 53, 188, BLACK);
+    int left = 0, step = n > 8 ? 15 : 17;
+    for (int i = 0; i < n; i++) {
+        int w = gfx_text_width(&font_small, r[i].name);
+        if (w > left) left = w;
+    }
+    for (int i = 0, y = 57; i < n && y + 14 <= 200; i++, y += step) {
+        gfx_text(&font_small, 6, y, r[i].name, BLACK);
+        fit_text(&font_small, r[i].value, 196 - (left + 12), buf, sizeof(buf));
+        gfx_text(&font_small, left + 12, y, buf, BLACK);
+    }
+    s_widget = true;
     end();
 }
 
