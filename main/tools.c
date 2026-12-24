@@ -20,6 +20,7 @@
 #include "tools.h"
 #include "lang.h"
 #include "skills.h"
+#include "shortcut.h"
 #include "cal.h"
 #include "pics.h"
 #include "mp3.h"
@@ -90,6 +91,9 @@ static const char *TOOLS_JSON_DE =
  "haltestellen: Heimat-Haltestellen fuer Abfahrten, mehrere mit Semikolon getrennt (hoechstens 3). heimatadresse: Strasse, Hausnummer und Ort, Start fuer verbindung. "
  "Tageslimit und Budget koennen nicht per Sprache geaendert werden.\","
  "\"parameters\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"enum\":[\"stimme\",\"persoenlichkeit\",\"ort\",\"suche\",\"ruhe_bis\",\"rueckfrage\",\"haltestellen\",\"heimatadresse\"]},\"wert\":{\"type\":\"string\"}},\"required\":[\"name\",\"wert\"]}},"
+"{\"type\":\"function\",\"name\":\"kurzbefehl\","
+ "\"description\":\"Zeigt etwas stumm an und beendet das Gespraech. Nur aufrufen, wenn der Nutzer nichts als eines dieser Woerter sagt, zum Beispiel nur 'Skills', 'Status' oder 'Einkaufsliste'. Sag nichts dazu und frag nicht nach.\","
+ "\"parameters\":{\"type\":\"object\",\"properties\":{\"anzeige\":{\"type\":\"string\",\"enum\":[\"bildergalerie\",\"abfahrten\",\"einkaufsliste\",\"todo\",\"termine\",\"wetter\",\"skills\",\"status\"]}},\"required\":[\"anzeige\"]}},"
 "{\"type\":\"function\",\"name\":\"keine_frage\","
  "\"description\":\"Beendet das Gespraech still. Aufrufen, wenn das Gehoerte weder Frage noch Auftrag an dich ist: abgebrochener Satz, einzelnes Wort ohne erkennbaren Wunsch (der Name eines Skills ist ein Wunsch), Fernseher oder Leute, die miteinander reden. Sag dann nichts dazu.\","
  "\"parameters\":{\"type\":\"object\",\"properties\":{}}},"
@@ -158,6 +162,9 @@ static const char *TOOLS_JSON_EN =
  "haltestellen: home stops for departures, several separated by semicolons (at most 3). heimatadresse: street, number and city, the start for verbindung. "
  "The daily limit, the budget and the language cannot be changed by voice.\","
  "\"parameters\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"enum\":[\"stimme\",\"persoenlichkeit\",\"ort\",\"suche\",\"ruhe_bis\",\"rueckfrage\",\"haltestellen\",\"heimatadresse\"]},\"wert\":{\"type\":\"string\"}},\"required\":[\"name\",\"wert\"]}},"
+"{\"type\":\"function\",\"name\":\"kurzbefehl\","
+ "\"description\":\"Shows something silently and ends the conversation. Only call it when the user says nothing but one of these words, for example just 'Skills', 'Status' (status) or 'Shopping list' (einkaufsliste). Say nothing about it and don't ask back.\","
+ "\"parameters\":{\"type\":\"object\",\"properties\":{\"anzeige\":{\"type\":\"string\",\"enum\":[\"bildergalerie\",\"abfahrten\",\"einkaufsliste\",\"todo\",\"termine\",\"wetter\",\"skills\",\"status\"]}},\"required\":[\"anzeige\"]}},"
 "{\"type\":\"function\",\"name\":\"keine_frage\","
  "\"description\":\"Silently ends the conversation. Call it when what you heard is neither a question nor a request to you: a broken-off sentence, a single word without a recognisable wish (the name of a skill is a wish), a TV, or people talking to each other. Say nothing about it.\","
  "\"parameters\":{\"type\":\"object\",\"properties\":{}}},"
@@ -791,6 +798,13 @@ char *tools_execute(const char *name, const char *args_json, bool *end_session, 
         config_set("LAUTSTAERKE", buf);   // bleibt nach dem Neustart erhalten
         snprintf(buf, sizeof(buf), "{\"lautstaerke\":%d}", audio_get_volume());
         out = strdup(buf);
+    } else if (!strcmp(name, "kurzbefehl")) {
+        // Die Abschrift passte nicht (oder kam zu spaet), aber das Modell hat das Wort erkannt
+        static const struct { const char *name; shortcut_t sc; } SC[] = { { "bildergalerie", SC_GALLERY }, { "abfahrten", SC_DEPARTURES },
+            { "einkaufsliste", SC_SHOPPING }, { "todo", SC_TODO }, { "termine", SC_EVENTS }, { "wetter", SC_WEATHER }, { "skills", SC_SKILLS }, { "status", SC_STATUS } };
+        for (size_t i = 0; i < sizeof(SC) / sizeof(SC[0]); i++)
+            if (!strcmp(str(a, "anzeige"), SC[i].name)) { shortcut_set(SC[i].sc); *end_session = true; }
+        out = strdup(*end_session ? "{\"ok\":true}" : M("{\"fehler\":\"unbekannte Anzeige\"}", "{\"error\":\"unknown display\"}"));
     } else if (!strcmp(name, "keine_frage")) {
         s_no_question = true;
         *end_session = true;

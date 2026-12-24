@@ -107,6 +107,7 @@ shortcut_t shortcut_match(const char *t)
 
 static volatile shortcut_t s_next;
 void shortcut_set(shortcut_t s) { s_next = s; }
+bool shortcut_pending(void) { return s_next != SC_NONE; }
 shortcut_t shortcut_take(void) { shortcut_t s = s_next; s_next = SC_NONE; return s; }
 
 #ifndef HOST_TEST

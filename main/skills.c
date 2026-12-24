@@ -165,10 +165,10 @@ char *skills_summary(void)
             o += snprintf(out + o, cap - o, "%s", M(
                 "- Es gibt Skills. Passt ein Skill zur Bitte, rufe zuerst skill mit seinem Namen auf und folge dann seinen Anweisungen, "
                 "bis das Thema erledigt ist. Sagt jemand \"Skill\" und einen Namen (\"Skill Einmaleins\") oder nur den Namen eines Skills, "
-                "auch ungenau, dann rufe sofort skill auf, ohne Ansage oder Rückfrage, und fang gleich damit an. Skills:\n",
+                "auch ungenau, dann rufe sofort skill auf, ohne Ansage oder Rückfrage, und fang gleich damit an. Sagt jemand nur \"Skills\" ohne Namen, rufe kurzbefehl mit skills auf. Skills:\n",
                 "- There are skills. If a skill fits the request, first call skill with its id and then follow its instructions "
                 "until the topic is done. If someone says \"skill\" and a name (\"Skill times tables\") or just the name of a skill, "
-                "even roughly, call skill right away without announcing it or asking back, and start with it at once. Skills:\n"));
+                "even roughly, call skill right away without announcing it or asking back, and start with it at once. If someone just says \"skills\" without a name, call kurzbefehl with skills. Skills:\n"));
             for (int i = 0; i < n && o < cap - 1; i++)
                 o += snprintf(out + o, cap - o, "  %s (%s): %s\n", s[i].id, s[i].name,
                               s[i].when[0] ? s[i].when : M("bei Bedarf", "when useful"));

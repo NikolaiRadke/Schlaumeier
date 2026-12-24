@@ -326,6 +326,7 @@ static void give_up(void);
 // Alle Werkzeuge fertig: Antwort anfordern. Spielt gleich ein MP3, ist das schon die Antwort.
 static void after_tools(void)
 {
+    if (shortcut_pending()) { s_user_end = true; s_active = false; return; }
     if (tools_no_question()) { give_up(); return; }
     const char *note = mp3_wanted();
     if (!note) { send_response_create(); return; }
@@ -853,6 +854,7 @@ static void gm_tool_done(tool_job_t *j)
     if (j->gen != s_gen || !s_active) { free_job(j); return; }
     if (j->end) s_end_after_response = true;
     if (j->widget) s_widget_this_turn = true;
+    if (shortcut_pending()) { free_job(j); s_user_end = true; s_active = false; return; }
     if (tools_no_question()) { free_job(j); give_up(); return; }
     if (mp3_wanted()) {            // gleich spielt das MP3: keine Antwort mehr holen
         free_job(j);

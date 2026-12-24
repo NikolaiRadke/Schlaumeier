@@ -299,7 +299,7 @@ static char *chat(const char *question, bool *end_session)
                 cJSON_AddItemToArray(msgs, tm);
             }
             cJSON_Delete(j);
-            if (tools_no_question()) break;
+            if (tools_no_question() || shortcut_pending()) break;
             if (mp3_wanted()) break;       // gleich spielt das MP3, mehr Antwort braucht es nicht
             continue;
         }
@@ -627,6 +627,7 @@ static void session(void)
         free(q);
         if (end) end_after = true;
         if (s_stop) { free(a); break; }
+        if (shortcut_pending()) { free(a); s_user_end = true; break; }
         if (tools_no_question()) { free(a); audio_tone(TONE_CLOSE); break; }
         if (mp3_wanted()) { free(a); memory_add('A', mp3_wanted()); usage_save(); break; }
         if (!a || !a[0]) { free(a); if (s_state != RT_FAILED) fail(T("Mistral hat keine Antwort geliefert.", "Mistral gave no answer.", "Mistral no ha respondido.", "Mistral n’a pas répondu.", "Mistral non ha risposto.")); break; }
