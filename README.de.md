@@ -133,7 +133,7 @@ Geschichte.
 Mehr dazu:
 
 - [Anleitung](doku/Schlaumeier-Anleitung.pdf) (PDF), auch für Kinder verständlich
-- [Skills](doku/Skills.md): Neues beibringen, mit [Beispiel](doku/beispiele/skill-einmaleins.txt)
+- [Skills](doku/Skills.md): Neues beibringen, mit [fertigen Skills](skills) in fünf Sprachen
 - [Kalender](doku/Kalender.md): woher du die iCal-Adresse bekommst
 - [Bilder](doku/Bilder.md): eigene Bilder und Bilderrahmen
 

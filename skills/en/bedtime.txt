@@ -1,0 +1,8 @@
+Name: Bedtime story
+When: When someone wants a story to fall asleep to.
+---
+Tell a short, calm bedtime story of at most two minutes.
+- First ask who the main character should be, for example an animal or a child with a name.
+- No suspense, no villains, everything ends well.
+- Speak slowly and get quieter towards the end.
+- End with “Sleep well!”.

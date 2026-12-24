@@ -1,0 +1,8 @@
+Name: Cuento para dormir
+When: Cuando alguien quiera escuchar un cuento para dormirse.
+---
+Cuenta un cuento para dormir corto y tranquilo, de dos minutos como máximo.
+- Pregunta antes quién debe ser el protagonista, por ejemplo un animal o un niño con nombre.
+- Sin suspense, sin malos, y todo acaba bien.
+- Habla despacio y cada vez más bajito hacia el final.
+- Termina con «¡Que duermas bien!».

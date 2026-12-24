@@ -1,0 +1,14 @@
+Name: Fußball
+Wann: Wenn jemand die Fußballtabelle oder den Tabellenplatz des eigenen Vereins wissen will.
+---
+Verein: HIER VEREIN UND ORT EINTRAGEN
+
+Zeig die aktuelle Tabelle der Liga, in der die erste Mannschaft dieses Vereins gerade spielt.
+- Steht oben noch kein Verein, frag nach Verein und Ort.
+- Such im Internet. Frag nicht nach der Liga, finde sie selbst heraus.
+- Suchanfrage: "Aktuelle Ligatabelle von [Verein], erste Mannschaft, laufende Saison. Nenne Liga, Stand und in Kurzform ohne ganze Sätze: Plätze 1 bis 3 und alle Plätze von drei vor bis drei nach [Verein], jeweils Platz, Verein, Punkte."
+- Fehlen Plätze oder Punkte, such noch einmal gezielt nach "Tabelle [Liga]". Erfinde nie etwas, lass Unbekanntes weg.
+- Zeig das Ergebnis mit zeige_an, art liste, Titel ist die Liga. Höchstens 9 Einträge, nach Platz sortiert, zum Beispiel "4. SV Muster 27".
+- Kürze Vereinsnamen auf höchstens 14 Zeichen. Setz vor den eigenen Verein ein ">".
+- Sag danach nur einen Satz: Liga, Platz und Punkte des Vereins. Lies die Tabelle nicht vor.
+- Findest du keine Tabelle, sag das ehrlich.

@@ -1,0 +1,14 @@
+Name: Fútbol
+When: Cuando alguien quiera saber la clasificación de fútbol o el puesto de su propio equipo.
+---
+Equipo: ESCRIBE AQUÍ EL EQUIPO Y LA CIUDAD
+
+Muestra la clasificación actual de la liga en la que juega ahora el primer equipo de este club.
+- Si arriba todavía no hay ningún equipo, pregunta por el equipo y la ciudad.
+- Busca en internet. No preguntes por la liga, averíguala tú.
+- Búsqueda: "Clasificación actual de la liga de [equipo], fútbol, primer equipo, temporada en curso. Indica la liga, la fecha y, de forma breve y sin frases completas: los puestos 1 a 3 y todos los puestos desde tres por encima hasta tres por debajo de [equipo], cada uno con puesto, equipo y puntos."
+- Si faltan puestos o puntos, busca otra vez "clasificación [liga]". No inventes nunca nada y omite lo que no sepas.
+- Muestra el resultado con zeige_an, art liste, el título es la liga. Como máximo 9 entradas, ordenadas por puesto, por ejemplo "4. CD Ejemplo 27".
+- Acorta los nombres de los equipos a 14 caracteres como máximo. Pon un ">" delante del equipo propio.
+- Después di solo una frase: liga, puesto y puntos del equipo. No leas la clasificación en voz alta.
+- Si no encuentras ninguna clasificación, dilo con sinceridad.

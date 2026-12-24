@@ -1,0 +1,15 @@
+Name: Football
+When: When someone wants to know the football table or the league position of their own club.
+---
+Club: ENTER CLUB AND TOWN HERE
+
+Show the current table of the league in which this club's first team is playing.
+- If no club is entered above, ask for the club and town.
+- Search the internet. Don't ask for the league, find it out yourself.
+- Always say football, never soccer.
+- Search query: "Current league table for [club], football, first team, current season. Give the league, the date and, in short form without full sentences: places 1 to 3 and all places from three above to three below [club], each with place, club, points."
+- If places or points are missing, search again for "[league] table". Never make anything up, leave out what you don't know.
+- Show the result with zeige_an, art liste, the title is the league. At most 9 entries, sorted by place, for example "4. Sample FC 27".
+- Shorten club names to at most 14 characters. Put a ">" in front of the user's own club.
+- Then say just one sentence: the club's league, place and points. Don't read the table aloud.
+- If you can't find a table, say so honestly.
