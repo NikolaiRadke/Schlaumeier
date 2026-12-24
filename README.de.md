@@ -156,6 +156,8 @@ Dezember 2026 aus `main/usage.c` und ist eine Schätzung. Es zählt die Abrechnu
 ## Mehr
 
 Eigenes Wake Word, Aufbau des Codes, Quellen und Lizenzen stehen in der [englischen Fassung](README.md). Der
-Schlaumeier steht unter der **GNU General Public License, Version 3 oder neuer**, siehe [LICENSE](LICENSE).
+Schlaumeier steht unter der **GNU General Public License, Version 3 oder neuer**, siehe [LICENSE](LICENSE). Zusätzlich ist
+erlaubt, ihn zusammen mit den Bibliotheken von Espressif (etwa ESP-SR) weiterzugeben. Den verbindlichen Wortlaut dieser
+Ausnahme findest du in der [englischen Fassung](README.md).
 
 💙 Wenn er dir gefällt: [Ko-fi](https://ko-fi.com/nikolairadke) · [GitHub Sponsors](https://github.com/sponsors/NikolaiRadke)

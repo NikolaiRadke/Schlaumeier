@@ -1,6 +1,6 @@
 {
   "version": "2026-12-24",
-  "release": "0.9.6",
+  "release": "0.9.7",
   "chip": "ESP32-S3",
   "flash_mb": 8,
   "parts": [
@@ -20,7 +20,7 @@
       "file": "schlaumeier.bin",
       "offset": 65536,
       "size": 2469648,
-      "sha256": "9aed5ca0e6c9370cc8db42ab5b5f5dc33442e3aeed6625dccf4afb04d386e541"
+      "sha256": "c5309e477cc234648c2b4544838fc89b338ffd3b768a4ba73aaa4a8cbcb3a4e6"
     },
     {
       "file": "srmodels.bin",

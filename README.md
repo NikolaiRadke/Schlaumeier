@@ -232,3 +232,8 @@ Schlaumeier is free and open source. If you like it, a coffee keeps it going:
 
 Schlaumeier is licensed under the **GNU General Public License, version 3 or later** (`GPL-3.0-or-later`), see
 [LICENSE](LICENSE). Third-party code keeps its own license.
+
+**Additional permission under section 7 of the GPL, version 3:** If you modify Schlaumeier, or any covered work, by linking
+or combining it with ESP-SR or other libraries by Espressif Systems for ESP-IDF (or modified versions of them), the
+licensors of Schlaumeier grant you additional permission to convey the resulting work. These libraries keep their own
+license terms, for example that ESP-SR may only be used on Espressif chips.

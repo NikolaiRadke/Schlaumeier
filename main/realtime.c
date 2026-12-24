@@ -227,9 +227,11 @@ static void send_session_update(void)
 
 static void upload_audio(void)
 {
+    // Die grossen Puffer liegen im PSRAM. Im internen RAM fehlte ihr Platz sonst fuer den Stack
+    // der Websocket-Task, und keine Frage kam mehr durch ("Error create websocket task").
     static int16_t pcm[UPLOAD_CHUNK];
-    static int16_t pcm24[UPLOAD_CHUNK * 3 / 2 + 4];
-    static unsigned char b64[(UPLOAD_CHUNK * 3 / 2 + 4) * 2 * 4 / 3 + 8];
+    static EXT_RAM_BSS_ATTR int16_t pcm24[UPLOAD_CHUNK * 3 / 2 + 4];
+    static EXT_RAM_BSS_ATTR unsigned char b64[(UPLOAD_CHUNK * 3 / 2 + 4) * 2 * 4 / 3 + 8];
     // Hoechstens 3 Stuecke pro Durchlauf, damit der Worker auch empfangene
     // Nachrichten abarbeitet. Klappt ein Senden nicht, sofort aufhoeren statt
     // den ganzen Puffer gegen eine blockierte Verbindung zu druecken.
@@ -241,7 +243,7 @@ static void upload_audio(void)
         mbedtls_base64_encode(b64, sizeof(b64), &olen, (const unsigned char *)pcm24, n24 * 2);
         // JSON von Hand bauen: spart Speicher und Zeit
         static const char head[] = "{\"type\":\"input_audio_buffer.append\",\"audio\":\"";
-        static char msg[sizeof(head) + sizeof(b64) + 4];
+        static EXT_RAM_BSS_ATTR char msg[sizeof(head) + sizeof(b64) + 4];
         memcpy(msg, head, sizeof(head) - 1);
         memcpy(msg + sizeof(head) - 1, b64, olen);
         memcpy(msg + sizeof(head) - 1 + olen, "\"}", 3);
