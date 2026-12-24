@@ -20,6 +20,7 @@ wake word, no audio leaves the device.
 | | |
 |---|---|
 | **Talk** | Wake word on the chip, spoken answers, follow-up questions without the wake word |
+| **Shortcuts** | Say just "Shopping list", "Departures", "Weather" or "Status" and it shows it silently, without counting as a question |
 | **AI provider** | OpenAI, Google Gemini or Mistral, with your own API key |
 | **Web search** | Looks things up when a question needs current information |
 | **Home screen** | Clock, date, appointments, shopping and to-do list, questions and cost |

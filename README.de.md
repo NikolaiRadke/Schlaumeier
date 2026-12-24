@@ -16,6 +16,7 @@ kein Ton das Gerät.
 | | |
 |---|---|
 | **Sprechen** | Wake Word auf dem Chip, gesprochene Antworten, Rückfragen ohne Wake Word |
+| **Kurzbefehle** | Sag nur „Einkaufsliste“, „Abfahrten“, „Wetter“ oder „Status“: Er zeigt es stumm an, und es zählt nicht als Frage |
 | **KI-Anbieter** | OpenAI, Google Gemini oder Mistral, mit eigenem API-Key |
 | **Websuche** | Schlägt nach, wenn eine Frage aktuelle Informationen braucht |
 | **Startbildschirm** | Uhr, Datum, Termine, Einkaufs- und Todo-Liste, Fragen und Kosten |

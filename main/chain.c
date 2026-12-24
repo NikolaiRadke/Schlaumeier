@@ -26,6 +26,7 @@
 #include "usage.h"
 #include "memory.h"
 #include "tools.h"
+#include "shortcut.h"
 #include "mp3.h"
 #include "ui.h"
 #include "realtime.h"
@@ -581,6 +582,7 @@ static void session(void)
     bool answered = false, end_after = false;
     int64_t t_start = esp_timer_get_time();
     tools_session_begin();
+    shortcut_set(SC_NONE);
     wake_set_streaming(true);
     set_state(RT_LISTENING, LISTEN_TXT);
     while (!s_stop && esp_timer_get_time() - t_start < 180000000LL) {
@@ -592,6 +594,14 @@ static void session(void)
         set_state(RT_THINKING, NULL);
         char *q = transcribe();
         if (s_stop) { free(q); break; }
+        shortcut_t sc = shortcut_match(q);
+        if (sc) {                         // "Einkaufsliste": gleich anzeigen, ohne Antwort
+            ESP_LOGI(TAG, "Kurzbefehl: %s", q);
+            shortcut_set(sc);
+            s_user_end = true;
+            free(q);
+            break;
+        }
         int v = rt_judge_transcript(q);
         if (v == 2) {                     // Verabschiedung
             ESP_LOGI(TAG, "Verabschiedung: %s", q);
