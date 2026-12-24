@@ -1,20 +1,17 @@
 Name: Fútbol
-When: Cuando alguien quiera saber la clasificación de fútbol, el puesto o los partidos de su propio equipo y de su liga.
+When: Cuando alguien quiera saber la clasificación de fútbol, el puesto o el último o próximo partido de su propio equipo.
 ---
 Equipo: ESCRIBE AQUÍ EL EQUIPO Y LA CIUDAD
 
-Muestra la clasificación y las jornadas de la liga en la que juega ahora el primer equipo de este club.
+Muestra la clasificación de la liga en la que juega ahora el primer equipo de este club, junto con su partido de la jornada actual y de la próxima.
 - Si arriba todavía no hay ningún equipo, pregunta por el equipo y la ciudad.
 - Busca en internet. No preguntes por la liga, averíguala tú. Haz las dos búsquedas seguidas, sin hablar entre ellas.
-- Búsqueda 1: "Clasificación actual de la liga de [equipo], fútbol, primer equipo, temporada en curso. Indica la liga, la fecha y, de forma breve y sin frases completas: los puestos 1 a 3 y todos los puestos desde tres por encima hasta tres por debajo de [equipo], cada uno con puesto, equipo y puntos."
-- Búsqueda 2: "Liga de [equipo], fútbol, primer equipo, temporada en curso: todos los partidos de la jornada actual (en juego o la última jugada) con resultado y todos los partidos de la próxima jornada con fecha y hora. Indica los números de ambas jornadas. Solo de forma breve, sin frases completas."
+- Búsqueda 1: "Clasificación actual de la liga de [equipo], fútbol, primer equipo, temporada en curso. Indica la liga, la fecha y, de forma breve y sin frases completas: el puesto 1 y todos los puestos desde dos por encima hasta dos por debajo de [equipo], cada uno con puesto, equipo y puntos."
+- Búsqueda 2: "[equipo], fútbol, primer equipo, liga, temporada en curso: el partido en juego o el último jugado con resultado y el próximo partido con fecha y hora. Nombra siempre primero al equipo local."
 - Si falta algo, búscalo una vez más. No inventes nunca nada y omite lo que no sepas.
-- Después muestra tres listas con zeige_an, art liste, una tras otra en este orden:
-  1. Próxima jornada, título por ejemplo "Jornada 17", entradas como "Sá Ejemplo-Muestra".
-  2. Jornada actual, título por ejemplo "Jornada 16", entradas como "Ejemplo-Muestra 2:1".
-  3. Clasificación, el título es la liga, ordenada por puesto, entradas como "4. CD Ejemplo 27".
-- Como máximo 9 entradas por lista. El equipo propio aparece siempre y lleva un ">" delante.
-- Acorta los nombres de los equipos: 14 caracteres como máximo en la clasificación y 7 en los partidos.
-- Después di en tres frases cortas como máximo: puesto y puntos del equipo, su último resultado y cuándo y contra quién juega el próximo partido. No leas las listas en voz alta.
-- Si alguien pregunta por los partidos o una jornada, vuelve a mostrar la lista correspondiente sin buscar de nuevo.
+- Muestra todo en una sola lista con zeige_an, art liste, el título es la liga. Como máximo 8 entradas en este orden:
+  1. La clasificación ordenada por puesto, por ejemplo "4. CD Ejemplo 27". Nombres de 10 caracteres como máximo y un ">" delante del equipo propio.
+  2. El partido actual o el último, por ejemplo "Ejemplo-Muestra 2:1".
+  3. El próximo partido, por ejemplo "16/1 Muestra-Ejemplo". En los partidos, nombres de 7 caracteres como máximo.
+- Después di en tres frases cortas como máximo: puesto y puntos del equipo, su último resultado y cuándo y contra quién juega el próximo partido. No leas la clasificación en voz alta.
 - Si no encuentras algo, dilo con sinceridad.

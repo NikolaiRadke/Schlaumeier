@@ -1,20 +1,17 @@
 Name: Football
-When: Quand quelqu’un veut connaître le classement de football, la place ou les matchs de son propre club et de son championnat.
+When: Quand quelqu’un veut connaître le classement de football, la place ou le dernier ou prochain match de son propre club.
 ---
 Club : INDIQUE ICI LE CLUB ET LA VILLE
 
-Affiche le classement et les journées du championnat dans lequel joue l’équipe première de ce club.
+Affiche le classement du championnat dans lequel joue l’équipe première de ce club, avec le match du club de la journée actuelle et de la prochaine.
 - Si aucun club n’est indiqué ci-dessus, demande le club et la ville.
 - Cherche sur Internet. Ne demande pas le championnat, trouve-le toi-même. Fais les deux recherches l’une après l’autre, sans parler entre les deux.
-- Recherche 1 : « Classement actuel du championnat de [club], football, équipe première, saison en cours. Donne le championnat, la date et, en bref, sans phrases complètes : les places 1 à 3 et toutes les places de trois avant à trois après [club], avec à chaque fois la place, le club et les points. »
-- Recherche 2 : « Championnat de [club], football, équipe première, saison en cours : tous les matchs de la journée actuelle (en cours ou dernière jouée) avec le résultat et tous les matchs de la prochaine journée avec la date et l’heure. Donne les numéros des deux journées. En bref, sans phrases complètes. »
+- Recherche 1 : « Classement actuel du championnat de [club], football, équipe première, saison en cours. Donne le championnat, la date et, en bref, sans phrases complètes : la place 1 et toutes les places de deux avant à deux après [club], avec à chaque fois la place, le club et les points. »
+- Recherche 2 : « [club], football, équipe première, championnat, saison en cours : le match en cours ou le dernier joué avec le résultat, et le prochain match avec la date et l’heure. Nomme toujours d’abord l’équipe à domicile. »
 - S’il manque quelque chose, cherche-le encore une fois. N’invente jamais rien et laisse de côté ce que tu ne sais pas.
-- Affiche ensuite trois listes avec zeige_an, art liste, l’une après l’autre dans cet ordre :
-  1. Prochaine journée, titre par exemple « Journée 17 », lignes comme « Sa Exemple-Modèle ».
-  2. Journée actuelle, titre par exemple « Journée 16 », lignes comme « Exemple-Modèle 2:1 ».
-  3. Classement, le titre est le championnat, trié par place, lignes comme « 4. FC Exemple 27 ».
-- Au maximum 9 lignes par liste. Le club de l’utilisateur y figure toujours, avec un « > » devant.
-- Raccourcis les noms des clubs : 14 caractères au maximum dans le classement et 7 dans les matchs.
-- Dis ensuite en trois phrases courtes au maximum : la place et les points du club, son dernier résultat, et quand et contre qui il joue la prochaine fois. Ne lis pas les listes à voix haute.
-- Si quelqu’un demande les matchs ou une journée, affiche à nouveau la liste correspondante sans refaire de recherche.
+- Affiche tout dans une seule liste avec zeige_an, art liste, le titre est le championnat. Au maximum 8 lignes dans cet ordre :
+  1. Le classement trié par place, par exemple « 4. FC Exemple 27 ». Noms de 10 caractères au maximum, un « > » devant le club de l’utilisateur.
+  2. Le match actuel ou le dernier, par exemple « Exemple-Modèle 2:1 ».
+  3. Le prochain match, par exemple « 16/1 Modèle-Exemple ». Dans les matchs, noms de 7 caractères au maximum.
+- Dis ensuite en trois phrases courtes au maximum : la place et les points du club, son dernier résultat, et quand et contre qui il joue la prochaine fois. Ne lis pas le classement à voix haute.
 - Si tu ne trouves pas quelque chose, dis-le honnêtement.

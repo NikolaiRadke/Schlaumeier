@@ -6,7 +6,7 @@ Ready-made skills for Schlaumeier, one folder per language. Fertige Skills für 
 |---|---|---|---|---|---|
 | Times tables quiz | [einmaleins](de/einmaleins.txt) | [times_tables](en/times_tables.txt) | [tablas](es/tablas.txt) | [tables](fr/tables.txt) | [tabelline](it/tabelline.txt) |
 | Bedtime story | [gutenacht](de/gutenacht.txt) | [bedtime](en/bedtime.txt) | [cuento](es/cuento.txt) | [histoire](fr/histoire.txt) | [buonanotte](it/buonanotte.txt) |
-| Football: table and matches of your club | [fussball](de/fussball.txt) | [football](en/football.txt) | [futbol](es/futbol.txt) | [football](fr/football.txt) | [calcio](it/calcio.txt) |
+| Football: table, last and next match of your club | [fussball](de/fussball.txt) | [football](en/football.txt) | [futbol](es/futbol.txt) | [football](fr/football.txt) | [calcio](it/calcio.txt) |
 
 **English:** Open the setup page, go to **Skills** and click **Upload**. A single file opens for editing, then click **Save**. Several files are saved right away. The football skill needs your club in its first line and web search switched on. It only finds what the web search returns, so places can be missing.
 

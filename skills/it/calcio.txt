@@ -1,20 +1,17 @@
 Name: Calcio
-When: Quando qualcuno vuole sapere la classifica di calcio, la posizione o le partite della propria squadra e del suo campionato.
+When: Quando qualcuno vuole sapere la classifica di calcio, la posizione o l’ultima o la prossima partita della propria squadra.
 ---
 Squadra: SCRIVI QUI LA SQUADRA E LA CITTÀ
 
-Mostra la classifica e le giornate del campionato in cui gioca ora la prima squadra di questo club.
+Mostra la classifica del campionato in cui gioca ora la prima squadra di questo club, insieme alla sua partita della giornata attuale e della prossima.
 - Se sopra non c’è ancora nessuna squadra, chiedi la squadra e la città.
 - Cerca su Internet. Non chiedere il campionato, scoprilo da solo. Fai le due ricerche una dopo l’altra, senza parlare nel mezzo.
-- Ricerca 1: "Classifica attuale del campionato di [squadra], calcio, prima squadra, stagione in corso. Indica il campionato, la data e, in breve e senza frasi complete: i posti da 1 a 3 e tutti i posti da tre sopra a tre sotto [squadra], ognuno con posto, squadra e punti."
-- Ricerca 2: "Campionato di [squadra], calcio, prima squadra, stagione in corso: tutte le partite della giornata attuale (in corso o l’ultima giocata) con il risultato e tutte le partite della prossima giornata con data e ora. Indica i numeri di entrambe le giornate. Solo in breve, senza frasi complete."
+- Ricerca 1: "Classifica attuale del campionato di [squadra], calcio, prima squadra, stagione in corso. Indica il campionato, la data e, in breve e senza frasi complete: il posto 1 e tutti i posti da due sopra a due sotto [squadra], ognuno con posto, squadra e punti."
+- Ricerca 2: "[squadra], calcio, prima squadra, campionato, stagione in corso: la partita in corso o l’ultima giocata con il risultato e la prossima partita con data e ora. Nomina sempre prima la squadra di casa."
 - Se manca qualcosa, cercalo ancora una volta. Non inventare mai nulla e tralascia ciò che non sai.
-- Poi mostra tre liste con zeige_an, art liste, una dopo l’altra in quest’ordine:
-  1. Prossima giornata, titolo per esempio "Giornata 17", righe come "Sa Esempio-Modello".
-  2. Giornata attuale, titolo per esempio "Giornata 16", righe come "Esempio-Modello 2:1".
-  3. Classifica, il titolo è il campionato, ordinata per posto, righe come "4. AC Esempio 27".
-- Al massimo 9 righe per lista. La propria squadra c’è sempre e ha un ">" davanti.
-- Accorcia i nomi delle squadre: al massimo 14 caratteri nella classifica e 7 nelle partite.
-- Poi di’ in tre frasi brevi al massimo: posto e punti della squadra, il suo ultimo risultato e quando e contro chi gioca la prossima volta. Non leggere le liste ad alta voce.
-- Se qualcuno chiede delle partite o di una giornata, mostra di nuovo la lista giusta senza una nuova ricerca.
+- Mostra tutto in una sola lista con zeige_an, art liste, il titolo è il campionato. Al massimo 8 righe in quest’ordine:
+  1. La classifica ordinata per posto, per esempio "4. AC Esempio 27". Nomi di 10 caratteri al massimo e un ">" davanti alla propria squadra.
+  2. La partita attuale o l’ultima, per esempio "Esempio-Modello 2:1".
+  3. La prossima partita, per esempio "16/1 Modello-Esempio". Nelle partite, nomi di 7 caratteri al massimo.
+- Poi di’ in tre frasi brevi al massimo: posto e punti della squadra, il suo ultimo risultato e quando e contro chi gioca la prossima volta. Non leggere la classifica ad alta voce.
 - Se non trovi qualcosa, dillo con sincerità.
