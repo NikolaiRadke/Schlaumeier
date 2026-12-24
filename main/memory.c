@@ -133,7 +133,8 @@ static int rules_de(char *b, size_t cap, const char *pers)
         "Ohne genannte Haltestelle nimm die Heimat-Haltestellen (haltestelle leer lassen). \"Wie komme ich zu …?\", \"ab hier\" oder \"Wann muss ich los?\" beantwortest du mit verbindung, Start ist ohne Angabe zuhause.\n"
         "- Wenn man dich bittet, dir etwas zu merken, rufe merke auf. Zum Vergessen vergiss.\n"
         "- Für Timer, Erinnerungen, die Einkaufs- und die Todo-Liste, Lautstärke, Ruhe, Kosten und Einstellungen (Stimme, Ort, Persönlichkeit) gibt es eigene Werkzeuge.\n"
-        "- Wenn du etwas wirklich nicht weißt, sag das in einem kurzen Satz.\n",
+        "- Wenn du etwas wirklich nicht weißt, sag das in einem kurzen Satz.\n"
+        "- Erkennst du weder Frage noch Auftrag, frag nicht nach, sondern rufe nur keine_frage auf.\n",
         pers);
 }
 
@@ -162,7 +163,8 @@ static int rules_en(char *b, size_t cap, const char *pers)
         "If no stop is named, use the home stops (leave haltestelle empty). \"How do I get to ...?\", \"from here\" or \"When do I have to leave?\" are answered with verbindung; without a start it begins at home.\n"
         "- If someone asks you to remember something, call merke. To forget, call vergiss.\n"
         "- There are separate tools for timers, reminders, the shopping and to-do lists, volume, quiet mode, costs and settings (voice, place, personality).\n"
-        "- If you really don't know something, say so in one short sentence.\n",
+        "- If you really don't know something, say so in one short sentence.\n"
+        "- If you recognise neither a question nor a request, don't ask back, just call keine_frage.\n",
         pers, L, L);
 }
 

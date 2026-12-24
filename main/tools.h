@@ -7,6 +7,8 @@ cJSON *tools_definitions(void);
 // Fuehrt ein Werkzeug aus. Rueckgabe: Ergebnis als Text fuer das Modell (free()).
 // *end_session wird true, wenn die Sitzung danach enden soll (z. B. Ruhe).
 char *tools_execute(const char *name, const char *args_json, bool *end_session, bool *showed_widget);
+void tools_session_begin(void);
+bool tools_no_question(void);        // keine_frage gerufen: still beenden
 
 // Jede Sekunde aus der Hauptschleife: Timer und Erinnerungen
 // Gibt true zurueck, wenn gerade ein Alarm laeuft.

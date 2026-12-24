@@ -298,6 +298,7 @@ static char *chat(const char *question, bool *end_session)
                 cJSON_AddItemToArray(msgs, tm);
             }
             cJSON_Delete(j);
+            if (tools_no_question()) break;
             if (mp3_wanted()) break;       // gleich spielt das MP3, mehr Antwort braucht es nicht
             continue;
         }
@@ -579,12 +580,13 @@ static void session(void)
 {
     bool answered = false, end_after = false;
     int64_t t_start = esp_timer_get_time();
+    tools_session_begin();
     wake_set_streaming(true);
     set_state(RT_LISTENING, LISTEN_TXT);
     while (!s_stop && esp_timer_get_time() - t_start < 180000000LL) {
         listen_t l = listen_for(answered ? FOLLOWUP_MS : FIRST_SPEECH_MS, answered);
         if (l != L_SPOKE) {
-            if (l == L_TIMEOUT && answered) audio_tone(TONE_CLOSE);   // Fenster zu
+            if (l == L_TIMEOUT) audio_tone(TONE_CLOSE);   // nichts gehoert, ab jetzt wieder "Hallo ESP"
             break;
         }
         set_state(RT_THINKING, NULL);
@@ -599,11 +601,10 @@ static void session(void)
             break;
         }
         if (v == 1) {                     // Geraeusch, Fuellwort
-            ESP_LOGI(TAG, "ignoriert: %s", q ? q : "(nichts)");
+            ESP_LOGI(TAG, "keine Frage erkannt: %s", q ? q : "(nichts)");
+            audio_tone(TONE_CLOSE);
             free(q);
-            if (!answered) { set_state(RT_LISTENING, LISTEN_TXT); t_start = esp_timer_get_time(); }
-            else set_state(RT_FOLLOWUP, "bereit");
-            continue;
+            break;
         }
         ESP_LOGI(TAG, "Du: %s", q);
         memory_add('U', q);
@@ -616,6 +617,7 @@ static void session(void)
         free(q);
         if (end) end_after = true;
         if (s_stop) { free(a); break; }
+        if (tools_no_question()) { free(a); audio_tone(TONE_CLOSE); break; }
         if (mp3_wanted()) { free(a); memory_add('A', mp3_wanted()); usage_save(); break; }
         if (!a || !a[0]) { free(a); if (s_state != RT_FAILED) fail(T("Mistral hat keine Antwort geliefert.", "Mistral gave no answer.", "Mistral no ha respondido.", "Mistral n’a pas répondu.", "Mistral non ha risposto.")); break; }
         ESP_LOGI(TAG, "Schlaumeier: %s", a);

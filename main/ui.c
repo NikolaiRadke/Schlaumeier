@@ -200,8 +200,9 @@ static void draw_face(face_t f, int cx, int cy, int s)
             gfx_arc(cx - ex, cy + ey, er, 20, 160, 3, BLACK);
             gfx_arc(cx + ex, cy + ey, er, 20, 160, 3, BLACK);
             gfx_hline(cx - S(12), cy + S(28), S(24), BLACK);
-            gfx_text(&font_title, cx + S(48), cy - S(66), "z", BLACK);
-            gfx_text(&font_text, cx + S(62), cy - S(80), "z", BLACK);
+            // rechts neben dem Kopf, damit sie nicht auf der Umrandung liegen
+            gfx_text(&font_title, cx + S(70) + 5, cy - S(38), "z", BLACK);
+            gfx_text(&font_text, cx + S(70) + 18, cy - S(38) - 15, "z", BLACK);
             break;
         case FACE_THINKING:
             gfx_circle(cx - ex, cy + ey, er, BLACK);
