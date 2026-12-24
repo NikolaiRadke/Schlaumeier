@@ -6,9 +6,9 @@ Equipo: ESCRIBE AQUÍ EL EQUIPO Y LA CIUDAD
 Muestra la clasificación de la liga en la que juega ahora el primer equipo de este club, junto con su partido de la jornada actual y de la próxima.
 - Si arriba todavía no hay ningún equipo, pregunta por el equipo y la ciudad.
 - Busca en internet. No preguntes por la liga, averíguala tú. Haz las dos búsquedas seguidas, sin hablar entre ellas. Usa los textos de búsqueda palabra por palabra y pon solo el equipo.
-- Búsqueda 1: "Clasificación actual de la liga de [equipo], fútbol, primer equipo, temporada en curso. Indica la liga, la fecha y, de forma breve y sin frases completas: el puesto 1 y todos los puestos desde dos por encima hasta dos por debajo de [equipo], cada uno con puesto, equipo y puntos."
-- Búsqueda 2: "[equipo], fútbol, primer equipo, liga, temporada en curso: el partido en juego o el último jugado con resultado y el próximo partido con fecha y hora. Nombra siempre primero al equipo local."
-- Si falta algo, búscalo una vez más. No inventes nunca nada y omite lo que no sepas.
+- Búsqueda 1: "Tabla de la liga de fútbol de [equipo], temporada en curso: el puesto 1 y todos los puestos desde dos por encima hasta dos por debajo de [equipo], una línea cada uno con puesto, equipo y puntos."
+- Búsqueda 2: "[equipo], partidos de liga de la temporada en curso: el último y el próximo partido, una línea cada uno con equipo local, equipo visitante y resultado o fecha."
+- Cuenta los puestos: deben ser seis, salvo que el equipo esté arriba o abajo del todo. Si falta alguno, busca una vez más justo esos puestos. No inventes nunca nada y omite lo que no sepas.
 - Llama a zeige_an exactamente así, con art "tabelle", nunca "liste". El título es la liga encontrada, los valores de aquí son solo un modelo:
   {"art": "tabelle", "titel": "Segunda", "eintraege": ["1|Águilas|42", "7|Halcones|24", "8|Leones|23", ">9|Muestra|21", "10|Osos|20", "11|Lobos|18", "-", "Muestra-Leones|2:1", "Osos-Muestra|16/1"]}
 - Son el puesto 1, los puestos desde dos por encima hasta dos por debajo del equipo propio, una línea divisoria, su partido actual o el último y el próximo. El equipo propio lleva ">" delante. Las filas quedan ordenadas por puesto, también el equipo propio. En los partidos, a la izquierda van los dos equipos y a la derecha solo el resultado o la fecha.

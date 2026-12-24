@@ -846,14 +846,19 @@ char *tools_execute(const char *name, const char *args_json, bool *end_session, 
         out = t_verbindung(a, widget);
     } else if (!strcmp(name, "suche")) {
         ui_face(FACE_THINKING, T("Ich schaue nach…", "Let me check…", "Voy a mirar…", "Je regarde…", "Controllo…"));
-        static EXT_RAM_BSS_ATTR char answer[1200];
+        static EXT_RAM_BSS_ATTR char answer[2400];
         char source[160];
         bool ok = search_web(str(a, "anfrage"), answer, sizeof(answer), source, sizeof(source));
         cJSON *o = cJSON_CreateObject();
         if (ok) {
             cJSON_AddStringToObject(o, "ergebnis", answer);
             if (source[0]) cJSON_AddStringToObject(o, "quelle", source);
-            cJSON_AddStringToObject(o, "hinweis", M("Fasse das in einem Satz zusammen, ohne Link.", "Sum this up in one sentence, without a link."));
+            int lines = 1;
+            for (const char *p = answer; *p; p++) lines += *p == '\n' && p[1] != '\n' && p[1];
+            cJSON_AddStringToObject(o, "hinweis", lines >= 3 ?
+                M("Zeig alle passenden Zeilen vollstaendig mit zeige_an, art tabelle. Sprich nur das Wichtigste, ohne Link.",
+                  "Show all matching lines completely with zeige_an, art tabelle. Only say the essentials, without a link.") :
+                M("Fasse das in einem Satz zusammen, ohne Link.", "Sum this up in one sentence, without a link."));
         } else {
             cJSON_AddStringToObject(o, "fehler", answer);
         }

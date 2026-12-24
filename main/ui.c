@@ -960,6 +960,27 @@ static void tbl_sort_mark(tbl_row_t *r, int from, int nr)
     free(t);
 }
 
+// Zusatzzeile: die letzte Zelle steht rechts, alles davor zusammen links ("Kiel - Bremen   2:3").
+// Passt das nicht, wird nur diese Zeile kleiner, erst danach wird gekuerzt.
+static void tbl_own_row(const font_t *f, const tbl_row_t *r, int y, int col)
+{
+    char left[180] = "", out[180];
+    const char *right = r->n > 1 ? r->c[r->n - 1] : "";
+    for (int k = 0, n = 0; k < r->n - (r->n > 1); k++)
+        if (r->c[k][0]) n += snprintf(left + n, sizeof(left) - n, "%s%s", n ? " - " : "", r->c[k]);
+    int dy = 0, rw = right[0] ? gfx_text_width(f, right) + 8 : 0;
+    if (f != &font_small && gfx_text_width(f, left) + rw > TBL_W) {
+        dy = f->height - font_small.height;
+        f = &font_small;
+        rw = right[0] ? gfx_text_width(f, right) + 8 : 0;
+    }
+    int max = TBL_W - rw < 40 ? 40 : TBL_W - rw;
+    fit_text(f, left, max, out, sizeof(out));
+    gfx_text(f, TBL_X, y + dy / 2, out, col);
+    fit_text(f, right, TBL_W - 40, out, sizeof(out));
+    gfx_text(f, TBL_X + TBL_W - gfx_text_width(f, out), y + dy / 2, out, col);
+}
+
 void ui_show_table(const char *title, const char *head, const char **rows, int n)
 {
     tbl_row_t *r = heap_caps_calloc(TABLE_ROWS, sizeof(tbl_row_t), MALLOC_CAP_SPIRAM);
@@ -1033,25 +1054,12 @@ void ui_show_table(const char *title, const char *head, const char **rows, int n
         if (r[i].rule) { gfx_hline(TBL_X, y + 2, TBL_W, BLACK); y += 5; continue; }
         int col = r[i].mark ? WHITE : BLACK;
         if (r[i].mark) gfx_fill_rect(0, y, GFX_W, f->height, BLACK);
-        int x = TBL_X;
-        for (int k = 0; k < r[i].n; k++) {
-            bool part = r[i].own, last = k == r[i].n - 1;
-            int cw = w[k];
-            if (part && last) {
-                // letzte Zelle rechts, eine einzelne ueber die ganze Breite
-                cw = TBL_X + TBL_W - x;
-            } else if (part && k == 0) {
-                cw = TBL_W;
-                for (int q = 1; q < r[i].n; q++) cw -= gfx_text_width(f, r[i].c[q]) + gap;
-                if (cw < 40) cw = 40;
-            } else if (part) {
-                cw = gfx_text_width(f, r[i].c[k]);
-            }
-            char out[48];
-            fit_text(f, r[i].c[k], cw, out, sizeof(out));
-            bool right = part ? last && k > 0 : num[k];
-            gfx_text(f, right ? x + cw - gfx_text_width(f, out) : x, y, out, col);
-            x += cw + gap;
+        char out[180];
+        if (r[i].own) {
+            tbl_own_row(f, &r[i], y, col);
+        } else for (int k = 0, x = TBL_X; k < cols; x += w[k++] + gap) {
+            fit_text(f, r[i].c[k], w[k], out, sizeof(out));
+            gfx_text(f, num[k] ? x + w[k] - gfx_text_width(f, out) : x, y, out, col);
         }
         y += f->height;
         if (r[i].head) { gfx_hline(TBL_X, y, TBL_W, BLACK); y += 3; }

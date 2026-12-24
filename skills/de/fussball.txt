@@ -6,9 +6,9 @@ Verein: HIER VEREIN UND ORT EINTRAGEN
 Zeig die Tabelle der Liga, in der die erste Mannschaft dieses Vereins gerade spielt, dazu das Spiel des Vereins am aktuellen und am nächsten Spieltag.
 - Steht oben noch kein Verein, frag nach Verein und Ort.
 - Such im Internet. Frag nicht nach der Liga, finde sie selbst heraus. Mach beide Suchen gleich nacheinander, ohne dazwischen zu reden. Nimm die Suchtexte wörtlich und setz nur den Verein ein.
-- Suche 1: "Aktuelle Ligatabelle von [Verein], erste Mannschaft, laufende Saison. Nenne Liga, Stand und in Kurzform ohne ganze Sätze: Platz 1 und alle Plätze von zwei vor bis zwei nach [Verein], jeweils Platz, Verein, Punkte."
-- Suche 2: "[Verein], erste Mannschaft, Liga, laufende Saison: das laufende oder zuletzt gespielte Spiel mit Ergebnis und das nächste Spiel mit Datum und Uhrzeit. Heimverein immer zuerst."
-- Fehlt etwas, such genau danach noch einmal. Erfinde nie etwas, lass Unbekanntes weg.
+- Suche 1: "Tabelle der Liga von [Verein], laufende Saison: Platz 1 und alle Plätze von zwei vor bis zwei nach [Verein], je eine Zeile mit Platz, Verein, Punkten."
+- Suche 2: "[Verein], Ligaspiele der laufenden Saison: das letzte und das nächste Spiel, je eine Zeile mit Heimverein, Gastverein und Ergebnis oder Datum."
+- Zähl die Plätze: Es sollen sechs sein, außer der Verein steht ganz oben oder ganz unten. Fehlen welche, such noch einmal genau nach diesen Plätzen. Erfinde nie etwas, lass Unbekanntes weg.
 - Ruf dafür zeige_an genau so auf, mit art "tabelle", nie "liste". Der Titel ist die gefundene Liga, die Werte hier sind nur ein Muster:
   {"art": "tabelle", "titel": "2. Liga", "eintraege": ["1|Adler|42", "7|Falken|24", "8|Löwen|23", ">9|Muster|21", "10|Bären|20", "11|Wölfe|18", "-", "Muster-Löwen|2:1", "Bären-Muster|16.1."]}
 - Das sind Platz 1, die Plätze von zwei vor bis zwei nach dem eigenen Verein, ein Trennstrich, sein aktuelles oder letztes Spiel und sein nächstes. Vor dem eigenen Verein steht ">". Die Zeilen bleiben nach Plätzen sortiert, auch der eigene Verein. Bei den Spielen steht links die Paarung und rechts nur das Ergebnis oder das Datum.

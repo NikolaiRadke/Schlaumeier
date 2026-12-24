@@ -6,9 +6,9 @@ Club : INDIQUE ICI LE CLUB ET LA VILLE
 Affiche le classement du championnat dans lequel joue l’équipe première de ce club, avec le match du club de la journée actuelle et de la prochaine.
 - Si aucun club n’est indiqué ci-dessus, demande le club et la ville.
 - Cherche sur Internet. Ne demande pas le championnat, trouve-le toi-même. Fais les deux recherches l’une après l’autre, sans parler entre les deux. Reprends les textes de recherche mot pour mot et ajoute seulement le club.
-- Recherche 1 : « Classement actuel du championnat de [club], football, équipe première, saison en cours. Donne le championnat, la date et, en bref, sans phrases complètes : la place 1 et toutes les places de deux avant à deux après [club], avec à chaque fois la place, le club et les points. »
-- Recherche 2 : « [club], football, équipe première, championnat, saison en cours : le match en cours ou le dernier joué avec le résultat, et le prochain match avec la date et l’heure. Nomme toujours d’abord l’équipe à domicile. »
-- S’il manque quelque chose, cherche-le encore une fois. N’invente jamais rien et laisse de côté ce que tu ne sais pas.
+- Recherche 1 : « Tableau du championnat de football de [club], saison en cours : la place 1 et toutes les places de deux avant à deux après [club], une ligne chacune avec la place, le club et les points. »
+- Recherche 2 : « [club], matchs de championnat de la saison en cours : le dernier et le prochain match, une ligne chacun avec l’équipe à domicile, l’équipe visiteuse et le résultat ou la date. »
+- Compte les places : il doit y en avoir six, sauf si le club est tout en haut ou tout en bas. S’il en manque, cherche encore une fois exactement ces places. N’invente jamais rien et laisse de côté ce que tu ne sais pas.
 - Appelle zeige_an exactement ainsi, avec art "tabelle", jamais "liste". Le titre est le championnat trouvé, les valeurs ici ne sont qu’un modèle :
   {"art": "tabelle", "titel": "Ligue 2", "eintraege": ["1|Aigles|42", "7|Faucons|24", "8|Lions|23", ">9|Modèle|21", "10|Ours|20", "11|Loups|18", "-", "Modèle-Lions|2:1", "Ours-Modèle|16/1"]}
 - Ce sont la place 1, les places de deux avant à deux après le club de l’utilisateur, un trait de séparation, son match actuel ou le dernier et le prochain. Le club de l’utilisateur a un « > » devant. Les lignes restent triées par place, le club de l’utilisateur aussi. Pour les matchs, l’affiche est à gauche et seulement le résultat ou la date à droite.

@@ -16,13 +16,17 @@
 
 static const char *search_instructions(void)
 {
-    static char buf[400];
+    static char buf[900];
     snprintf(buf, sizeof(buf), "Search the web and answer in %s in at most two short sentences that can be read aloud. "
-             "Facts only, no introduction, no links in the text.%s", lang_name_en(),
+             "Facts only, no introduction, no links in the text. "
+             "Exception: if the request asks for a table, a ranking or one line per entry, give every requested line completely, "
+             "short and without sentences, one line each, at most 20 lines.%s", lang_name_en(),
              g_cfg.kinder ? " The answer is for a child: keep it child-friendly, leave out violent or sexual details and use only reputable sources." : "");
     if (lang() == LANG_DE)
         snprintf(buf, sizeof(buf), "Suche im Netz und antworte auf Deutsch in höchstens zwei kurzen Sätzen, "
-               "die man vorlesen kann. Nur die Fakten, keine Einleitung, keine Links im Text.%s",
+               "die man vorlesen kann. Nur die Fakten, keine Einleitung, keine Links im Text. "
+               "Ausnahme: Verlangt die Anfrage eine Tabelle, eine Rangliste oder je Eintrag eine Zeile, gib alle verlangten Zeilen vollständig an, "
+               "kurz und ohne Sätze, jede in einer eigenen Zeile, höchstens 20 Zeilen.%s",
                g_cfg.kinder ? " Die Antwort ist für ein Kind: kindgerecht, ohne Einzelheiten zu Gewalt oder Sexuellem, nur aus seriösen Quellen." : "");
     return buf;
 }
