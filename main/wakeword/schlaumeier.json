@@ -1,0 +1,16 @@
+{
+  "type": "micro",
+  "wake_word": "Schlaumeier",
+  "author": "Schlaumeier",
+  "model": "schlaumeier.tflite",
+  "trained_languages": [
+    "de"
+  ],
+  "version": 2,
+  "micro": {
+    "probability_cutoff": 0.98,
+    "sliding_window_size": 5,
+    "feature_step_size": 10,
+    "tensor_arena_size": 30000
+  }
+}

@@ -287,11 +287,11 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
     <h2><span class="ico">🎛️</span>Verhalten</h2>
     <div class="row">
       <div><label for="WAKEWORD">Wake Word</label>
-        <select id="WAKEWORD"><option value="eigenes">eigenes (falls hochgeladen)</option><option value="hallo_esp">immer „Hallo ESP“</option><option value="hi_esp">immer „Hi ESP“</option></select></div>
+        <select id="WAKEWORD"><option value="eigenes">eigenes (falls hochgeladen)</option><option value="schlaumeier">immer „Schlaumeier“</option><option value="hallo_esp">immer „Hallo ESP“</option><option value="hi_esp">immer „Hi ESP“</option></select></div>
       <div><label for="RUECKFRAGE">Rückfragen ohne Wake Word</label>
         <select id="RUECKFRAGE"><option value="an">an</option><option value="aus">aus</option></select></div>
     </div>
-    <div class="hint">Ohne eigenes Wort hört er auf Deutsch auf „Hallo ESP“, in allen anderen Sprachen auf „Hi ESP“.</div>
+    <div class="hint">Ohne eigenes Wort hört er auf Deutsch auf „Schlaumeier“, in allen anderen Sprachen auf „Hi ESP“.</div>
     <div class="row">
       <div><label for="SUCHE">Websuche</label>
         <select id="SUCHE"><option value="an">an (sucht selbst)</option><option value="zuruf">nur auf Zuruf</option><option value="aus">aus</option></select></div>
@@ -472,7 +472,7 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
   <div class="tab" id="tab-tools">
   <section>
     <h2><span class="ico">👂</span>Eigenes Wake Word</h2>
-    <div class="hint" id="wwNo" style="display:none;margin-top:0;color:var(--warn);font-weight:600">Diese Firmware kann kein eigenes Wake Word. Dafür musst du sie selbst bauen.</div>
+    <div class="hint" id="wwNo" style="display:none;margin-top:0;color:var(--warn);font-weight:600">Diese Firmware kann kein eigenes Wake Word. Spiel unten die neueste auf.</div>
     <div class="hint" style="margin-top:0" data-th="1">Die beiden Dateien aus dem Colab-Training: <code>wakeword.tflite</code> und <code>wakeword.json</code>.</div>
     <label for="wwTflite">wakeword.tflite</label><input type="file" id="wwTflite" accept=".tflite">
     <label for="wwJson">wakeword.json</label><input type="file" id="wwJson" accept=".json">
@@ -486,7 +486,7 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
   </section>
   <section class="always">
     <h2><span class="ico">💾</span>Firmware aktualisieren</h2>
-    <div class="hint" style="margin-top:0">Holt die neueste fertige Firmware und spielt sie auf. Einstellungen und gespeicherte Daten bleiben erhalten. Ein eigenes Wake Word geht damit nicht.</div>
+    <div class="hint" style="margin-top:0">Holt die neueste fertige Firmware und spielt sie auf. Einstellungen und gespeicherte Daten bleiben erhalten.</div>
     <div class="hint" id="fwState" data-dyn="1"></div>
     <div class="actions"><button id="btnUpdate">Neueste Firmware aufspielen</button></div>
     <progress id="updProg" value="0" max="1" style="display:none"></progress>
@@ -645,7 +645,8 @@ const I18N = {
   "eigenes (falls hochgeladen)": ["own (if uploaded)", "propia (si está subida)", "personnalisé (s’il est chargé)", "personalizzata (se caricata)"],
   "immer „Hallo ESP“": ["always “Hallo ESP”", "siempre «Hallo ESP»", "toujours « Hallo ESP »", "sempre «Hallo ESP»"],
   "immer „Hi ESP“": ["always “Hi ESP”", "siempre «Hi ESP»", "toujours « Hi ESP »", "sempre «Hi ESP»"],
-  "Ohne eigenes Wort hört er auf Deutsch auf „Hallo ESP“, in allen anderen Sprachen auf „Hi ESP“.": ["Without an own word it listens for “Hallo ESP” in German and for “Hi ESP” in all other languages.", "Sin palabra propia responde a «Hallo ESP» en alemán y a «Hi ESP» en todos los demás idiomas.", "Sans mot personnalisé, il réagit à « Hallo ESP » en allemand et à « Hi ESP » dans toutes les autres langues.", "Senza parola propria risponde a «Hallo ESP» in tedesco e a «Hi ESP» in tutte le altre lingue."],
+  "immer „Schlaumeier“": ["always “Schlaumeier”", "siempre «Schlaumeier»", "toujours « Schlaumeier »", "sempre «Schlaumeier»"],
+  "Ohne eigenes Wort hört er auf Deutsch auf „Schlaumeier“, in allen anderen Sprachen auf „Hi ESP“.": ["Without an own word it listens for “Schlaumeier” in German and for “Hi ESP” in all other languages.", "Sin palabra propia responde a «Schlaumeier» en alemán y a «Hi ESP» en todos los demás idiomas.", "Sans mot personnalisé, il réagit à « Schlaumeier » en allemand et à « Hi ESP » dans toutes les autres langues.", "Senza parola propria risponde a «Schlaumeier» in tedesco e a «Hi ESP» in tutte le altre lingue."],
   "Rückfragen ohne Wake Word": ["Follow-ups without wake word", "Seguir sin palabra de activación", "Relances sans mot d’éveil", "Domande di seguito senza parola"],
   "an": ["on", "sí", "oui", "sì"],
   "aus": ["off", "no", "non", "no"],
@@ -755,10 +756,10 @@ const I18N = {
   "Schon eingerichtet": ["Already set up", "Ya configurado", "Déjà configuré", "Già configurato"],
   "Der Schlaumeier läuft schon? Dann verbinde dich, um etwas zu ändern.": ["Schlaumeier is already running? Then connect to change something.", "¿Schlaumeier ya funciona? Conéctate para cambiar algo.", "Schlaumeier fonctionne déjà ? Connecte-toi pour changer quelque chose.", "Schlaumeier funziona già? Collegati per cambiare qualcosa."],
   "Firmware aktualisieren": ["Update firmware", "Actualizar firmware", "Mettre à jour le firmware", "Aggiorna firmware"],
-  "Holt die neueste fertige Firmware und spielt sie auf. Einstellungen und gespeicherte Daten bleiben erhalten. Ein eigenes Wake Word geht damit nicht.": ["Downloads the latest ready-made firmware and installs it. Settings and stored data are kept. An own wake word doesn’t work with it.", "Descarga el firmware listo más reciente y lo instala. Los ajustes y los datos guardados se conservan. No admite una palabra de activación propia.", "Télécharge le dernier firmware prêt à l’emploi et l’installe. Les réglages et les données enregistrées sont conservés. Un mot d’éveil personnalisé n’est pas possible avec lui.", "Scarica l’ultimo firmware pronto e lo installa. Impostazioni e dati salvati restano. Non supporta una parola di attivazione propria."],
+  "Holt die neueste fertige Firmware und spielt sie auf. Einstellungen und gespeicherte Daten bleiben erhalten.": ["Downloads the latest ready-made firmware and installs it. Settings and stored data are kept.", "Descarga el firmware listo más reciente y lo instala. Los ajustes y los datos guardados se conservan.", "Télécharge le dernier firmware prêt à l’emploi et l’installe. Les réglages et les données enregistrées sont conservés.", "Scarica l’ultimo firmware pronto e lo installa. Impostazioni e dati salvati restano."],
   "Neueste Firmware aufspielen": ["Install latest firmware", "Instalar el último firmware", "Installer le dernier firmware", "Installa l’ultimo firmware"],
   "Selbst gebaute Firmware": ["Firmware you built yourself", "Firmware compilado por ti", "Firmware compilé toi-même", "Firmware compilato da te"],
-  "Diese Firmware kann kein eigenes Wake Word. Dafür musst du sie selbst bauen.": ["This firmware doesn’t support an own wake word. You need to build it yourself for that.", "Este firmware no admite una palabra de activación propia. Para eso tienes que compilarlo tú.", "Ce firmware ne permet pas de mot d’éveil personnalisé. Pour cela, tu dois le compiler toi-même.", "Questo firmware non supporta una parola di attivazione propria. Per quella devi compilarlo tu."],
+  "Diese Firmware kann kein eigenes Wake Word. Spiel unten die neueste auf.": ["This firmware doesn’t support an own wake word. Install the latest one below.", "Este firmware no admite una palabra de activación propia. Instala abajo el más reciente.", "Ce firmware ne permet pas de mot d’éveil personnalisé. Installe le plus récent ci-dessous.", "Questo firmware non supporta una parola di attivazione propria. Installa qui sotto quello più recente."],
   "Auf diesem Gerät antwortet kein Schlaumeier.": ["No Schlaumeier answers on this device.", "En este aparato no responde ningún Schlaumeier.", "Aucun Schlaumeier ne répond sur cet appareil.", "Su questo dispositivo non risponde nessuno Schlaumeier."],
   "Trag jetzt WLAN und API-Key ein, speichere und starte den Schlaumeier neu.": ["Now enter Wi-Fi and API key, save and restart Schlaumeier.", "Introduce ahora la wifi y la clave API, guarda y reinicia Schlaumeier.", "Indique maintenant le Wi-Fi et la clé API, enregistre et redémarre Schlaumeier.", "Inserisci ora il Wi-Fi e la chiave API, salva e riavvia Schlaumeier."],
   "Hier läuft noch kein Schlaumeier. Soll ich die Firmware jetzt aufspielen?": ["There’s no Schlaumeier running here yet. Shall I install the firmware now?", "Aquí aún no funciona ningún Schlaumeier. ¿Instalo el firmware ahora?", "Aucun Schlaumeier ne tourne encore ici. Veux-tu que j’installe le firmware maintenant ?", "Qui non c’è ancora nessuno Schlaumeier. Installo il firmware adesso?"],
@@ -1568,7 +1569,7 @@ function renderStatus() {
   ];
   if ("termine" in s && s.kal_stand)
     cells.push([String(s.termine), t("Termine (Stand {0})", new Date(s.kal_stand * 1000).toLocaleString(LOCALE[lang], { dateStyle: "short", timeStyle: "short" }))]);
-  const ww = s.eigenes_wakeword !== false;   // fertige Firmware: ohne microWakeWord
+  const ww = s.eigenes_wakeword !== false;   // fertige Firmware bis 0.9.5: ohne microWakeWord
   $("wwNo").style.display = ww ? "none" : "";
   $("btnWwUp").disabled = !ww;
   $("stats").innerHTML = cells.map(([b, lbl]) => `<div class="stat"><b>${esc(b)}</b><span>${esc(lbl)}</span></div>`).join("");

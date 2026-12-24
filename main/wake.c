@@ -1,5 +1,5 @@
-// Wake Word "Hallo ESP" mit ESP-SR (WakeNet10) oder ein eigenes Wort per
-// microWakeWord (mww.cc), jeweils hinter dem Audio-Frontend von ESP-SR.
+// Wake Word "Schlaumeier" oder ein eigenes Wort per microWakeWord (mww.cc), wahlweise
+// "Hallo ESP" und "Hi ESP" mit ESP-SR (WakeNet10), jeweils hinter dem Audio-Frontend von ESP-SR.
 // Das Frontend bekommt Mikrofon + Lautsprecher-Referenz ("MR") und
 // unterdrueckt damit auch das eigene Echo.
 #include <string.h>
@@ -30,7 +30,7 @@ static wake_cb_t s_on_wake;
 static stream_cb_t s_on_audio;
 static volatile bool s_listening = true;
 static volatile bool s_streaming = false;
-static bool s_mww = false;          // eigenes Wake Word aktiv
+static bool s_mww = false;          // "Schlaumeier" oder eigenes Wort aktiv
 static bool s_was_off = true;       // zuhoeren war aus: Erkenner neu aufwaermen
 
 static volatile bool s_pause, s_feed_idle, s_fetch_idle;
@@ -86,10 +86,13 @@ bool wake_init(wake_cb_t on_wake, stream_cb_t on_audio)
         ESP_LOGE(TAG, "Keine Sprachmodelle in der Partition 'model'");
         return false;
     }
-    // Eigenes Wake Word? Dann braucht das Frontend kein WakeNet (spart Speicher)
-    s_mww = !strcmp(g_cfg.wakeword, "eigenes") && mww_load(MWW_MODEL, MWW_JSON);
+    // "eigenes": das hochgeladene Wort, ohne Datei "Schlaumeier" auf Deutsch, sonst "Hi ESP".
+    // Mit microWakeWord braucht das Frontend kein WakeNet (spart Speicher).
+    bool own = !strcmp(g_cfg.wakeword, "eigenes");
+    s_mww = own && mww_load(MWW_MODEL, MWW_JSON);
+    if (!s_mww && (!strcmp(g_cfg.wakeword, "schlaumeier") || (own && lang() == LANG_DE))) s_mww = mww_load_builtin();
     afe_config_t *cfg = afe_config_init("MR", models, AFE_TYPE_SR, AFE_MODE_LOW_COST);
-    // Eingebautes Wort: wie eingestellt, beim Rueckfall von "eigenes" Deutsch "Hallo ESP", sonst "Hi ESP"
+    // Eingebautes Wort: wie eingestellt, sonst Deutsch "Hallo ESP", andere Sprachen "Hi ESP"
     bool hi = !strcmp(g_cfg.wakeword, "hi_esp") ||
               (strcmp(g_cfg.wakeword, "hallo_esp") && lang() != LANG_DE);
     cfg->wakenet_model_name = esp_srmodel_filter(models, ESP_WN_PREFIX, hi ? "hiesp" : "halloesp");
@@ -103,7 +106,7 @@ bool wake_init(wake_cb_t on_wake, stream_cb_t on_audio)
     cfg->vad_init = false;
     cfg->memory_alloc_mode = AFE_MEMORY_ALLOC_MORE_PSRAM;
     cfg->afe_perferred_core = 1;
-    if (s_mww) ESP_LOGI(TAG, "Wake Word: %s (eigenes Modell)", mww_name());
+    if (s_mww) ESP_LOGI(TAG, "Wake Word: %s", mww_name());
     else ESP_LOGI(TAG, "Wake-Word-Modell: %s", cfg->wakenet_model_name ? cfg->wakenet_model_name : "(keins)");
     s_afe = esp_afe_handle_from_config(cfg);
     s_data = s_afe->create_from_config(cfg);

@@ -14,4 +14,4 @@ void wake_set_streaming(bool on);   // Mikrofon an die Sitzung weiterreichen
 // vom Codec liest; danach darf die Abtastrate wechseln.
 void wake_pause(bool on);
 bool wake_ready(void);             // wake_init ist durch, das Geraet laeuft
-const char *wake_word_name(void);  // "Hallo ESP", "Hi ESP" oder das eigene Wort
+const char *wake_word_name(void);  // "Schlaumeier", "Hallo ESP", "Hi ESP" oder das eigene Wort

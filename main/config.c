@@ -98,7 +98,8 @@ static void apply(const char *key, const char *val)
     else if (!strcasecmp(key, "PERSOENLICHKEIT")) copy(g_cfg.persoenlichkeit, sizeof(g_cfg.persoenlichkeit), val);
     else if (!strcasecmp(key, "SUCHE")) copy(g_cfg.suche, sizeof(g_cfg.suche), val);
     else if (!strcasecmp(key, "WAKEWORD")) copy(g_cfg.wakeword, sizeof(g_cfg.wakeword),
-        strcasestr(val, "hallo") ? "hallo_esp" : strcasestr(val, "hi") ? "hi_esp" : "eigenes");
+        strcasestr(val, "hallo") ? "hallo_esp" : strcasestr(val, "hi") ? "hi_esp" :
+        strcasestr(val, "schlau") ? "schlaumeier" : "eigenes");
     else if (!strcasecmp(key, "RUECKFRAGE")) g_cfg.rueckfrage = strcasecmp(val, "aus") && strcasecmp(val, "nein") && strcmp(val, "0");
     else if (!strcasecmp(key, "KINDER")) g_cfg.kinder = on_value(val);
     else if (!strcasecmp(key, "KINDER_SUCHE")) g_cfg.kinder_suche = on_value(val);

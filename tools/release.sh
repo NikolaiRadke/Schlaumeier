@@ -5,9 +5,7 @@
 set -e
 cd "$(dirname "$0")/.."
 B=build-release
-idf.py -B "$B" -D SDKCONFIG="$B/sdkconfig" -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.release" \
-  -D IDF_TARGET=esp32s3 build
-grep -q "SCHLAUMEIER_EIGENES_WAKEWORD is not set" "$B/sdkconfig" || { echo "Fehler: mww.cc waere enthalten"; exit 1; }
+idf.py -B "$B" -D SDKCONFIG="$B/sdkconfig" -D IDF_TARGET=esp32s3 build
 python3 - "$B" "$(date +%Y-%m-%d)" "$(cat version.txt)" <<'PY'
 import hashlib, json, pathlib, shutil, sys
 build, date, release = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]

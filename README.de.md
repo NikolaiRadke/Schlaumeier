@@ -6,7 +6,7 @@
 
 *🇬🇧 English version: [README.md](README.md)*
 
-Du sagst „Hallo ESP“, stellst deine Frage, und der Schlaumeier antwortet über den Lautsprecher. Auf dem Display
+Du sagst „Schlaumeier“, stellst deine Frage, und der Schlaumeier antwortet über den Lautsprecher. Auf dem Display
 erscheinen dabei ein Gesicht und danach die Antwort, ein Bild, ein Timer oder die nächste Bahn. Einen eigenen Server
 braucht er nicht: Er hängt im WLAN und spricht direkt mit dem KI-Anbieter deiner Wahl. Bis zum Wake Word verlässt
 kein Ton das Gerät.
@@ -58,8 +58,8 @@ Steht das Board nicht in der Liste, schalte es aus, zieh das USB-Kabel ab, halte
 Kabel wieder ein. Gibt es später eine neuere Version, sagt es dir die Seite beim Verbinden, und du spielst sie mit einem Klick auf. Deine Einstellungen
 bleiben erhalten.
 
-Die fertige Firmware hört auf „Hallo ESP“ und „Hi ESP“. Für ein eigenes Wake Word musst du sie aus Lizenzgründen selbst
-bauen.
+Er hört auf seinen Namen, „Schlaumeier“. Auf der Einrichtungsseite kannst du auch „Hallo ESP“, „Hi ESP“ oder ein eigenes
+Wake Word einstellen.
 
 ## Selbst bauen
 
@@ -103,7 +103,7 @@ Alle drei findest du im Reiter **Schutz**.
 
 | | |
 |---|---|
-| **Etwas fragen** | „Hallo ESP“ oder die obere Taste gedrückt halten |
+| **Etwas fragen** | „Schlaumeier“ oder die obere Taste gedrückt halten |
 | **Rückfrage** | Nach dem Piep etwa 8 Sekunden lang einfach weitersprechen |
 | **Fertig** | „Danke“, „Tschüss“ oder nichts sagen |
 | **Obere Taste, kurz** | Nächste Seite: Termine, Listen, letzte Anzeigen; blättert auch lange Antworten um. Bei MP3s: Pause und weiter |
