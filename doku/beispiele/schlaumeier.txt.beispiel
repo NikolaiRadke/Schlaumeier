@@ -36,8 +36,8 @@ ORT_LON=9.73
 # MIKRO_DB=36             (Mikrofonverstaerkung; hoeher, wenn er dich schlecht versteht)
 # RUHE_BIS=7              (Stunde fuer "sei still bis morgen frueh")
 # ZEITZONE=CET-1CEST,M3.5.0,M10.5.0/3
-# WAKEWORD=eigenes          (eigenes: wakeword.tflite + wakeword.json, hochgeladen ueber tools/schlaumeier.html; sonst "Hi ESP" bei SPRACHE=en/it, "Hallo ESP" bei den anderen. hallo_esp oder hi_esp: immer dieses Wort)
-# RUECKFRAGE=an          (an: nach dem Piep ohne Wake Word weiterreden; aus: jede Frage mit "Hallo ESP")
+# WAKEWORD=eigenes          (eigenes: wakeword.tflite + wakeword.json, hochgeladen ueber tools/schlaumeier.html; sonst "Schlaumeier" bei SPRACHE=de, "Hi ESP" bei den anderen. schlaumeier, hallo_esp oder hi_esp: immer dieses Wort)
+# RUECKFRAGE=an          (an: nach dem Piep ohne Wake Word weiterreden; aus: jede Frage mit dem Wake Word)
 # SUCHE=an               (an: sucht selbst bei aktuellen/konkreten Fragen; zuruf: nur auf Bitte; aus)
 # SUCHMODELL=gpt-6-luna   (Modell fuer die Websuche, ca. 1 Cent pro Suche)
 # PERSOENLICHKEIT=Du bist ein kleiner, freundlicher, etwas vorlauter Besserwisser mit Augenzwinkern.

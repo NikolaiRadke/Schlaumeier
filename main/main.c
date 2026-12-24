@@ -1,5 +1,5 @@
 // Schlaumeier - Sprachassistent auf dem Waveshare ESP32-S3-ePaper-1.54 V2
-// Wake Word "Hallo ESP" -> OpenAI Realtime (gpt-realtime-2.1-mini) -> Lautsprecher + E-Paper
+// Wake Word -> OpenAI Realtime (gpt-realtime-2.1-mini) -> Lautsprecher + E-Paper
 #include <stdio.h>
 #include <string.h>
 #include <time.h>

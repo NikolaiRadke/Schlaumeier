@@ -1009,12 +1009,12 @@ static void worker(void *arg)
             } else {
                 if (!s_followup_announced) {
                     s_followup_announced = true;
-                    audio_tone(TONE_WAKE);              // gleicher Ton wie nach "Hallo ESP": jetzt sprechen
+                    audio_tone(TONE_WAKE);              // gleicher Ton wie nach dem Wake Word: jetzt sprechen
                     s_t_idle = esp_timer_get_time() + 300000;   // Fenster startet nach dem Ton
                     set_state(RT_FOLLOWUP, "bereit");   // Anzeige "Rueckfrage moeglich"
                 }
                 if (now - s_t_idle > (int64_t)FOLLOWUP_MS * 1000) {
-                    audio_tone(TONE_CLOSE);             // Fenster zu: ab jetzt wieder "Hallo ESP"
+                    audio_tone(TONE_CLOSE);             // Fenster zu: ab jetzt wieder das Wake Word
                     s_active = false;
                 }
             }

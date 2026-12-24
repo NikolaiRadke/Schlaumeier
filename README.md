@@ -77,8 +77,8 @@ You don't need to install anything, a browser is enough:
 If the board is not in the list, switch it off, unplug the USB cable, hold the top button and plug the cable back in.
 When there is a newer version, the page tells you as soon as you connect. You install it with one click. Your settings are kept.
 
-The ready-made firmware listens for "Hallo ESP" and "Hi ESP". For [your own wake word](#your-own-wake-word) you have to
-build it yourself, for licensing reasons.
+In German it listens for its name, "Schlaumeier", in the other languages for "Hi ESP". You can change that on the setup
+page, even to [your own wake word](#your-own-wake-word).
 
 ## Building it yourself
 
@@ -144,7 +144,7 @@ stop. While paused, you can talk to it as usual. Timers and reminders pause the 
 
 | | |
 |---|---|
-| **Ask something** | "Hi ESP" ("Hallo ESP" in German), or hold the top button |
+| **Ask something** | "Hi ESP" ("Schlaumeier" in German), or hold the top button |
 | **Follow-up** | Just keep talking after the beep, for about 8 seconds |
 | **Finish** | "Thanks" or "Bye", or say nothing |
 | **Top button, short** | Next page: appointments, lists, last displays; also turns the pages of long answers. MP3s: pause and resume |
@@ -185,11 +185,10 @@ is what counts.
 
 ## Your own wake word
 
-Schlaumeier can also listen for a word of your choice, for example its name. The notebook
+Schlaumeier can also listen for a word of your choice. The notebook
 [`wakeword/Schlaumeier_WakeWord_Training.ipynb`](wakeword/Schlaumeier_WakeWord_Training.ipynb) (in German) trains a
-[microWakeWord](https://github.com/OHF-Voice/micro-wake-word) model in Google Colab. This needs a firmware you
-[built yourself](#building-it-yourself). You upload the two resulting
-files on the setup page. This part is still experimental.
+[microWakeWord](https://github.com/OHF-Voice/micro-wake-word) model in Google Colab. You upload the two resulting files on the setup
+page. This part is still experimental.
 
 ## Where to find things
 
@@ -218,9 +217,9 @@ Schlaumeier is free and open source. If you like it, a coffee keeps it going:
 ## Credits and license
 
 - **Schlaumeier:** Nikolai Radke, [www.monstermaker.de](https://www.monstermaker.de)
-- **Own wake words:** `main/mww.cc` is modelled on the
-  [ESPHome](https://github.com/esphome/esphome) component `micro_wake_word` (GPLv3); training based on the
-  microWakeWord notebook (Apache-2.0)
+- **Wake word "Schlaumeier" and own wake words:** [microWakeWord](https://github.com/OHF-Voice/micro-wake-word) models and
+  training (Apache-2.0), run with [TensorFlow Lite Micro](https://github.com/espressif/esp-tflite-micro) (Apache-2.0).
+  The voices and recordings behind the built-in model are listed in [`main/wakeword/`](main/wakeword/README.md)
 - **Wake words "Hallo ESP" and "Hi ESP":** [ESP-SR](https://github.com/espressif/esp-sr) by Espressif, whose license
   only allows use on Espressif chips
 - **Image decoding:** [stb_image](https://github.com/nothings/stb) (public domain)

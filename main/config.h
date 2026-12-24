@@ -36,7 +36,7 @@ typedef struct {
     bool kinder;           // Kindersicherung, Standard: aus
     bool kinder_suche;     // Websuche trotz Kindersicherung, Standard: aus
     bool kinder_bilder;    // Wikipedia-Fotos trotz Kindersicherung, Standard: aus
-    char wakeword[16];     // "eigenes" (falls hochgeladen, sonst eingebautes Wort passend zur Sprache), "hallo_esp", "hi_esp"
+    char wakeword[16];     // "eigenes" (falls hochgeladen, sonst "Schlaumeier" auf Deutsch, "Hi ESP" in anderen Sprachen), "schlaumeier", "hallo_esp", "hi_esp"
 } config_t;
 
 extern config_t g_cfg;

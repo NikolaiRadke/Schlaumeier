@@ -1,214 +1,304 @@
-// microWakeWord auf dem ESP32-S3, nach dem Vorbild der ESPHome-Komponente
-// micro_wake_word: Merkmale alle 10 ms (40 Werte, micro_speech-Frontend),
-// Streaming-Modell rechnet alle 30 ms, erkannt wird, wenn der Mittelwert
-// der letzten Wahrscheinlichkeiten ueber der Schwelle liegt.
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include "esp_log.h"
-#include "esp_heap_caps.h"
+// Wake Word mit einem microWakeWord-Modell (TFLite Micro).
+//
+// Eigenstaendig auf Grundlage der Schnittstellen von TFLite Micro und des
+// Micro-Frontends geschrieben (beide Apache-2.0). Ablauf:
+//   Ton (16 kHz) -> alle 10 ms ein Spektrum mit 40 Baendern -> Modell -> Wahrscheinlichkeit
+// Das Modell merkt sich die Vergangenheit selbst und bekommt nur neue Spektren.
+#include "mww.h"
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
 #include "cJSON.h"
-#include "frontend.h"
+#include "esp_heap_caps.h"
+#include "esp_log.h"
 #include "frontend_util.h"
 #include "tensorflow/lite/micro/micro_interpreter.h"
 #include "tensorflow/lite/micro/micro_mutable_op_resolver.h"
-#include "tensorflow/lite/micro/micro_resource_variable.h"
-#include "tensorflow/lite/micro/micro_allocator.h"
-#include "mww.h"
+#include "tensorflow/lite/micro/schema/schema_generated.h"
 
 static const char *TAG = "mww";
 
-#define FEATURES       40
-#define VAR_ARENA_SIZE 1024
-#define MAX_WINDOW     20
-#define WARMUP_SLICES  100     // nach Start/Reset erst 1 s Merkmale sammeln
+// Eingebautes Modell "Schlaumeier" (main/wakeword/, siehe CMakeLists.txt)
+extern const uint8_t builtin_model[] asm("_binary_schlaumeier_tflite_start");
+extern const uint8_t builtin_model_end[] asm("_binary_schlaumeier_tflite_end");
+extern const char builtin_json[] asm("_binary_schlaumeier_json_start");
 
-static FrontendConfig s_fcfg;
-static FrontendState s_fstate;
-static uint8_t *s_model;
-static uint8_t *s_arena, *s_var_arena;
-static size_t s_arena_size;
-static tflite::MicroMutableOpResolver<20> s_ops;
-static tflite::MicroInterpreter *s_interp;
-static tflite::MicroResourceVariables *s_mrv;
-static uint8_t s_cutoff = 247;          // 0..255
-static int s_window = 5;
-static uint8_t s_probs[MAX_WINDOW];
-static int s_prob_idx, s_stride_step, s_ignore = -WARMUP_SLICES;
-static bool s_ready;
-static char s_name[32] = "Schlaumeier";
+namespace {
 
-static uint8_t *read_file(const char *path, size_t *len)
+constexpr int kRate = 16000;
+constexpr int kBands = 40;
+// Das Frontend liefert ganze Zahlen, trainiert wird mit diesem Vielfachen davon
+constexpr float kFeatureScale = 0.0390625f;
+constexpr int kMaxWindow = 32;
+constexpr int kWarmupMs = 1000;      // so lange ist der Verlauf im Modell nach dem Start noch leer
+constexpr size_t kMaxModel = 512 * 1024;
+constexpr size_t kMaxArena = 256 * 1024;
+constexpr int kMaxVariables = 24;    // Zustaende, die sich ein Streaming-Modell merkt
+constexpr size_t kVariableArena = 2048;
+constexpr int kStepMs = 10;
+
+using Ops = tflite::MicroMutableOpResolver<13>;
+
+struct Settings {
+    char name[32] = "";
+    float cutoff = 0;
+    int window = 0;
+    size_t arena = 0;
+};
+
+Settings s_set;
+Ops s_ops;
+bool s_ops_ready = false;
+FrontendState s_frontend;
+tflite::MicroInterpreter *s_net = nullptr;
+tflite::MicroResourceVariables *s_vars = nullptr;
+TfLiteTensor *s_in = nullptr, *s_out = nullptr;
+uint8_t *s_arena = nullptr, *s_var_arena = nullptr;
+int s_frames_per_run = 0;            // Spektren je Aufruf des Modells
+int s_frames = 0;                    // davon schon im Eingang
+int s_warmup = 0;                    // Aufrufe, die noch nicht zaehlen
+int s_history[kMaxWindow];           // letzte Ergebnisse, 0..255
+int s_pos = 0, s_sum = 0;
+int s_sum_needed = 0;                // Summe ueber das Fenster, ab der es zaehlt
+
+uint8_t *big_alloc(size_t n)
+{
+    return (uint8_t *)heap_caps_aligned_alloc(16, n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+}
+
+// Ganze Datei in den PSRAM, dahinter eine Null. nullptr bei Fehlern.
+uint8_t *read_file(const char *path, size_t max, size_t *size)
 {
     FILE *f = fopen(path, "rb");
-    if (!f) return NULL;
+    if (!f) return nullptr;
     fseek(f, 0, SEEK_END);
     long n = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    uint8_t *buf = NULL;
-    if (n > 0 && n < 2 * 1024 * 1024) {
-        // 16-Byte-Ausrichtung fuer das FlatBuffer-Modell
-        buf = (uint8_t *)heap_caps_aligned_alloc(16, n + 1, MALLOC_CAP_SPIRAM);
-        if (buf && fread(buf, 1, n, f) == (size_t)n) { buf[n] = 0; if (len) *len = n; }
-        else { free(buf); buf = NULL; }
+    rewind(f);
+    uint8_t *buf = nullptr;
+    if (n > 0 && (size_t)n <= max) buf = big_alloc(n + 1);
+    if (buf && fread(buf, 1, n, f) != (size_t)n) {
+        heap_caps_free(buf);
+        buf = nullptr;
     }
     fclose(f);
+    if (buf) {
+        buf[n] = 0;
+        *size = n;
+    }
     return buf;
 }
 
-static bool register_ops(void)
+// Beschreibung zum Modell: Name, Schwelle, Fenster und Speicherbedarf
+bool parse_settings(const char *json, Settings *out)
 {
-    return s_ops.AddCallOnce() == kTfLiteOk && s_ops.AddVarHandle() == kTfLiteOk &&
-           s_ops.AddReshape() == kTfLiteOk && s_ops.AddReadVariable() == kTfLiteOk &&
-           s_ops.AddStridedSlice() == kTfLiteOk && s_ops.AddConcatenation() == kTfLiteOk &&
-           s_ops.AddAssignVariable() == kTfLiteOk && s_ops.AddConv2D() == kTfLiteOk &&
-           s_ops.AddMul() == kTfLiteOk && s_ops.AddAdd() == kTfLiteOk && s_ops.AddMean() == kTfLiteOk &&
-           s_ops.AddFullyConnected() == kTfLiteOk && s_ops.AddLogistic() == kTfLiteOk &&
-           s_ops.AddQuantize() == kTfLiteOk && s_ops.AddDepthwiseConv2D() == kTfLiteOk &&
-           s_ops.AddAveragePool2D() == kTfLiteOk && s_ops.AddMaxPool2D() == kTfLiteOk &&
-           s_ops.AddPad() == kTfLiteOk && s_ops.AddPack() == kTfLiteOk && s_ops.AddSplitV() == kTfLiteOk;
+    cJSON *root = cJSON_Parse(json);
+    if (!root) return false;
+    const cJSON *micro = cJSON_GetObjectItem(root, "micro");
+    const cJSON *name = cJSON_GetObjectItem(root, "wake_word");
+    const cJSON *cutoff = cJSON_GetObjectItem(micro, "probability_cutoff");
+    const cJSON *window = cJSON_GetObjectItem(micro, "sliding_window_size");
+    const cJSON *step = cJSON_GetObjectItem(micro, "feature_step_size");
+    const cJSON *arena = cJSON_GetObjectItem(micro, "tensor_arena_size");
+    snprintf(out->name, sizeof(out->name), "%s", cJSON_IsString(name) ? name->valuestring : "Wake Word");
+    out->cutoff = cJSON_IsNumber(cutoff) ? (float)cutoff->valuedouble : 0.95f;
+    out->window = cJSON_IsNumber(window) ? window->valueint : 5;
+    out->arena = cJSON_IsNumber(arena) && arena->valueint > 0 ? arena->valueint : 32 * 1024;
+    bool ok = out->cutoff > 0 && out->cutoff < 1 && out->window >= 1 && out->window <= kMaxWindow &&
+              (!step || step->valueint == kStepMs);
+    cJSON_Delete(root);
+    return ok;
 }
 
-static void read_manifest(const char *json_path, size_t *arena)
+// Genau die Rechenschritte, aus denen die Modelle bestehen
+bool register_ops()
 {
-    size_t len = 0;
-    char *txt = (char *)read_file(json_path, &len);
-    if (!txt) { ESP_LOGW(TAG, "%s fehlt, nehme Standardwerte", json_path); return; }
-    cJSON *j = cJSON_Parse(txt);
-    free(txt);
-    if (!j) { ESP_LOGW(TAG, "%s ist kein gueltiges JSON", json_path); return; }
-    const cJSON *ww = cJSON_GetObjectItemCaseSensitive(j, "wake_word");
-    if (cJSON_IsString(ww)) snprintf(s_name, sizeof(s_name), "%s", ww->valuestring);
-    const cJSON *m = cJSON_GetObjectItemCaseSensitive(j, "micro");
-    if (m) {
-        const cJSON *v = cJSON_GetObjectItemCaseSensitive(m, "probability_cutoff");
-        if (cJSON_IsNumber(v)) s_cutoff = (uint8_t)(v->valuedouble * 255.0 + 0.5);
-        v = cJSON_GetObjectItemCaseSensitive(m, "sliding_window_size");
-        if (cJSON_IsNumber(v)) s_window = v->valueint;
-        v = cJSON_GetObjectItemCaseSensitive(m, "tensor_arena_size");
-        if (cJSON_IsNumber(v)) *arena = v->valueint;
-    }
-    if (s_window < 1) s_window = 1;
-    if (s_window > MAX_WINDOW) s_window = MAX_WINDOW;
-    cJSON_Delete(j);
+    if (s_ops_ready) return true;
+    s_ops_ready = s_ops.AddVarHandle() == kTfLiteOk && s_ops.AddCallOnce() == kTfLiteOk &&
+                  s_ops.AddReadVariable() == kTfLiteOk && s_ops.AddAssignVariable() == kTfLiteOk &&
+                  s_ops.AddConv2D() == kTfLiteOk && s_ops.AddDepthwiseConv2D() == kTfLiteOk &&
+                  s_ops.AddFullyConnected() == kTfLiteOk && s_ops.AddLogistic() == kTfLiteOk &&
+                  s_ops.AddQuantize() == kTfLiteOk && s_ops.AddReshape() == kTfLiteOk &&
+                  s_ops.AddStridedSlice() == kTfLiteOk && s_ops.AddConcatenation() == kTfLiteOk &&
+                  s_ops.AddSplitV() == kTfLiteOk;
+    return s_ops_ready;
 }
 
-static bool make_interpreter(size_t arena_size)
+// Muss zu den Merkmalen passen, mit denen microWakeWord trainiert
+bool start_frontend()
 {
-    s_arena_size = (arena_size + 15) & ~15;
-    s_arena = (uint8_t *)heap_caps_aligned_alloc(16, s_arena_size, MALLOC_CAP_SPIRAM);
-    if (!s_arena) return false;
-    tflite::MicroAllocator *ma = tflite::MicroAllocator::Create(s_var_arena, VAR_ARENA_SIZE);
-    s_mrv = tflite::MicroResourceVariables::Create(ma, 20);
-    s_interp = new tflite::MicroInterpreter(tflite::GetModel(s_model), s_ops, s_arena, s_arena_size, s_mrv);
-    if (s_interp->AllocateTensors() == kTfLiteOk) return true;
-    delete s_interp;
-    s_interp = NULL;
+    FrontendConfig c;
+    FrontendFillConfigWithDefaults(&c);
+    c.window.size_ms = 30;
+    c.window.step_size_ms = kStepMs;
+    c.filterbank.num_channels = kBands;
+    c.filterbank.lower_band_limit = 125.0f;
+    c.filterbank.upper_band_limit = 7500.0f;
+    c.noise_reduction.smoothing_bits = 10;
+    c.noise_reduction.even_smoothing = 0.025f;
+    c.noise_reduction.odd_smoothing = 0.06f;
+    c.noise_reduction.min_signal_remaining = 0.05f;
+    c.pcan_gain_control.enable_pcan = 1;
+    c.pcan_gain_control.strength = 0.95f;
+    c.pcan_gain_control.offset = 80.0f;
+    c.pcan_gain_control.gain_bits = 21;
+    c.log_scale.enable_log = 1;
+    c.log_scale.scale_shift = 6;
+    return FrontendPopulateState(&c, &s_frontend, kRate);
+}
+
+// Eingang [1, Spektren, 40] als int8, Ausgang eine Wahrscheinlichkeit als uint8
+bool tensors_fit()
+{
+    s_in = s_net->input(0);
+    s_out = s_net->output(0);
+    return s_in && s_out && s_in->type == kTfLiteInt8 && s_in->dims->size == 3 && s_in->dims->data[1] > 0 &&
+           s_in->dims->data[2] == kBands && s_in->params.scale > 0 && s_out->type == kTfLiteUInt8 &&
+           s_out->bytes == 1;
+}
+
+void stop_net()
+{
+    delete s_net;
+    s_net = nullptr;
+    s_vars = nullptr;
+    s_in = s_out = nullptr;
     heap_caps_free(s_arena);
-    s_arena = NULL;
+    heap_caps_free(s_var_arena);
+    s_arena = s_var_arena = nullptr;
+}
+
+// Modell aufbauen. Reicht der Speicher aus der Beschreibung nicht, mit mehr noch einmal.
+bool start_net(const tflite::Model *model)
+{
+    for (size_t size = std::max<size_t>(s_set.arena, 16 * 1024); size <= kMaxArena; size += size / 2) {
+        s_arena = big_alloc(size);
+        s_var_arena = big_alloc(kVariableArena);
+        if (!s_arena || !s_var_arena) break;
+        tflite::MicroAllocator *va = tflite::MicroAllocator::Create(s_var_arena, kVariableArena);
+        s_vars = va ? tflite::MicroResourceVariables::Create(va, kMaxVariables) : nullptr;
+        if (!s_vars) break;
+        s_net = new tflite::MicroInterpreter(model, s_ops, s_arena, size, s_vars);
+        if (s_net->AllocateTensors() == kTfLiteOk) {
+            ESP_LOGI(TAG, "Modell braucht %u von %u Bytes", (unsigned)s_net->arena_used_bytes(), (unsigned)size);
+            if (tensors_fit()) return true;
+            break;
+        }
+        stop_net();
+    }
+    stop_net();
     return false;
 }
 
-extern "C" bool mww_load(const char *tflite_path, const char *json_path)
+bool start(const uint8_t *data, size_t size, const char *json)
 {
-    size_t len = 0, arena = 30000;
-    s_model = read_file(tflite_path, &len);
-    if (!s_model) { ESP_LOGI(TAG, "kein eigenes Modell (%s)", tflite_path); return false; }
-    read_manifest(json_path, &arena);
-    if (tflite::GetModel(s_model)->version() != TFLITE_SCHEMA_VERSION) {
-        ESP_LOGE(TAG, "Modell hat falsches Format");
+    if (!parse_settings(json, &s_set)) {
+        ESP_LOGE(TAG, "Beschreibung (.json) passt nicht");
         return false;
     }
-    if (!register_ops()) { ESP_LOGE(TAG, "Operationen nicht registriert"); return false; }
-    s_var_arena = (uint8_t *)heap_caps_aligned_alloc(16, VAR_ARENA_SIZE, MALLOC_CAP_SPIRAM);
-    if (!s_var_arena) return false;
-    // Arena-Groesse aus der Beschreibung, notfalls mehr (je nach Bibliotheksversion)
-    if (!make_interpreter(arena) && !make_interpreter(arena * 3 / 2) && !make_interpreter(arena * 2)) {
-        ESP_LOGE(TAG, "Modell passt nicht in den Speicher");
+    flatbuffers::Verifier check(data, size);
+    if (!tflite::VerifyModelBuffer(check)) {
+        ESP_LOGE(TAG, "Kein TFLite-Modell");
         return false;
     }
-    TfLiteTensor *in = s_interp->input(0), *out = s_interp->output(0);
-    if (in->dims->size != 3 || in->dims->data[2] != FEATURES || in->type != kTfLiteInt8 ||
-        out->type != kTfLiteUInt8) {
-        ESP_LOGE(TAG, "Modell hat unerwartete Ein- oder Ausgaenge");
+    const tflite::Model *model = tflite::GetModel(data);
+    if (model->version() != TFLITE_SCHEMA_VERSION || !register_ops() || !start_net(model)) {
+        ESP_LOGE(TAG, "Modell laesst sich nicht starten");
         return false;
     }
-    // Merkmal-Erzeugung wie beim Training (ESPHome preprocessor_settings.h)
-    FrontendFillConfigWithDefaults(&s_fcfg);
-    s_fcfg.window.size_ms = 30;
-    s_fcfg.window.step_size_ms = 10;
-    s_fcfg.filterbank.num_channels = FEATURES;
-    s_fcfg.filterbank.lower_band_limit = 125.0f;
-    s_fcfg.filterbank.upper_band_limit = 7500.0f;
-    s_fcfg.noise_reduction.smoothing_bits = 10;
-    s_fcfg.noise_reduction.even_smoothing = 0.025f;
-    s_fcfg.noise_reduction.odd_smoothing = 0.06f;
-    s_fcfg.noise_reduction.min_signal_remaining = 0.05f;
-    s_fcfg.pcan_gain_control.enable_pcan = 1;
-    s_fcfg.pcan_gain_control.strength = 0.95f;
-    s_fcfg.pcan_gain_control.offset = 80.0f;
-    s_fcfg.pcan_gain_control.gain_bits = 21;
-    s_fcfg.log_scale.enable_log = 1;
-    s_fcfg.log_scale.scale_shift = 6;
-    if (!FrontendPopulateState(&s_fcfg, &s_fstate, 16000)) { ESP_LOGE(TAG, "Frontend-Fehler"); return false; }
+    if (!start_frontend()) {
+        ESP_LOGE(TAG, "Kein Speicher fuer das Frontend");
+        stop_net();
+        return false;
+    }
+    s_frames_per_run = s_in->dims->data[1];
+    s_sum_needed = (int)std::lround(s_set.cutoff * 255.0f * s_set.window);
     mww_reset();
-    s_ready = true;
-    ESP_LOGI(TAG, "Wake Word \"%s\" geladen (%u Bytes, Schwelle %.2f, Fenster %d, Arena %u)",
-             s_name, (unsigned)len, s_cutoff / 255.0f, s_window, (unsigned)s_arena_size);
+    ESP_LOGI(TAG, "\"%s\", Schwelle %.2f", s_set.name, s_set.cutoff);
     return true;
 }
 
-extern "C" void mww_reset(void)
+void put_frame(const uint16_t *bands)
 {
-    memset(s_probs, 0, sizeof(s_probs));
-    s_ignore = -WARMUP_SLICES;
+    const float factor = kFeatureScale / s_in->params.scale;
+    int8_t *dst = s_in->data.int8 + s_frames * kBands;
+    for (int i = 0; i < kBands; i++) {
+        long v = std::lround(bands[i] * factor) + s_in->params.zero_point;
+        dst[i] = (int8_t)std::clamp(v, -128L, 127L);
+    }
+    s_frames++;
 }
 
-extern "C" const char *mww_name(void) { return s_name; }
-
-// Ein Merkmalsvektor (10 ms) ins Modell. true = erkannt
-static bool infer(const uint16_t *values)
+// Ein Ergebnis aufnehmen. true, wenn der Mittelwert ueber das Fenster die Schwelle erreicht.
+bool rate_result(int value)
 {
-    TfLiteTensor *in = s_interp->input(0);
-    int stride = in->dims->data[1];
-    int8_t *dst = tflite::GetTensorData<int8_t>(in) + FEATURES * s_stride_step;
-    for (int i = 0; i < FEATURES; i++) {
-        // wie ESPHome: (Wert / 25.6 / 26.0) * 256 - 128, in Ganzzahlen
-        int32_t v = ((int32_t)values[i] * 256 + 333) / 666 - 128;
-        dst[i] = (int8_t)(v < -128 ? -128 : v > 127 ? 127 : v);
+    if (s_warmup > 0) {
+        s_warmup--;
+        return false;
     }
-    bool fresh = false;
-    if (++s_stride_step >= stride) {
-        s_stride_step = 0;
-        if (s_interp->Invoke() != kTfLiteOk) return false;
-        s_prob_idx = (s_prob_idx + 1) % s_window;
-        s_probs[s_prob_idx] = s_interp->output(0)->data.uint8[0];
-        fresh = true;
-    }
-    // Abkuehlen: erst zaehlen, wenn die Wahrscheinlichkeit wieder unter der Schwelle war
-    if (s_probs[s_prob_idx] < s_cutoff && s_ignore < 0) s_ignore++;
-    if (!fresh || s_ignore < 0) return false;
-    uint32_t sum = 0;
-    for (int i = 0; i < s_window; i++) sum += s_probs[i];
-    if (sum > (uint32_t)s_cutoff * s_window) {
-        ESP_LOGI(TAG, "erkannt (Mittel %.2f)", sum / (255.0f * s_window));
-        mww_reset();
-        return true;
-    }
-    return false;
+    s_sum += value - s_history[s_pos];
+    s_history[s_pos] = value;
+    s_pos = (s_pos + 1) % s_set.window;
+    return s_sum > s_sum_needed;
 }
 
-extern "C" bool mww_feed(const int16_t *samples, size_t n)
+}  // namespace
+
+bool mww_load(const char *tflite_path, const char *json_path)
 {
-    if (!s_ready) return false;
+    size_t model_size = 0, json_size = 0;
+    uint8_t *model = read_file(tflite_path, kMaxModel, &model_size);
+    uint8_t *json = read_file(json_path, 8 * 1024, &json_size);
+    bool ok = model && json && start(model, model_size, (const char *)json);
+    heap_caps_free(json);
+    if (!ok) heap_caps_free(model);   // sonst liest der Interpreter weiter daraus
+    return ok;
+}
+
+bool mww_load_builtin(void)
+{
+    // Aus dem Flash in den PSRAM: schneller und richtig ausgerichtet
+    size_t size = builtin_model_end - builtin_model;
+    uint8_t *model = big_alloc(size);
+    if (!model) return false;
+    memcpy(model, builtin_model, size);
+    bool ok = start(model, size, builtin_json);
+    if (!ok) heap_caps_free(model);
+    return ok;
+}
+
+bool mww_feed(const int16_t *samples, size_t n)
+{
+    if (!s_net) return false;
     bool hit = false;
     while (n > 0) {
-        size_t read = 0;
-        FrontendOutput o = FrontendProcessSamples(&s_fstate, samples, n, &read);
-        if (read == 0) break;
-        samples += read;
-        n -= read;
-        if (o.size == FEATURES && infer(o.values)) hit = true;
+        size_t used = 0;
+        FrontendOutput out = FrontendProcessSamples(&s_frontend, samples, n, &used);
+        samples += used;
+        n -= used;
+        if (out.size != kBands) continue;   // noch kein ganzes Fenster beisammen
+        put_frame(out.values);
+        if (s_frames < s_frames_per_run) continue;
+        s_frames = 0;
+        if (s_net->Invoke() != kTfLiteOk) {
+            ESP_LOGE(TAG, "Modell bricht ab");
+            return false;
+        }
+        if (rate_result(s_out->data.uint8[0])) hit = true;
     }
+    if (hit) mww_reset();   // dasselbe Wort nicht zweimal melden
     return hit;
 }
+
+void mww_reset(void)
+{
+    if (!s_net) return;
+    FrontendReset(&s_frontend);
+    s_vars->ResetAll();
+    s_frames = 0;
+    std::fill(std::begin(s_history), std::end(s_history), 0);
+    s_pos = s_sum = 0;
+    s_warmup = kWarmupMs / (kStepMs * s_frames_per_run);
+}
+
+const char *mww_name(void) { return s_set.name; }

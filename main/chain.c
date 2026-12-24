@@ -597,7 +597,7 @@ static void session(void)
     while (!s_stop && esp_timer_get_time() - t_start < 180000000LL) {
         listen_t l = listen_for(answered ? FOLLOWUP_MS : FIRST_SPEECH_MS, answered);
         if (l != L_SPOKE) {
-            if (l == L_TIMEOUT) audio_tone(TONE_CLOSE);   // nichts gehoert, ab jetzt wieder "Hallo ESP"
+            if (l == L_TIMEOUT) audio_tone(TONE_CLOSE);   // nichts gehoert, ab jetzt wieder das Wake Word
             break;
         }
         set_state(RT_THINKING, NULL);

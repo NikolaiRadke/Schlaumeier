@@ -106,6 +106,6 @@ int main(){
   return 0;
 }
 int64_t fake_now = 0;
-const char *wake_word_name(void){ return "Hallo ESP"; }
+const char *wake_word_name(void){ return "Schlaumeier"; }
 void vTaskDelay(int t){}
 bool storage_write_bin(const char *n, const void *d, size_t l){ return true; }
