@@ -30,12 +30,16 @@
   header button.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.7); }
   header select { width: auto; padding: 6px 10px; border: 0; border-radius: 999px; }
   header select.changed { outline: 3px solid var(--sun); }
-  nav.tabs { max-width: 1040px; margin: 0 auto; padding: 10px 10px 0; display: flex; gap: 2px; flex-wrap: wrap; }
+  nav.tabs { margin: 0 0 0 max(0px, calc((100% - 1040px) / 2)); padding: 10px 10px 0; display: flex; gap: 2px; flex-wrap: wrap; }
   nav.tabs button { background: transparent; border: 0; color: #e8f6f3; border-radius: 14px 14px 0 0; padding: 9px 7px 10px; font-size: 14px; font-weight: 700;
                     position: relative; }
   nav.tabs button:hover { background: rgba(255,255,255,.14); }
   nav.tabs button.active { background: var(--bg); color: var(--accent-dark); }
   nav.tabs button .ico { margin-right: 4px; }
+  /* Mehrzeilig sitzt ein Karteireiter in der Luft: dann runde Knoepfe */
+  nav.tabs.wrapped { row-gap: 4px; padding-bottom: 10px; }
+  nav.tabs.wrapped button { border-radius: 999px; padding-top: 6px; padding-bottom: 6px; }
+  nav.tabs.wrapped button.has-changes::after { top: 1px; right: 1px; }
   nav.tabs button.has-changes::after { content: ""; position: absolute; top: 7px; right: 6px; width: 9px; height: 9px; border-radius: 50%;
                     background: var(--coral); box-shadow: 0 0 0 2px #fff; }
   main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 22px 20px 90px; }
@@ -1358,6 +1362,11 @@ function showTab(id, remember = true) {
   updateSavebar();
 }
 document.querySelectorAll("#tabs button").forEach(b => (b.onclick = () => showTab(b.dataset.tab)));
+// Bricht das Menue um (schmales Fenster, lange Sprache)? Die Breite der Knoepfe bleibt gleich, sonst wuerde es flackern.
+new ResizeObserver(() => {
+  const nav = $("tabs"), b = nav.children;
+  nav.classList.toggle("wrapped", b[b.length - 1].offsetTop > b[0].offsetTop + 4);
+}).observe($("tabs"));
 showTab("start", false);   // ohne Geraet zuerst: aufspielen oder verbinden
 document.addEventListener("input", updateDirty);
 document.addEventListener("change", updateDirty);
