@@ -2,4 +2,11 @@
 
 ## 2026
 
+* **24.12.2026** 0.9.5: Shows real tables with columns, for example for the football skill and the new timetable skill. You can upload skills on the setup page.
+* **24.12.2026** 0.9.4: Understands the shortcuts and the names of your skills more reliably.
+* **24.12.2026** 0.9.3: Shortcuts: say just "Shopping list", "Gallery", "Skills" or "Status" and it shows it silently. If it hears no question, it beeps and stops listening.
+* **23.12.2026** 0.9.2: Finds connections from door to door ("How do I get to the zoo?"), starting at your home address.
+* **23.12.2026** Version numbers, starting with 0.9.1. The setup page tells you when there is new firmware.
+* **23.12.2026** Plays audio stories and music from an optional SD card. You load the MP3s onto it on the setup page.
+* **23.12.2026** Ready-made firmware, installed straight from the setup page. Parental controls, a password for the setup page and a factory reset.
 * **22.12.2026** First public version. Have fun with Schlaumeier.

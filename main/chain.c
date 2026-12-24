@@ -26,6 +26,8 @@
 #include "usage.h"
 #include "memory.h"
 #include "tools.h"
+#include "shortcut.h"
+#include "mp3.h"
 #include "ui.h"
 #include "realtime.h"
 #include "chain.h"
@@ -174,12 +176,20 @@ static void wav_header(uint8_t *h, int samples, int rate)
 static char *transcribe(void)
 {
     static const char B[] = "----schlaumeierGrenze7d1";
-    char pre[512], post[64];
-    int pl = snprintf(pre, sizeof(pre),
+    enum { PRE = 5120, HEAD = 200 };       // HEAD: Platz fuer den Kopf der Datei am Ende
+    char post[64];
+    char *pre = heap_caps_malloc(PRE, MALLOC_CAP_SPIRAM);
+    char (*hints)[64] = heap_caps_calloc(SHORTCUT_HINTS, 64, MALLOC_CAP_SPIRAM);
+    if (!pre || !hints) { free(pre); free(hints); http_error(0, NULL); return NULL; }
+    int pl = snprintf(pre, PRE,
         "--%s\r\nContent-Disposition: form-data; name=\"model\"\r\n\r\n" STT_MODEL "\r\n"
-        "--%s\r\nContent-Disposition: form-data; name=\"language\"\r\n\r\n%s\r\n"
-        "--%s\r\nContent-Disposition: form-data; name=\"file\"; filename=\"frage.wav\"\r\n"
-        "Content-Type: audio/wav\r\n\r\n", B, B, lang_code(), B);
+        "--%s\r\nContent-Disposition: form-data; name=\"language\"\r\n\r\n%s\r\n", B, B, lang_code());
+    int nh = shortcut_hints(hints, SHORTCUT_HINTS);
+    for (int i = 0; i < nh && pl + 160 + HEAD < PRE; i++)
+        pl += snprintf(pre + pl, PRE - pl, "--%s\r\nContent-Disposition: form-data; name=\"context_bias\"\r\n\r\n%s\r\n", B, hints[i]);
+    free(hints);
+    pl += snprintf(pre + pl, PRE - pl, "--%s\r\nContent-Disposition: form-data; name=\"file\"; filename=\"frage.wav\"\r\n"
+        "Content-Type: audio/wav\r\n\r\n", B);
     int ql = snprintf(post, sizeof(post), "\r\n--%s--\r\n", B);
     uint8_t wh[44];
     wav_header(wh, s_rec_n, 16000);
@@ -187,8 +197,9 @@ static char *transcribe(void)
     char ctype[80];
     snprintf(ctype, sizeof(ctype), "multipart/form-data; boundary=%s", B);
     esp_http_client_handle_t h = open_post("https://api.mistral.ai/v1/audio/transcriptions", ctype, total);
-    if (!h) { http_error(0, NULL); return NULL; }
+    if (!h) { free(pre); http_error(0, NULL); return NULL; }
     bool ok = esp_http_client_write(h, pre, pl) == pl && esp_http_client_write(h, (char *)wh, 44) == 44;
+    free(pre);
     const char *p = (const char *)s_rec;
     int left = s_rec_n * 2;
     while (ok && left > 0) {
@@ -282,7 +293,7 @@ static char *chat(const char *question, bool *end_session)
                 const cJSON *id = cJSON_GetObjectItemCaseSensitive(c, "id");
                 if (!cJSON_IsString(nm)) continue;
                 char *args = cJSON_IsString(ar) ? strdup(ar->valuestring) : (ar ? cJSON_PrintUnformatted(ar) : strdup("{}"));
-                ESP_LOGI(TAG, "Werkzeug: %s %s", nm->valuestring, args ? args : "");
+                ESP_LOGI(TAG, "Werkzeug: %s %s", nm->valuestring, args && !strstr(args, "heimatadresse") ? args : "");
                 bool end = false, widget = false;
                 char *res = tools_execute(nm->valuestring, args ? args : "{}", &end, &widget);
                 free(args);
@@ -297,6 +308,8 @@ static char *chat(const char *question, bool *end_session)
                 cJSON_AddItemToArray(msgs, tm);
             }
             cJSON_Delete(j);
+            if (tools_no_question() || shortcut_pending()) break;
+            if (mp3_wanted()) break;       // gleich spielt das MP3, mehr Antwort braucht es nicht
             continue;
         }
         const cJSON *content = cJSON_GetObjectItemCaseSensitive(msg, "content");
@@ -577,17 +590,27 @@ static void session(void)
 {
     bool answered = false, end_after = false;
     int64_t t_start = esp_timer_get_time();
+    tools_session_begin();
+    shortcut_set(SC_NONE);
     wake_set_streaming(true);
     set_state(RT_LISTENING, LISTEN_TXT);
     while (!s_stop && esp_timer_get_time() - t_start < 180000000LL) {
         listen_t l = listen_for(answered ? FOLLOWUP_MS : FIRST_SPEECH_MS, answered);
         if (l != L_SPOKE) {
-            if (l == L_TIMEOUT && answered) audio_tone(TONE_CLOSE);   // Fenster zu
+            if (l == L_TIMEOUT) audio_tone(TONE_CLOSE);   // nichts gehoert, ab jetzt wieder "Hallo ESP"
             break;
         }
         set_state(RT_THINKING, NULL);
         char *q = transcribe();
         if (s_stop) { free(q); break; }
+        shortcut_t sc = shortcut_match(q);
+        if (sc) {                         // "Einkaufsliste": gleich anzeigen, ohne Antwort
+            ESP_LOGI(TAG, "Kurzbefehl: %s", q);
+            shortcut_set(sc);
+            s_user_end = true;
+            free(q);
+            break;
+        }
         int v = rt_judge_transcript(q);
         if (v == 2) {                     // Verabschiedung
             ESP_LOGI(TAG, "Verabschiedung: %s", q);
@@ -597,11 +620,10 @@ static void session(void)
             break;
         }
         if (v == 1) {                     // Geraeusch, Fuellwort
-            ESP_LOGI(TAG, "ignoriert: %s", q ? q : "(nichts)");
+            ESP_LOGI(TAG, "keine Frage erkannt: %s", q ? q : "(nichts)");
+            audio_tone(TONE_CLOSE);
             free(q);
-            if (!answered) { set_state(RT_LISTENING, LISTEN_TXT); t_start = esp_timer_get_time(); }
-            else set_state(RT_FOLLOWUP, "bereit");
-            continue;
+            break;
         }
         ESP_LOGI(TAG, "Du: %s", q);
         memory_add('U', q);
@@ -614,6 +636,9 @@ static void session(void)
         free(q);
         if (end) end_after = true;
         if (s_stop) { free(a); break; }
+        if (shortcut_pending()) { free(a); s_user_end = true; break; }
+        if (tools_no_question()) { free(a); audio_tone(TONE_CLOSE); break; }
+        if (mp3_wanted()) { free(a); memory_add('A', mp3_wanted()); usage_save(); break; }
         if (!a || !a[0]) { free(a); if (s_state != RT_FAILED) fail(T("Mistral hat keine Antwort geliefert.", "Mistral gave no answer.", "Mistral no ha respondido.", "Mistral n’a pas répondu.", "Mistral non ha risposto.")); break; }
         ESP_LOGI(TAG, "Schlaumeier: %s", a);
         memory_add('A', a);

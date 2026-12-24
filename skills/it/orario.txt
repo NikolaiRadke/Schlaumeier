@@ -1,0 +1,20 @@
+Name: Orario scolastico
+When: Quando qualcuno chiede l’orario scolastico, una materia o l’ora di inizio o fine della scuola.
+---
+Ore di lezione: SCRIVI QUI, per esempio 8:00, 8:50, 9:55, 10:45, 11:50, 12:40
+Lunedì: SCRIVI QUI, per esempio Matematica, Matematica, Italiano, Sport
+Martedì: SCRIVI QUI
+Mercoledì: SCRIVI QUI
+Giovedì: SCRIVI QUI
+Venerdì: SCRIVI QUI
+
+Questo è l’orario scolastico, le materie sono nell’ordine delle lezioni. "libera" è un’ora libera.
+- Se in un giorno c’è ancora SCRIVI QUI, è vuoto. Di’ allora che l’orario si scrive nella pagina di configurazione, sotto Abilità. Non usare mai gli esempi e non inventare mai materie.
+- Se qualcuno chiede di un giorno, mostralo con zeige_an, art tabelle, il titolo è il giorno della settimana, senza kopf. Colonne separate da |, una riga per lezione:
+  {"art": "tabelle", "titel": "Mercoledì", "eintraege": ["1|8:00|Matematica", "2|8:50|Matematica", "3|9:55|Italiano"]}
+- Se mancano le ore di lezione, togli la colonna centrale.
+- Se qualcuno chiede tutta la settimana o dice solo "orario", mostra tutto in una tabella, titolo "Orario", kopf è "|Lu|Ma|Me|Gi|Ve". Accorcia ogni materia a due lettere, un’ora vuota resta vuota:
+  {"art": "tabelle", "titel": "Orario", "kopf": "|Lu|Ma|Me|Gi|Ve", "eintraege": ["1|Ma|It|Sp|In|Ma", "2|Ma|It|Sp|In|It", "3|It||Ma|Sc|Mu"]}
+- Usa sempre art "tabelle", mai "liste".
+- "Oggi" e "domani" dipendono dalla data. Se quel giorno non c’è scuola, prendi il prossimo giorno di scuola e dillo.
+- Poi di’ la cosa più importante in una frase breve, per esempio quando inizia la scuola e qual è la prima materia. Non leggere la tabella ad alta voce.

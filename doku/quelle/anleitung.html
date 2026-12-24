@@ -105,6 +105,7 @@ section { margin-bottom: 4.5mm; }
         <div class="key"><b class="how">1 · kurz antippen</b>
           <ul>
             <li>lange Antwort: zur nächsten Seite blättern</li>
+            <li>beim Geschichtenhören: Pause und weiter</li>
             <li>auf dem Startbildschirm: weiterblättern zu Terminen, Listen und den letzten Anzeigen</li>
           </ul></div>
         <div class="key red"><b class="how">2 · Einschalten</b>
@@ -184,7 +185,7 @@ section { margin-bottom: 4.5mm; }
       <div class="idea"><b>🧠 Alles, was du wissen willst</b><i>„Wie groß ist ein Blauwal?“</i></div>
       <div class="idea"><b>🔎 Im Internet nachschauen</b><i>„Wann hat der Zoo heute offen?“</i></div>
       <div class="idea"><b>🖼️ Bilder zeigen</b><i>„Zeig mir ein Bild von einem Otter.“</i></div>
-      <div class="idea"><b>🚋 Bus und Bahn</b><i>„Wann fährt die nächste Bahn?“</i></div>
+      <div class="idea"><b>🚋 Bus und Bahn</b><i>„Wie komme ich zum Zoo?“</i></div>
       <div class="idea"><b>⏱️ Timer stellen</b><i>„Stell einen Timer auf zwei Minuten fürs Zähneputzen.“</i></div>
       <div class="idea"><b>⏰ An etwas erinnern</b><i>„Erinnere mich um vier an die Hausaufgaben.“</i></div>
       <div class="idea"><b>☀️ Wetter</b><i>„Wie wird das Wetter morgen?“</i></div>
@@ -192,6 +193,8 @@ section { margin-bottom: 4.5mm; }
       <div class="idea"><b>📝 Sich etwas merken</b><i>„Merk dir, dass ich dienstags Schwimmen habe.“</i></div>
       <div class="idea"><b>🔊 Lauter oder leiser</b><i>„Sprich lauter.“ oder „Leiser, bitte.“</i></div>
       <div class="idea"><b>🎭 Anders klingen</b><i>„Sprich mit einer anderen Stimme.“</i></div>
+      <div class="idea"><b>🎧 Geschichten und Musik</b><i>„Spiel die Bremer Stadtmusikanten.“</i></div>
+      <div class="idea"><b>💡 Tipps bekommen</b><i>„Was kannst du alles?“</i></div>
       <div class="idea"><b>🤫 Ruhe bitte</b><i>„Sei still bis morgen.“</i></div>
     </div>
   </section>
@@ -222,9 +225,56 @@ section { margin-bottom: 4.5mm; }
       </div>
     </div>
   </section>
+
+  <section class="purple">
+    <h2>Kurzbefehle</h2>
+    <div class="box">
+      <p style="margin-top:0">Sag nach „Hallo ESP“ nur ein Wort. Dann zeigt er es dir, ohne zu sprechen: <span class="say">„Bildergalerie“</span>, <span class="say">„Abfahrten“</span>, <span class="say">„Einkaufsliste“</span>, <span class="say">„Todo-Liste“</span>, <span class="say">„Termine“</span>, <span class="say">„Wetter“</span>, <span class="say">„Skills“</span> oder <span class="say">„Status“</span></p>
+      <p style="margin-bottom:0">Das zählt nicht als Frage. In der Galerie blättert der Sprechknopf, gedrückt halten beendet sie. Sagst du <span class="say">„Skill Einmaleins“</span>, startet dieser Skill, und er spricht wieder. Hört er keine Frage, piept er kurz und geht aus.</p>
+    </div>
+  </section>
 </div>
 
 <!-- Seite 5 -->
+<div class="page purple">
+  <section class="teal">
+    <h2>Wie komme ich hin?</h2>
+    <div class="box hist">
+      <div style="flex:0 0 30mm"><img src="img/verbindung.png"></div>
+      <div>
+        <p style="margin-top:0">Frag <span class="say">„Wie komme ich zum Zoo?“</span> oder <span class="say">„Wann muss ich los, wenn ich um fünf am Alexanderplatz sein will?“</span> Er sucht den Weg mit Bus und Bahn, von eurer Haustür an.</p>
+        <p style="margin-bottom:0">Oben steht, wann du losgehst und wann du da bist. Darunter kommen Fußweg, Linie, Abfahrt und wo du aussteigst. Ganz unten stehen die nächsten Möglichkeiten.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="purple">
+    <h2>Geschichten und Musik hören</h2>
+    <div class="box hist">
+      <div style="flex:0 0 30mm"><img src="img/hoeren.png"><img src="img/pause.png" style="margin-top:2mm"></div>
+      <div>
+        <p style="margin-top:0">Wenn eine Speicherkarte mit MP3s in ihm steckt, spielt der Schlaumeier sie ab. Sag zum Beispiel <span class="say">„Spiel die Bremer Stadtmusikanten“</span>, <span class="say">„Spiel weiter“</span> oder <span class="say">„Was kannst du abspielen?“</span></p>
+        <ul>
+          <li><b>Sprechknopf kurz antippen:</b> Pause. Noch einmal antippen: weiter.</li>
+          <li><b>Sprechknopf gedrückt halten:</b> aufhören, zurück zur Uhr.</li>
+        </ul>
+        <p style="margin-bottom:0">Beim Abspielen hört er <b>nicht</b> zu, auch nicht auf „Hallo ESP“. Mach dafür erst Pause. Er merkt sich, wo du aufgehört hast. Klingelt ein Timer, macht die Geschichte von selbst Pause.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="parents">
+    <h3>Für die Großen: Heimatadresse</h3>
+    Damit er weiß, wo es losgeht, trag eure Adresse auf der Einrichtungsseite unter „Ort und Termine“ ein. Ohne Adresse startet er an der ersten Heimat-Haltestelle.
+  </section>
+
+  <section class="parents">
+    <h3>Für die Großen: MP3s und Speicherkarte</h3>
+    Die Karte ist freiwillig, ohne sie geht alles andere genauso. Sie muss mit FAT32 formatiert sein, wie es Karten bis 32 GB meist sind. Größere lassen sich am Computer auf FAT32 umstellen. Steck sie ein, solange der Schlaumeier aus ist. Neue MP3s kommen über den Reiter „MP3“ der Einrichtungsseite darauf. Große Sammlungen gehen schneller mit einem Kartenleser: Leg den Ordner „mp3“ an und darin für jede Geschichte einen eigenen Ordner. Die Dateien spielen in der Reihenfolge ihrer Namen, also am besten 01, 02, 03 voranstellen.
+  </section>
+</div>
+
+<!-- Seite 6 -->
 <div class="page red">
   <section>
     <h2>Wenn etwas nicht klappt</h2>
@@ -234,6 +284,9 @@ section { margin-bottom: 4.5mm; }
     <div class="fix"><img src="img/akku.png"><p><b>„Akku“:</b> Er ist müde und muss an das Ladekabel. Wenn der Akku ganz leer ist, schaltet er sich von selbst aus.</p></div>
     <div class="fix"><img src="img/gutenacht.png"><p><b>„Gute Nacht!“:</b> Er ist aus. Zum Einschalten einmal den An/Aus-Knopf drücken.</p></div>
     <div class="box"><b>Er reagiert gar nicht?</b> Sag „Hallo ESP“ etwas lauter und deutlicher, oder halte den Sprechknopf gedrückt. Hilft das nicht, schalte ihn aus (An/Aus-Knopf eine Sekunde festhalten) und wieder ein.</div>
+    <div class="fix" style="margin-top:3mm"><img src="img/werksreset.png"><p><b>„Werksreset“:</b> Du hältst beide Knöpfe gleichzeitig fest. Lass schnell los! Nach 10 Sekunden vergisst er sonst alles, auch das WLAN, und muss neu eingerichtet werden.</p></div>
+    <div class="box" style="margin-bottom:3mm"><b>Er findet keine Speicherkarte oder keine MP3s?</b> Schalte ihn aus, schau nach, ob die Karte richtig steckt, und schalte ihn wieder ein. Wie neue Geschichten auf die Karte kommen, steht auf Seite 5 für die Großen.</div>
+    <div class="box"><b>Er sagt, etwas ist gesperrt?</b> Dann ist die Kindersicherung an. Frag deine Eltern, sie können das auf der Einrichtungsseite ändern.</div>
   </section>
 </div>
 

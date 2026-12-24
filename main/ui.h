@@ -48,6 +48,32 @@ typedef struct {
     dep_row_t r[DEP_ROWS];
 } dep_board_t;
 
+// Verbindung von Tuer zu Tuer
+#define ROUTE_LEGS 8
+#define ROUTE_TRIPS 3
+typedef struct {
+    char line[10];          // leer = zu Fuss
+    char from[48], to[48];  // Haltestellen
+    char dest[48];          // Richtung
+    char track[8];          // Gleis, sonst leer
+    time_t dep, arr;        // mit Verspaetung
+    int delay;              // Minuten Verspaetung bei der Abfahrt, -1 = keine Echtzeitdaten
+} route_leg_t;
+
+typedef struct {
+    time_t dep, arr;        // Aufbruch und Ankunft
+    int n;                  // Teilstrecken; kurze Wege zwischen Bahnsteigen fehlen
+    int transfers;
+    route_leg_t leg[ROUTE_LEGS];
+} route_trip_t;
+
+typedef struct {
+    char from[48], to[48];
+    bool arrive;            // Ankunftszeit vorgegeben: spaeteste Abfahrt zuerst
+    int n;
+    route_trip_t trip[ROUTE_TRIPS];
+} route_t;
+
 void ui_init(void);
 void ui_boot(const char *msg);
 void ui_idle(void);
@@ -59,6 +85,8 @@ int ui_home_index(void);            // gezeigte Seite, -1 = keine
 bool ui_show_sheet(ui_sheet_t kind);   // auf Zuruf: erste Seite davon; false, wenn leer
 bool ui_is_idle(void);     // zeigt gerade den Startbildschirm
 void ui_sleep(void);
+void ui_reset_countdown(int s);   // Werksreset: beide Tasten gehalten, noch s Sekunden
+void ui_reset_running(void);      // Werksreset laeuft
 void ui_low_battery(int pct);   // Warnung: Akku fast leer       // "Gute Nacht"-Bild vor dem Ausschalten
 void ui_wait_shown(int timeout_ms);                        // Ruhebildschirm (Uhr, Liste, Verbrauch)
 void ui_face(face_t f, const char *status);
@@ -77,10 +105,16 @@ void ui_show_picture(const uint8_t *frame, bool idle);   // fertiges Bild (EPD_B
 bool ui_frame_active(void);      // der Bilderrahmen zeigt gerade ein Bild
 void ui_show_number(const char *title, const char *number, const char *unit, const char *text);
 void ui_show_list(const char *title, const char **items, int n);
+#define TABLE_ROWS 13          // samt Kopfzeile; was nicht mehr aufs Display passt, faellt unten weg
+// Tabelle: je Zeile ein Text, Spalten mit | getrennt. head (oder NULL) ist die Kopfzeile.
+// ">" am Anfang hebt eine Zeile hervor, "-" allein ist ein Trennstrich. Hat eine Zeile weniger
+// Spalten als die Tabelle, reicht ihre erste ueber die freien und die letzte steht rechts.
+void ui_show_table(const char *title, const char *head, const char **rows, int n);
 void ui_show_bars(const char *title, const char **labels, const float *values, int n);
 void ui_show_qr(const char *title, const char *content);
 void ui_show_weather(const wx_t *w);
 void ui_show_departures(const dep_board_t *b, int n);   // 1 bis 3 Haltestellen
+void ui_show_route(const route_t *r);   // die erste Verbindung ausfuehrlich, die anderen als Zeiten
 void ui_departures_tick(time_t now);   // jede Sekunde: Minuten der Abfahrtstafel herunterzaehlen
 void dep_format_when(dep_row_t *r, time_t now);   // r->when aus r->t: "jetzt", "3 min", "17:45"
 
@@ -98,6 +132,13 @@ bool ui_answer_last_page(void);  // Antwort steht auf der letzten Seite (oder ha
 void ui_show_timer(const char *name, int remaining_s, int total_s);
 void ui_show_alarm(const char *title, const char *text);
 void ui_show_usage(void);
+#define STATUS_ROWS 10
+typedef struct { const char *name, *value; } status_row_t;
+void ui_show_status(const char *version, const status_row_t *r, int n);   // Kurzbefehl "Status"
+// MP3-Spieler: Geschichte, Stueck n von total, Spielzeit und Fortschritt des Stuecks (Promille)
+void ui_show_player(const char *title, const char *track, int n, int total, int secs, int permille, bool paused);
+bool ui_player_visible(void);
+void ui_upload(void);            // Einrichtungsseite schickt gerade MP3s
 
 // true, solange eine Visualisierung aus dieser Antwort stehen bleiben soll
 bool ui_widget_active(void);

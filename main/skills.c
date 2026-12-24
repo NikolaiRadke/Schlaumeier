@@ -98,6 +98,7 @@ static void parse(char *txt, skill_t *s)
         size_t cap = 0;
         if (!strncasecmp(line, "Name:", 5)) { v = line + 5; dst = s->name; cap = sizeof(s->name); }
         else if (!strncasecmp(line, "Wann:", 5) || !strncasecmp(line, "When:", 5)) { v = line + 5; dst = s->when; cap = sizeof(s->when); }
+        else if (!strcasecmp(line, SKILL_SEARCH_MARK)) { s->body = p; return; }
         else if (line[0] == '#' || !line[0]) { p = next; s->body = next; continue; }
         if (!dst) { s->body = p; return; }   // erste Anweisungszeile
         while (*v == ' ') v++;
@@ -142,6 +143,16 @@ static int read_all(skill_t *out, int max)
     return n;
 }
 
+int skills_names(char names[][64], int max)
+{
+    skill_t *s = heap_caps_calloc(SKILL_MAX, sizeof(skill_t), MALLOC_CAP_SPIRAM);
+    if (!s) return 0;
+    int n = read_all(s, SKILL_MAX);
+    for (int i = 0; i < n && i < max; i++) memcpy(names[i], s[i].name, 64);
+    free(s);
+    return n;
+}
+
 char *skills_summary(void)
 {
     skill_t *s = heap_caps_calloc(SKILL_MAX, sizeof(skill_t), MALLOC_CAP_SPIRAM);
@@ -154,9 +165,11 @@ char *skills_summary(void)
         if (out) {
             o += snprintf(out + o, cap - o, "%s", M(
                 "- Es gibt Skills. Passt ein Skill zur Bitte, rufe zuerst skill mit seinem Namen auf und folge dann seinen Anweisungen, "
-                "bis das Thema erledigt ist. Skills:\n",
+                "bis das Thema erledigt ist. Sagt jemand \"Skill\" und einen Namen (\"Skill Einmaleins\") oder nur den Namen eines Skills, "
+                "auch ungenau, dann rufe sofort skill auf, ohne Ansage oder Rückfrage, und fang gleich damit an. Sagt jemand nur \"Skills\" ohne Namen, rufe kurzbefehl mit skills auf. Skills:\n",
                 "- There are skills. If a skill fits the request, first call skill with its id and then follow its instructions "
-                "until the topic is done. Skills:\n"));
+                "until the topic is done. If someone says \"skill\" and a name (\"Skill times tables\") or just the name of a skill, "
+                "even roughly, call skill right away without announcing it or asking back, and start with it at once. If someone just says \"skills\" without a name, call kurzbefehl with skills. Skills:\n"));
             for (int i = 0; i < n && o < cap - 1; i++)
                 o += snprintf(out + o, cap - o, "  %s (%s): %s\n", s[i].id, s[i].name,
                               s[i].when[0] ? s[i].when : M("bei Bedarf", "when useful"));
@@ -193,6 +206,29 @@ cJSON *skills_tool(void)
     }
     free(s);
     return t;
+}
+
+char *skills_search_order(const char *id)
+{
+    if (!skills_valid_id(id)) return NULL;
+    char path[64];
+    snprintf(path, sizeof(path), SKILL_DIR "/%s.txt", id);
+    char *txt = storage_read(path, NULL);
+    if (!txt) return NULL;
+    if (strlen(txt) > SKILL_FILE_MAX) txt[SKILL_FILE_MAX] = 0;
+    skill_t s = { 0 };
+    parse(txt, &s);
+    const char *b = s.body;
+    while (isspace((unsigned char)*b)) b++;
+    size_t m = strlen(SKILL_SEARCH_MARK);
+    char *out = NULL;
+    if (!strncasecmp(b, SKILL_SEARCH_MARK, m) && (!b[m] || isspace((unsigned char)b[m]))) {
+        b += m;
+        while (isspace((unsigned char)*b)) b++;
+        out = strdup(b);
+    }
+    free(txt);
+    return out;
 }
 
 char *skills_load(const char *id)

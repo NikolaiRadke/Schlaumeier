@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <string.h>
 #include <time.h>
 #include <sys/time.h>
@@ -51,6 +52,17 @@ bool net_wifi_start(const char *ssid, const char *pass, int timeout_ms)
     esp_wifi_set_ps(WIFI_PS_NONE);  // keine Aussetzer beim Audio-Streaming
     EventBits_t b = xEventGroupWaitBits(s_ev, EV_UP, false, true, pdMS_TO_TICKS(timeout_ms));
     return b & EV_UP;
+}
+
+bool net_info(char *ip, int cap, int *rssi)
+{
+    esp_netif_ip_info_t info;
+    wifi_ap_record_t ap;
+    esp_netif_t *n = esp_netif_get_handle_from_ifkey("WIFI_STA_DEF");
+    if (!n || esp_netif_get_ip_info(n, &info) != ESP_OK || !info.ip.addr || esp_wifi_sta_get_ap_info(&ap) != ESP_OK) return false;
+    snprintf(ip, cap, IPSTR, IP2STR(&info.ip));
+    *rssi = ap.rssi;
+    return true;
 }
 
 bool net_wifi_connected(void)

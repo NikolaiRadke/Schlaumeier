@@ -36,6 +36,7 @@ static bool s_widget = false;
 static bool s_screen_idle = false;    // zuletzt gezeichnet: Ruhebildschirm
 static bool s_frame_on = false;       // Ruhebildschirm zeigt gerade ein Bild (Bilderrahmen)
 static int s_home_idx = -1;           // gezeigte Seite hinter dem Startbildschirm, -1 = keine
+static bool s_player_on = false;      // MP3-Spieler ist gerade zu sehen
 static bool s_dep_on = false;         // Abfahrtstafel ist gerade zu sehen
 static volatile uint32_t s_req_seq = 0, s_done_seq = 0;   // fuer ui_wait_shown()
 
@@ -91,6 +92,7 @@ static void begin(void)
     s_home_idx = -1;
     s_ans_on = false;
     s_dep_on = false;
+    s_player_on = false;
 }
 
 // ---- Verlauf der letzten Anzeigen -------------------------------------------------
@@ -198,8 +200,9 @@ static void draw_face(face_t f, int cx, int cy, int s)
             gfx_arc(cx - ex, cy + ey, er, 20, 160, 3, BLACK);
             gfx_arc(cx + ex, cy + ey, er, 20, 160, 3, BLACK);
             gfx_hline(cx - S(12), cy + S(28), S(24), BLACK);
-            gfx_text(&font_title, cx + S(48), cy - S(66), "z", BLACK);
-            gfx_text(&font_text, cx + S(62), cy - S(80), "z", BLACK);
+            // rechts neben dem Kopf, damit sie nicht auf der Umrandung liegen
+            gfx_text(&font_title, cx + S(70) + 5, cy - S(38), "z", BLACK);
+            gfx_text(&font_text, cx + S(70) + 18, cy - S(38) - 15, "z", BLACK);
             break;
         case FACE_THINKING:
             gfx_circle(cx - ex, cy + ey, er, BLACK);
@@ -386,6 +389,13 @@ void ui_error(const char *msg)
     end();
 }
 
+// Mittig, in kleiner Schrift, wenn es sonst ueber den Rand liefe
+static void centered_fit(int y, const char *txt)
+{
+    bool fits = gfx_text_width(&font_text, txt) <= 192;
+    gfx_text_aligned(fits ? &font_text : &font_small, fits ? y : y + 2, txt, ALIGN_CENTER, BLACK);
+}
+
 static void footer_usage(int y)
 {
     const usage_t *u = usage_get();
@@ -393,7 +403,7 @@ static void footer_usage(int y)
     fmt_dollar(cost, sizeof(cost), u->cost_month);
     snprintf(line, sizeof(line), T("Fragen %d/%d  ·  %s", "Questions %d/%d  ·  %s", "Preguntas %d/%d  ·  %s", "Questions %d/%d  ·  %s", "Domande %d/%d  ·  %s"), u->questions_today, g_cfg.tageslimit, cost);
     gfx_hline(6, y - 3, 188, BLACK);
-    gfx_text_aligned(&font_text, y, line, ALIGN_CENTER, BLACK);
+    centered_fit(y, line);
 }
 
 bool ui_is_idle(void) { return s_screen_idle; }
@@ -624,7 +634,7 @@ void ui_idle(void)
         if (tl >= 60) snprintf(buf, sizeof(buf), T("Timer: noch %d Min.", "Timer: %d min left", "Temporizador: %d min", "Minuteur : %d min", "Timer: ancora %d min"), (tl + 59) / 60);
         else if (tl > 0) snprintf(buf, sizeof(buf), "%s", T("Timer: gleich fertig", "Timer: almost done", "Temporizador: ya casi", "Minuteur : presque fini", "Timer: quasi finito"));
         else lang_date(buf, sizeof(buf), t.tm_wday, t.tm_mday, t.tm_mon);
-        gfx_text_aligned(&font_text, 52, buf, ALIGN_CENTER, BLACK);
+        centered_fit(52, buf);
     } else {
         gfx_text_aligned(&font_title, 14, "Schlaumeier", ALIGN_CENTER, BLACK);
     }
@@ -710,6 +720,31 @@ void ui_low_battery(int pct)
     end();
 }
 
+// Werksreset per Tasten: Warnung mit Countdown
+void ui_reset_countdown(int s)
+{
+    s_widget = false;
+    begin();
+    title_bar(T("Werksreset", "Factory reset", "Restablecer", "Réinitialiser", "Ripristino"));
+    gfx_text_box(&font_text, 4, 34, 192, 60, T("Gleich vergesse ich alles: WLAN, Keys, Notizen, Bilder.", "I’m about to forget everything: Wi-Fi, keys, notes, pictures.", "Voy a olvidarlo todo: wifi, claves, notas, imágenes.", "Je vais tout oublier : Wi-Fi, clés, notes, images.", "Sto per dimenticare tutto: Wi-Fi, chiavi, note, immagini."), ALIGN_CENTER, true, BLACK);
+    char num[8];
+    snprintf(num, sizeof(num), "%d", s);
+    gfx_text_aligned(&font_big, 98, num, ALIGN_CENTER, BLACK);
+    gfx_text_box(&font_text, 4, 160, 192, 38, T("Loslassen bricht ab.", "Let go to cancel.", "Suelta para cancelar.", "Relâche pour annuler.", "Lascia per annullare."), ALIGN_CENTER, true, BLACK);
+    end();
+}
+
+void ui_reset_running(void)
+{
+    s_widget = false;
+    begin();
+    s_pending_full = true;
+    title_bar(T("Werksreset", "Factory reset", "Restablecer", "Réinitialiser", "Ripristino"));
+    draw_face(FACE_SLEEPING, 100, 80, 62);
+    gfx_text_box(&font_text, 4, 128, 192, 72, T("Ich vergesse gerade alles. Bitte nicht ausschalten.", "I’m forgetting everything. Please don’t switch me off.", "Lo estoy olvidando todo. No me apagues, por favor.", "J’oublie tout. Ne m’éteins pas, s’il te plaît.", "Sto dimenticando tutto. Non spegnermi, per favore."), ALIGN_CENTER, true, BLACK);
+    end();
+}
+
 // Vor dem Ausschalten: grosses schlafendes Gesicht, bleibt auf dem E-Paper stehen
 void ui_sleep(void)
 {
@@ -718,7 +753,7 @@ void ui_sleep(void)
     s_pending_full = true;
     draw_face(FACE_SLEEPING, 96, 80, 94);
     gfx_text_aligned(&font_title, 150, T("Gute Nacht!", "Good night!", "¡Buenas noches!", "Bonne nuit !", "Buonanotte!"), ALIGN_CENTER, BLACK);
-    gfx_text_aligned(&font_text, 176, T("Einschalten: Power-Taste", "To switch on: power button", "Encender: botón de power", "Allumer : bouton power", "Accendere: tasto power"), ALIGN_CENTER, BLACK);
+    centered_fit(176, T("Einschalten: Power-Taste", "To switch on: power button", "Encender: botón de power", "Allumer : bouton power", "Accendere: tasto power"));
     end();
 }
 
@@ -852,7 +887,6 @@ void ui_show_list(const char *title, const char **items, int n)
     end();
 }
 
-// ---- Abfahrten ----------------------------------------------------------------
 // UTF-8-Text so kuerzen, dass er in maxw Pixel passt (endet dann mit ".")
 static void fit_text(const font_t *f, const char *in, int maxw, char *out, int cap)
 {
@@ -867,6 +901,176 @@ static void fit_text(const font_t *f, const char *in, int maxw, char *out, int c
     }
 }
 
+// ---- Tabelle ------------------------------------------------------------------
+#define TBL_COLS 7
+#define TBL_X    4
+#define TBL_W    (GFX_W - 2 * TBL_X)
+typedef struct { char c[TBL_COLS][40]; int n; bool mark, rule, head, own; } tbl_row_t;   // own: eigene Aufteilung
+
+static void tbl_split(const char *in, tbl_row_t *r)
+{
+    while (*in == ' ') in++;
+    if (*in == '>') { r->mark = true; in++; }
+    if (!strcmp(in, "-") || !strcmp(in, "---")) { r->rule = true; return; }
+    for (;;) {
+        size_t len = strcspn(in, "|");
+        const char *a = in, *b = in + len;
+        while (a < b && *a == ' ') a++;
+        while (b > a && b[-1] == ' ') b--;
+        size_t l = b - a;
+        if (l > sizeof(r->c[0]) - 1) {
+            l = sizeof(r->c[0]) - 1;
+            while (l && ((unsigned char)a[l] & 0xC0) == 0x80) l--;   // UTF-8-Grenze
+        }
+        memcpy(r->c[r->n], a, l);
+        r->c[r->n++][l] = 0;
+        if (!in[len] || r->n == TBL_COLS) return;
+        in += len + 1;
+    }
+}
+
+static bool tbl_numeric(const char *t)
+{
+    return strspn(t, "0123456789.,:+-% ") == strlen(t);
+}
+
+// Die KI schiebt die hervorgehobene Zeile gern nach vorn. Sind die uebrigen Nummern in der
+// ersten Spalte aufsteigend, kommt sie zurueck an ihren Platz.
+static void tbl_sort_mark(tbl_row_t *r, int from, int nr)
+{
+    int to = from, m = -1, last = -1, at = -1;
+    while (to < nr && !r[to].rule && r[to].c[0][0] && strspn(r[to].c[0], "0123456789.") == strlen(r[to].c[0])) to++;
+    for (int i = from; i < to; i++) if (r[i].mark) { if (m >= 0) return; m = i; }
+    if (m < 0) return;
+    for (int i = from; i < to; i++) {
+        if (i == m) continue;
+        int v = atoi(r[i].c[0]);
+        if (v <= last) return;
+        last = v;
+        if (at < 0 && v > atoi(r[m].c[0])) at = i;
+    }
+    if (at < 0) at = to;
+    if (at > m) at--;
+    tbl_row_t *t = heap_caps_malloc(sizeof(*t), MALLOC_CAP_SPIRAM);
+    if (!t) return;
+    *t = r[m];
+    if (at > m) memmove(&r[m], &r[m + 1], (at - m) * sizeof(*r));
+    else memmove(&r[at + 1], &r[at], (m - at) * sizeof(*r));
+    r[at] = *t;
+    free(t);
+}
+
+// Zusatzzeile: die letzte Zelle steht rechts, alles davor zusammen links ("Kiel - Bremen   2:3").
+// Passt das nicht, wird nur diese Zeile kleiner, erst danach wird gekuerzt.
+static void tbl_own_row(const font_t *f, const tbl_row_t *r, int y, int col)
+{
+    char left[180] = "", out[180];
+    const char *right = r->n > 1 ? r->c[r->n - 1] : "";
+    for (int k = 0, n = 0; k < r->n - (r->n > 1); k++)
+        if (r->c[k][0]) n += snprintf(left + n, sizeof(left) - n, "%s%s", n ? " - " : "", r->c[k]);
+    int dy = 0, rw = right[0] ? gfx_text_width(f, right) + 8 : 0;
+    if (f != &font_small && gfx_text_width(f, left) + rw > TBL_W) {
+        dy = f->height - font_small.height;
+        f = &font_small;
+        rw = right[0] ? gfx_text_width(f, right) + 8 : 0;
+    }
+    int max = TBL_W - rw < 40 ? 40 : TBL_W - rw;
+    fit_text(f, left, max, out, sizeof(out));
+    gfx_text(f, TBL_X, y + dy / 2, out, col);
+    fit_text(f, right, TBL_W - 40, out, sizeof(out));
+    gfx_text(f, TBL_X + TBL_W - gfx_text_width(f, out), y + dy / 2, out, col);
+}
+
+void ui_show_table(const char *title, const char *head, const char **rows, int n)
+{
+    tbl_row_t *r = heap_caps_calloc(TABLE_ROWS, sizeof(tbl_row_t), MALLOC_CAP_SPIRAM);
+    if (!r) return;
+    int nr = 0, cols = 1, rules = 0;
+    if (head && head[0]) { tbl_split(head, &r[0]); r[0].head = true; r[0].mark = false; nr = 1; }
+    for (int i = 0; i < n && nr < TABLE_ROWS; i++) tbl_split(rows[i], &r[nr++]);
+    for (int i = 0; i < nr; i++) {
+        if (r[i].n > cols) cols = r[i].n;
+        rules += r[i].rule;
+    }
+    tbl_sort_mark(r, nr && r[0].head ? 1 : 0, nr);
+    // Stehen vorn sonst Nummern, ist eine Zeile mit Text am Anfang keine Tabellenzeile, sondern
+    // eine Zusatzzeile ("Letztes Spiel|Kiel|2:3"): sie bekommt eine eigene Aufteilung.
+    int nums = 0, words = 0;
+    for (int i = 0; i < nr; i++)
+        if (!r[i].head && r[i].n == cols && r[i].c[0][0]) tbl_numeric(r[i].c[0]) ? nums++ : words++;
+    for (int i = 0; i < nr; i++)
+        r[i].own = r[i].n < cols || (cols > 1 && !r[i].head && nums > words && r[i].c[0][0] && !tbl_numeric(r[i].c[0]));
+    // Fehlt davor der Trennstrich, kommt er dazu
+    for (int i = 1; i < nr && nums > words && nr < TABLE_ROWS && !rules; i++) {
+        if (!r[i].own || r[i].n < 2 || r[i - 1].own || r[i - 1].head) continue;
+        memmove(&r[i + 1], &r[i], (nr - i) * sizeof(*r));
+        memset(&r[i], 0, sizeof(*r));
+        r[i].rule = true;
+        nr++; rules++;
+    }
+    bool num[TBL_COLS];
+    int texts = 0;
+    for (int c = 0; c < cols; c++) {
+        bool all = true, any = false;
+        for (int i = 0; i < nr; i++) {
+            if (r[i].head || r[i].own || !r[i].c[c][0]) continue;
+            any = true;
+            if (!tbl_numeric(r[i].c[c])) all = false;
+        }
+        num[c] = any && all;
+        texts += !num[c];
+    }
+    // Grosse Schrift, wenn alles hineinpasst, sonst kleine, sonst die breiteste Spalte kuerzen
+    const font_t *f = &font_text;
+    const int gap = cols > 4 ? 5 : 8;
+    int w[TBL_COLS], sum;
+    for (;;) {
+        sum = gap * (cols - 1);
+        for (int c = 0; c < cols; c++) {
+            w[c] = 0;
+            for (int i = 0; i < nr; i++) {
+                int tw = !r[i].own ? gfx_text_width(f, r[i].c[c]) : 0;
+                if (tw > w[c]) w[c] = tw;
+            }
+            sum += w[c];
+        }
+        int h = 32 + (nr - rules) * f->height + rules * 5 + (r[0].head ? 3 : 0);
+        if (f == &font_small || (sum <= TBL_W && h <= GFX_H)) break;
+        f = &font_small;
+    }
+    while (sum > TBL_W) {
+        int wide = 0;
+        for (int c = 1; c < cols; c++) if (w[c] > w[wide]) wide = c;
+        w[wide]--; sum--;
+    }
+    // Restlichen Platz an die Textspalten, damit die Zahlen rechts buendig stehen
+    for (int c = 0, left = TBL_W - sum, t = texts; c < cols && t; c++)
+        if (!num[c]) { int add = left / t--; w[c] += add; left -= add; }
+
+    begin();
+    title_bar(title && title[0] ? title : T("Tabelle", "Table", "Tabla", "Tableau", "Tabella"));
+    int y = 32;
+    for (int i = 0; i < nr && y + (r[i].rule ? 5 : f->height) <= GFX_H; i++) {
+        if (r[i].rule) { gfx_hline(TBL_X, y + 2, TBL_W, BLACK); y += 5; continue; }
+        int col = r[i].mark ? WHITE : BLACK;
+        if (r[i].mark) gfx_fill_rect(0, y, GFX_W, f->height, BLACK);
+        char out[180];
+        if (r[i].own) {
+            tbl_own_row(f, &r[i], y, col);
+        } else for (int k = 0, x = TBL_X; k < cols; x += w[k++] + gap) {
+            fit_text(f, r[i].c[k], w[k], out, sizeof(out));
+            gfx_text(f, num[k] ? x + w[k] - gfx_text_width(f, out) : x, y, out, col);
+        }
+        y += f->height;
+        if (r[i].head) { gfx_hline(TBL_X, y, TBL_W, BLACK); y += 3; }
+    }
+    free(r);
+    s_widget = true;
+    remember(REPLAY_FRAME, false);
+    end();
+}
+
+// ---- Abfahrten ----------------------------------------------------------------
 // Breite der Linienkaestchen: fuer alle Zeilen gleich, damit die Ziele buendig stehen
 static int dep_box_w(const dep_board_t *b, int rows)
 {
@@ -981,6 +1185,96 @@ void ui_show_departures(const dep_board_t *b, int n)
     s_widget = true;
     s_dep_on = true;
     remember(REPLAY_DEPARTURES, false);
+    end();
+}
+
+static void hhmm(time_t t, char *out, size_t cap)
+{
+    struct tm tm;
+    localtime_r(&t, &tm);
+    snprintf(out, cap, "%02d:%02d", tm.tm_hour, tm.tm_min);
+}
+
+// Haltestellenname fuers schmale Display: ohne "S+U" davor und "Bhf" dahinter
+static void short_stop(const char *name, char *out, size_t cap)
+{
+    const char *p = !strncmp(name, "S+U ", 4) ? name + 4 : !strncmp(name, "S ", 2) || !strncmp(name, "U ", 2) ? name + 2 : name;
+    snprintf(out, cap, "%s", p);
+    size_t n = strlen(out);
+    if (n > 4 && !strcmp(out + n - 4, " Bhf")) out[n - 4] = 0;
+}
+
+void ui_show_route(const route_t *r)
+{
+    if (r->n < 1) return;
+    const route_trip_t *t = &r->trip[0];
+    begin();
+    char a[8], b[8], buf[80], name[48], fit[64];
+    short_stop(r->to, name, sizeof(name));
+    title_bar(name);
+    hhmm(t->dep, a, sizeof(a));
+    hhmm(t->arr, b, sizeof(b));
+    snprintf(buf, sizeof(buf), "%s–%s", a, b);
+    gfx_text(&font_title, 4, 32, buf, BLACK);
+    int min = (int)((t->arr - t->dep + 30) / 60);
+    if (min < 100) snprintf(buf, sizeof(buf), "%d min", min);
+    else snprintf(buf, sizeof(buf), "%d:%02d h", min / 60, min % 60);
+    gfx_text(&font_small, 196 - gfx_text_width(&font_small, buf), 38, buf, BLACK);
+
+    // Teilstrecken: Fahrten zweizeilig mit Ausstieg. Reicht der Platz nicht, fallen erst die
+    // Fusswege weg, dann der Ausstieg.
+    int rides = 0, bw = 34;
+    for (int i = 0; i < t->n; i++) {
+        if (!t->leg[i].line[0]) continue;
+        rides++;
+        int w = gfx_text_width(&font_text, t->leg[i].line) + 6;
+        if (w > bw) bw = w > 60 ? 60 : w;
+    }
+    int bottom = r->n > 1 ? 176 : 200, y = 59, walks = t->n - rides;
+    bool two = rides * 37 <= bottom - y;
+    if (two && rides * 37 + walks * 20 > bottom - y) walks = 0;
+    if (!two && t->n * 20 > bottom - y) walks = 0;
+    for (int i = 0; i < t->n; i++) {
+        const route_leg_t *l = &t->leg[i];
+        int x = 4 + bw + 5;
+        if (!l->line[0]) {
+            if (!walks) continue;
+            if (y + 18 > bottom) break;
+            snprintf(buf, sizeof(buf), T("%d min zu Fuß", "%d min walk", "%d min a pie", "%d min à pied", "%d min a piedi"), (int)((l->arr - l->dep + 30) / 60));
+            gfx_text(&font_small, x, y + 2, buf, BLACK);
+            y += 20;
+            continue;
+        }
+        if (y + 18 > bottom) break;
+        gfx_fill_rect(4, y, bw, 18, BLACK);
+        const font_t *f = gfx_text_width(&font_text, l->line) <= bw - 4 ? &font_text : &font_small;
+        fit_text(f, l->line, bw - 2, fit, sizeof(fit));
+        gfx_text(f, 4 + (bw - gfx_text_width(f, fit)) / 2, y + (f == &font_text ? 0 : 2), fit, WHITE);
+        hhmm(l->dep, a, sizeof(a));
+        x += gfx_text(&font_text, x, y, a, BLACK) + 5;
+        short_stop(l->from, name, sizeof(name));
+        fit_text(&font_small, name, 198 - x, fit, sizeof(fit));
+        gfx_text(&font_small, x, y + 2, fit, BLACK);
+        if (two) {
+            short_stop(l->to, name, sizeof(name));
+            snprintf(buf, sizeof(buf), "%s %s", T("bis", "to", "a", "à", "a"), name);
+            fit_text(&font_small, buf, 198 - (4 + bw + 5), fit, sizeof(fit));
+            gfx_text(&font_small, 4 + bw + 5, y + 18, fit, BLACK);
+        }
+        y += two ? 37 : 20;
+    }
+    if (r->n > 1) {
+        int n = snprintf(buf, sizeof(buf), "%s", r->arrive ? T("Oder früher", "Or earlier", "O antes", "Ou plus tôt", "O prima")
+                                                                      : T("Danach", "Then", "Luego", "Ensuite", "Poi"));
+        for (int i = 1; i < r->n; i++) {
+            hhmm(r->trip[i].dep, a, sizeof(a));
+            n += snprintf(buf + n, sizeof(buf) - n, "%s %s", i > 1 ? "," : "", a);
+        }
+        gfx_hline(6, 178, 188, BLACK);
+        gfx_text_aligned(&font_small, 182, buf, ALIGN_CENTER, BLACK);
+    }
+    s_widget = true;
+    remember(REPLAY_FRAME, false);
     end();
 }
 
@@ -1280,6 +1574,85 @@ void ui_show_alarm(const char *title, const char *text)
     gfx_fill_rect(66, 102, 69, 6, BLACK);
     gfx_fill_circle(100, 114, 6, BLACK);
     gfx_text_box(&font_text, 4, 132, 192, 66, text, ALIGN_CENTER, true, BLACK);
+    s_widget = true;
+    end();
+}
+
+bool ui_player_visible(void) { return s_player_on; }
+
+void ui_show_player(const char *title, const char *track, int n, int total, int secs, int permille, bool paused)
+{
+    bool was_on = s_player_on;
+    s_widget = false;
+    begin();
+    if (!was_on) s_pending_full = true;
+    s_player_on = true;
+    // Zeichen: Dreieck beim Abspielen, zwei Balken in der Pause
+    if (paused) {
+        gfx_fill_rect(88, 8, 9, 30, BLACK);
+        gfx_fill_rect(104, 8, 9, 30, BLACK);
+    } else {
+        for (int i = 0; i < 28; i++) gfx_vline(88 + i, 8 + i * 15 / 28, 31 - 2 * (i * 15 / 28), BLACK);
+    }
+    draw_battery(198, 3);
+    // Titel gross, wenn er in zwei Zeilen passt, sonst kleiner
+    const font_t *f = &font_title;
+    if (gfx_text_box(f, 4, 0, 192, 200, title, ALIGN_CENTER, false, BLACK) > 2 * f->height) f = &font_text;
+    int room = track[0] ? 52 : 86;
+    int h = gfx_text_box(f, 4, 0, 192, room, title, ALIGN_CENTER, false, BLACK);
+    gfx_text_box(f, 4, 48 + (room - h) / 2, 192, room, title, ALIGN_CENTER, true, BLACK);
+    if (track[0]) gfx_text_box(&font_small, 4, 104, 192, 2 * font_small.height, track, ALIGN_CENTER, true, BLACK);
+    gfx_rect(14, 138, 172, 12, BLACK);
+    gfx_fill_rect(16, 140, 168 * (permille < 0 ? 0 : permille > 1000 ? 1000 : permille) / 1000, 8, BLACK);
+    char buf[64];
+    int min = secs / 60;
+    if (total > 1) snprintf(buf, sizeof(buf), T("%d von %d · %d Min.", "%d of %d · %d min", "%d de %d · %d min", "%d sur %d · %d min", "%d di %d · %d min"), n, total, min);
+    else snprintf(buf, sizeof(buf), T("%d Min.", "%d min", "%d min", "%d min", "%d min"), min);
+    gfx_text_aligned(&font_text, 153, buf, ALIGN_CENTER, BLACK);
+    gfx_hline(6, 178, 188, BLACK);
+    gfx_text_aligned(&font_small, 182, paused ? T("Knopf kurz: weiter, lang: Ende", "Button short: play, long: stop", "Botón corto: seguir, largo: fin", "Bouton court : lire, long : fin", "Tasto breve: riparti, lungo: fine")
+        : T("Knopf kurz: Pause, lang: Ende", "Button short: pause, long: stop", "Botón corto: pausa, largo: fin", "Bouton court : pause, long : fin", "Tasto breve: pausa, lungo: fine"), ALIGN_CENTER, BLACK);
+    end();
+}
+
+void ui_upload(void)
+{
+    s_widget = false;
+    begin();
+    title_bar("MP3");
+    draw_face(FACE_LISTENING, 100, 88, 62);
+    gfx_text_box(&font_text, 4, 140, 192, 58, T("Ich bekomme neue MP3s. Bitte nicht ausschalten.", "I’m getting new MP3s. Please don’t switch me off.", "Estoy recibiendo MP3 nuevos. No me apagues, por favor.", "Je reçois de nouveaux MP3. Ne m’éteins pas, s’il te plaît.", "Sto ricevendo nuovi MP3. Non spegnermi, per favore."), ALIGN_CENTER, true, BLACK);
+    end();
+}
+
+void ui_show_status(const char *version, const status_row_t *r, int n)
+{
+    begin();
+    // Logo in halber Groesse, daneben Name und Version
+    for (int y = 0; y < LOGO_H / 2; y++)
+        for (int x = 0; x < LOGO_W / 2; x++) {
+            int on = 0, row = (LOGO_W + 7) / 8;
+            for (int k = 0; k < 4; k++) {
+                int px = 2 * x + (k & 1), py = 2 * y + (k >> 1);
+                on += (logo_bits[py * row + px / 8] >> (7 - px % 8)) & 1;
+            }
+            if (on >= 2) gfx_pixel(x, y, BLACK);
+        }
+    char buf[64];
+    gfx_text(&font_title, 199 - gfx_text_width(&font_title, "Schlaumeier"), 8, "Schlaumeier", BLACK);
+    snprintf(buf, sizeof(buf), "Version %s", version);
+    gfx_text(&font_text, 199 - gfx_text_width(&font_title, "Schlaumeier"), 30, buf, BLACK);
+    gfx_hline(6, 53, 188, BLACK);
+    int left = 0, step = n > 8 ? 15 : 17;
+    for (int i = 0; i < n; i++) {
+        int w = gfx_text_width(&font_small, r[i].name);
+        if (w > left) left = w;
+    }
+    for (int i = 0, y = 57; i < n && y + 14 <= 200; i++, y += step) {
+        gfx_text(&font_small, 6, y, r[i].name, BLACK);
+        fit_text(&font_small, r[i].value, 196 - (left + 12), buf, sizeof(buf));
+        gfx_text(&font_small, left + 12, y, buf, BLACK);
+    }
     s_widget = true;
     end();
 }

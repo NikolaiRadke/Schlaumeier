@@ -12,7 +12,7 @@ in between: the device sits in your Wi-Fi and talks directly to the AI provider 
 wake word, no audio leaves the device.
 
 🆕 What's new?  
-* **22.12.2026** First public version.  
+* **23.12.2026** Plays audio stories and music from an SD card.  
       -- More news? Check the [newsblog](NEWS.md).  
 
 ## What it does
@@ -20,15 +20,18 @@ wake word, no audio leaves the device.
 | | |
 |---|---|
 | **Talk** | Wake word on the chip, spoken answers, follow-up questions without the wake word |
+| **Shortcuts** | Say just "Shopping list", "Departures", "Weather" or "Status" and it shows it silently, without counting as a question |
 | **AI provider** | OpenAI, Google Gemini or Mistral, with your own API key |
 | **Web search** | Looks things up when a question needs current information |
 | **Home screen** | Clock, date, appointments, shopping and to-do list, questions and cost |
 | **Calendar** | Reads up to five iCal addresses (Google, Nextcloud, iCloud, Outlook, waste collection) |
-| **Bus and train** | Departures for your home stops, via [Transitous](https://transitous.org) |
+| **Bus and train** | Departures for your home stops and connections from door to door ("How do I get to the zoo?"), via [Transitous](https://transitous.org) |
 | **Pictures** | Photos from Wikipedia, your own pictures, and a picture frame when idle |
 | **Everyday helpers** | Timers, reminders, lists, weather, notes ("Remember that ...") |
+| **Stories and music** | Plays MP3s from an optional SD card and remembers where you left off |
 | **Skills** | Teach it something new with a small text file, no programming |
 | **Cost control** | Daily question limit and monthly cost on the display |
+| **Parental controls** | Child-friendly answers, web search and Wikipedia photos can be blocked, settings locked |
 
 Display, conversation and setup page are available in German, English, Spanish, French and Italian.
 
@@ -42,6 +45,8 @@ Display, conversation and setup page are available in German, English, Spanish, 
 | Answer | Weather | Departures |
 | <img src="doku/bilder/timer.png" alt="Timer" width="240"> | <img src="doku/bilder/photo.png" alt="Photo" width="240"> | <img src="doku/bilder/usage.png" alt="Usage" width="240"> |
 | Timer | Photo | Cost |
+| <img src="doku/bilder/player.png" alt="MP3 player" width="240"> | <img src="doku/bilder/route.png" alt="Connection" width="240"> | |
+| MP3 player | Connection | |
 
 ## Hardware
 
@@ -49,8 +54,7 @@ Display, conversation and setup page are available in German, English, Spanish, 
   does not work.
 - A small **speaker** for the MX1.25 connector
 - Optional: a **LiPo battery**. The charge level is shown at the top right.
-
-An SD card is not needed.
+- Optional: a **microSD card** for [MP3s](#stories-and-music), formatted as FAT32. Everything else works without it.
 
 You also need an **API key** from one of these providers. Setting a spending limit there is a good idea.
 
@@ -60,9 +64,25 @@ You also need an **API key** from one of these providers. Setting a spending lim
 | **Google Gemini** | Live API, speech to speech. With a free key, Google may use your data for training. |
 | **Mistral** | Speech recognition, chat and speech output one after another, so answers take a little longer. |
 
-## Building and flashing
+## Installing
 
-There is no ready-made image yet. You need [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s3/get-started/index.html)
+You don't need to install anything, a browser is enough:
+
+1. Download this repository (**Code → Download ZIP**), unpack it and open `tools/schlaumeier.html` in **Chrome** or
+   **Edge** on a computer.
+2. Connect the board via USB and click **Install firmware**. The page downloads the ready-made firmware from this
+   repository, checks it and writes it to the board.
+3. Continue with step 3 of the [setup](#setup).
+
+If the board is not in the list, switch it off, unplug the USB cable, hold the top button and plug the cable back in.
+When there is a newer version, the page tells you as soon as you connect. You install it with one click. Your settings are kept.
+
+The ready-made firmware listens for "Hallo ESP" and "Hi ESP". For [your own wake word](#your-own-wake-word) you have to
+build it yourself, for licensing reasons.
+
+## Building it yourself
+
+You need [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s3/get-started/index.html)
 **5.5** (tested with 5.5.1):
 
     git clone https://github.com/NikolaiRadke/Schlaumeier.git
@@ -79,10 +99,11 @@ deletes them.
 
 ## Setup
 
-1. Connect Schlaumeier via USB and open [`tools/schlaumeier.html`](tools/schlaumeier.html) from the cloned folder in
-   **Chrome** or **Edge**.
+1. Connect Schlaumeier via USB and open [`tools/schlaumeier.html`](tools/schlaumeier.html) from the downloaded folder
+   in **Chrome** or **Edge**.
 2. Click **Connect** and choose the language at the top.
-3. Enter Wi-Fi and API key under **Settings**, and your town under **Place and dates**.
+3. Enter Wi-Fi and API key under **Settings**, and your town under **Place and dates**. Add your home address there
+   if you want connections from your door.
 4. **Save settings** and restart Schlaumeier.
 
 | | |
@@ -93,6 +114,32 @@ deletes them.
 Passwords, keys and calendar addresses are never read back from the device. The page occupies the USB port, so
 disconnect it before you run `idf.py flash`.
 
+### Parental controls, password and factory reset
+
+All three are on the **Protection** tab.
+
+- **Parental controls** make Schlaumeier answer in a child-friendly way. Web search and Wikipedia photos are blocked
+  unless you allow them, and settings can no longer be changed by voice. The blocks are enforced by the firmware. The
+  tone of the answers is up to the AI model, which follows the rules most of the time, but not with certainty.
+- A **password** locks the setup page. It does not encrypt anything (see [Privacy](#privacy)).
+- A **factory reset** deletes all settings and data, but not the firmware. Forgot the password? Hold both buttons for
+  10 seconds; the display counts down.
+
+### Stories and music
+
+With an SD card inside, Schlaumeier plays MP3s. The card is only used for that, settings and notes stay in the flash.
+
+1. Use a microSD card with **FAT32**. Cards up to 32 GB usually come that way, larger ones have to be reformatted.
+   Insert it while Schlaumeier is switched off.
+2. Open the **MP3** tab of the setup page, choose files or a whole folder and load them onto the card. The tab also
+   lists what is on the card and deletes it. For large collections a card reader is faster: create a folder `mp3` on
+   the card and copy everything into it.
+3. Say "Play the Town Musicians of Bremen", "Continue the story" or "What can you play?".
+
+Each subfolder of `mp3` is one story, its files play in the order of their names. Files directly in `mp3` stand on
+their own. While playing, Schlaumeier does **not** listen: press the top button briefly to pause and resume, hold it to
+stop. While paused, you can talk to it as usual. Timers and reminders pause the story.
+
 ## Operation
 
 | | |
@@ -100,9 +147,10 @@ disconnect it before you run `idf.py flash`.
 | **Ask something** | "Hi ESP" ("Hallo ESP" in German), or hold the top button |
 | **Follow-up** | Just keep talking after the beep, for about 8 seconds |
 | **Finish** | "Thanks" or "Bye", or say nothing |
-| **Top button, short** | Next page: appointments, lists, last displays; also turns the pages of long answers |
-| **Top button, long** | Stop, switch off an alarm, back to the home screen |
+| **Top button, short** | Next page: appointments, lists, last displays; also turns the pages of long answers. MP3s: pause and resume |
+| **Top button, long** | Stop, also MP3s, switch off an alarm, back to the home screen |
 | **Bottom button, 1 second** | Switch off. Press it again to switch on. |
+| **Both buttons, 10 seconds** | Factory reset with a countdown. Let go to cancel. |
 
 Try: "What's the weather tomorrow?", "Set a timer for 7 minutes for the eggs", "Put coffee on the list", "Remind me
 tomorrow at 9 about the dentist", "Show me a picture of a robin", "When does the next tram leave?", "What did you
@@ -113,7 +161,7 @@ While Schlaumeier is speaking it does not listen. Use the button to interrupt it
 ### More guides (in German)
 
 - [Manual](doku/Schlaumeier-Anleitung.pdf) (PDF), written so that children understand it too
-- [Skills](doku/Skills.md): teach Schlaumeier something new, with an [example](doku/beispiele/skill-einmaleins.txt)
+- [Skills](doku/Skills.md): teach Schlaumeier something new, with [ready-made skills](skills) in five languages
 - [Calendar](doku/Kalender.md): where to find the iCal address
 - [Pictures](doku/Bilder.md): your own pictures and the picture frame
 
@@ -130,14 +178,17 @@ is what counts.
 
 - The wake word is recognised on the chip. Audio is only sent after the wake word or a press of the button.
 - After that, your voice goes to the AI provider you chose, together with the last exchanges and your notes.
-- Weather and place search use Open-Meteo, departures Transitous, pictures Wikipedia.
+- Weather and place search use Open-Meteo, timetables Transitous, pictures Wikipedia.
+- The home address is optional and stays on the device. When you ask for a connection, its coordinates and your
+  destination go to Transitous.
 - Wi-Fi password and API keys are stored **unencrypted** in the flash. Whoever has the device can read them.
 
 ## Your own wake word
 
 Schlaumeier can also listen for a word of your choice, for example its name. The notebook
 [`wakeword/Schlaumeier_WakeWord_Training.ipynb`](wakeword/Schlaumeier_WakeWord_Training.ipynb) (in German) trains a
-[microWakeWord](https://github.com/OHF-Voice/micro-wake-word) model in Google Colab. You upload the two resulting
+[microWakeWord](https://github.com/OHF-Voice/micro-wake-word) model in Google Colab. This needs a firmware you
+[built yourself](#building-it-yourself). You upload the two resulting
 files on the setup page. This part is still experimental.
 
 ## Where to find things
@@ -152,7 +203,8 @@ files on the setup page. This part is still experimental.
 | `main/ui.c`, `main/gfx.c`, `main/epd.c` | Screens, graphics, e-paper driver |
 | `main/lang.h` | Languages; texts are written as `T(de, en, es, fr, it)` |
 | `main/cal.c`, `main/transit.c`, `main/weather.c`, `main/image.c`, `main/pics.c` | Calendar, departures, weather, pictures |
-| `main/console.c` | USB protocol of the setup page |
+| `main/mp3.c`, `main/mp3file.c`, `main/card.c` | MP3 player, decoding, SD card |
+| `main/console.c`, `main/upload.c` | USB protocol of the setup page, receiving MP3s |
 | `tools/` | Setup page, font and logo generators |
 | `doku/` | Guides; `doku/quelle/bauen.sh` draws the screens on a PC and builds the manual |
 
@@ -172,6 +224,7 @@ Schlaumeier is free and open source. If you like it, a coffee keeps it going:
 - **Wake words "Hallo ESP" and "Hi ESP":** [ESP-SR](https://github.com/espressif/esp-sr) by Espressif, whose license
   only allows use on Espressif chips
 - **Image decoding:** [stb_image](https://github.com/nothings/stb) (public domain)
+- **MP3 decoding:** [minimp3](https://github.com/lieff/minimp3) (CC0)
 - **Fonts:** display bitmaps from DejaVu Sans (DejaVu fonts license); Nunito on the setup page and in the manual
   ([SIL OFL](doku/quelle/fonts/OFL.txt)); banner lettering drawn from Lilita One (SIL OFL)
 - **Data:** [Open-Meteo](https://open-meteo.com) (CC BY 4.0), [Transitous](https://transitous.org),

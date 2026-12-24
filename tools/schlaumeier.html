@@ -30,12 +30,16 @@
   header button.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.7); }
   header select { width: auto; padding: 6px 10px; border: 0; border-radius: 999px; }
   header select.changed { outline: 3px solid var(--sun); }
-  nav.tabs { max-width: 1040px; margin: 0 auto; padding: 10px 10px 0; display: flex; gap: 2px; flex-wrap: wrap; }
-  nav.tabs button { background: transparent; border: 0; color: #e8f6f3; border-radius: 14px 14px 0 0; padding: 9px 10px 10px; font-size: 14.5px; font-weight: 700;
+  nav.tabs { margin: 0 0 0 max(0px, calc((100% - 1040px) / 2)); padding: 10px 10px 0; display: flex; gap: 2px; flex-wrap: wrap; }
+  nav.tabs button { background: transparent; border: 0; color: #e8f6f3; border-radius: 14px 14px 0 0; padding: 9px 7px 10px; font-size: 14px; font-weight: 700;
                     position: relative; }
   nav.tabs button:hover { background: rgba(255,255,255,.14); }
   nav.tabs button.active { background: var(--bg); color: var(--accent-dark); }
-  nav.tabs button .ico { margin-right: 5px; }
+  nav.tabs button .ico { margin-right: 4px; }
+  /* Mehrzeilig sitzt ein Karteireiter in der Luft: dann runde Knoepfe */
+  nav.tabs.wrapped { row-gap: 4px; padding-bottom: 10px; }
+  nav.tabs.wrapped button { border-radius: 999px; padding-top: 6px; padding-bottom: 6px; }
+  nav.tabs.wrapped button.has-changes::after { top: 1px; right: 1px; }
   nav.tabs button.has-changes::after { content: ""; position: absolute; top: 7px; right: 6px; width: 9px; height: 9px; border-radius: 50%;
                     background: var(--coral); box-shadow: 0 0 0 2px #fff; }
   main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 22px 20px 90px; }
@@ -94,6 +98,13 @@
   .welcome { column-span: all; display: none; align-items: center; gap: 18px; background: #fff; border: 2px dashed var(--accent);
              border-radius: var(--radius); padding: 18px 22px; }
   .disabled-all .welcome { display: flex; }
+  .offline { display: none !important; }
+  .disabled-all .offline { display: block !important; }
+  .disabled-all #tab-start section:not(.offline) { display: none; }
+  .attention { border-color: var(--coral); box-shadow: 0 0 0 4px rgba(242,122,94,.22); }
+  #loginBox { display: none; max-width: 520px; margin: 0 auto 18px; }
+  .locked #loginBox { display: block; }
+  .locked .tab, .locked nav.tabs { display: none; }
   .welcome img { width: 80px; height: 80px; animation: wobble 3s ease-in-out infinite; }
   .welcome b { font-size: 18px; display: block; color: var(--accent-dark); }
   @keyframes wobble { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
@@ -119,6 +130,11 @@
   .pic { position: relative; text-align: center; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
   .pic canvas { width: 100%; max-width: 140px; aspect-ratio: 1; border: 2px solid var(--line); border-radius: 12px; display: block; margin: 0 auto 4px; background: #fff; }
   .pic button { position: absolute; top: 6px; right: 6px; padding: 0; width: 28px; height: 28px; line-height: 1; background: #fff; }
+  .mplist details { border-top: 1px solid var(--line); padding: 6px 0; }
+  .mplist summary { cursor: pointer; font-weight: 700; }
+  .mpfile { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 3px 0; }
+  .mpfile span { flex: 1; overflow-wrap: anywhere; } .mpfile small { color: var(--muted); white-space: nowrap; }
+  .mpfile button { padding: 0; width: 26px; height: 26px; line-height: 1; flex: none; }
   @media (max-width: 560px) { .tab { columns: 1; } .row, .row3 { grid-template-columns: 1fr; } .brand h1 { font-size: 20px; } }
 </style>
 </head>
@@ -142,7 +158,9 @@
     <button data-tab="place"><span class="ico">📍</span>Ort und Termine</button>
     <button data-tab="notes"><span class="ico">📝</span>Notizen</button>
     <button data-tab="pics"><span class="ico">🖼️</span>Bilder</button>
+    <button data-tab="mp3"><span class="ico">🎧</span>MP3</button>
     <button data-tab="skills"><span class="ico">🧩</span>Skills</button>
+    <button data-tab="safe"><span class="ico">🛡️</span>Schutz</button>
     <button data-tab="tools"><span class="ico">🛠️</span>Wake Word und Firmware</button>
     <button data-tab="log"><span class="ico">📜</span>Log</button>
   </nav>
@@ -152,11 +170,39 @@
   <div class="banner" id="noSerial" style="display:none" data-th="1">
 Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrome</b> oder <b>Edge</b> öffnen.
   </div>
+  <section class="always" id="loginBox">
+    <h2><span class="ico">🔒</span>Passwort</h2>
+    <div class="hint" style="margin-top:0">Dieser Schlaumeier ist mit einem Passwort geschützt.</div>
+    <label for="loginPw">Passwort</label>
+    <div class="inline"><input type="password" id="loginPw" autocomplete="off" maxlength="64"><button id="btnLogin">Anmelden</button></div>
+    <div class="actions"><span class="msg" data-dyn="1" id="loginMsg" style="margin-left:0"></span></div>
+    <div class="hint">Passwort vergessen? Halte am Gerät beide Tasten 10 Sekunden lang. Das löscht alle Einstellungen und Daten.</div>
+  </section>
   <div class="tab" id="tab-start">
   <div class="welcome">
     <img alt="" src="data:image/png;base64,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">
-    <div><b>Hallo! Ich bin der Schlaumeier.</b>Schließ mich per USB-Kabel an und klick oben auf „Verbinden“. Dann kannst du hier alles einstellen.</div>
+    <div><b>Hallo! Ich bin der Schlaumeier.</b>Schließ mich per USB-Kabel an. Dann geht es hier weiter:</div>
   </div>
+  <section class="attention" id="updBox" style="display:none">
+    <h2><span class="ico">🎁</span>Neue Firmware</h2>
+    <div class="hint" style="margin-top:0" id="updText" data-dyn="1"></div>
+    <div class="actions"><button id="btnUpdate2">Jetzt aufspielen</button></div>
+  </section>
+  <section class="always offline" id="newBox">
+    <h2><span class="ico">✨</span>Neues Gerät</h2>
+    <div class="hint" id="newIntro" style="margin-top:0" data-dyn="1"></div>
+    <div class="actions"><button id="btnInstall">Firmware aufspielen</button></div>
+    <progress id="insProg" value="0" max="1" style="display:none"></progress>
+    <div class="actions"><span class="msg" data-dyn="1" id="insMsg" style="margin-left:0"></span></div>
+    <div class="hint" id="insInfo" data-dyn="1"></div>
+    <div class="hint">Passt nur auf das Waveshare ESP32-S3-ePaper-1.54 V2. Was jetzt darauf läuft, wird ersetzt.</div>
+    <div class="hint">Steht das Gerät nicht in der Liste? Schalte es aus, zieh das USB-Kabel ab, halte die obere Taste gedrückt und steck das Kabel wieder ein.</div>
+  </section>
+  <section class="always offline">
+    <h2><span class="ico">🔌</span>Schon eingerichtet</h2>
+    <div class="hint" style="margin-top:0">Der Schlaumeier läuft schon? Dann verbinde dich, um etwas zu ändern.</div>
+    <div class="actions"><button class="ghost" id="btnConnect2">Verbinden</button></div>
+  </section>
   <section>
     <h2><span class="ico">📊</span>Status</h2>
     <div class="stats" id="stats" data-dyn="1"></div>
@@ -274,6 +320,16 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
     <div id="stops" data-dyn="1"></div>
     <div class="results" id="stopResults" data-dyn="1"></div>
   </section>
+  <section id="homeSec">
+    <h2><span class="ico">🏠</span>Heimatadresse</h2>
+    <div class="hint" style="margin-top:0">Freiwillig. Damit beantwortet er „Wie komme ich zum Alexanderplatz?“ von Tür zu Tür, mit Fußweg und Umstieg.</div>
+    <label for="HEIM_ADRESSE">Straße, Hausnummer und Ort</label>
+    <div class="inline"><input type="text" id="HEIM_ADRESSE" maxlength="90" autocomplete="off" placeholder="z. B. Alexanderplatz 1, Berlin"><button class="ghost" id="btnHeim">Suchen</button></div>
+    <input type="hidden" id="HEIM_LAT"><input type="hidden" id="HEIM_LON">
+    <div class="results" id="heimResults" data-dyn="1"></div>
+    <div class="msg" id="heimMsg" data-dyn="1"></div>
+    <div class="hint">Die Adresse steht nur auf dem Gerät. Bei der Suche hier und bei jeder Frage nach einer Verbindung geht sie als Suchtext oder Koordinate an den Fahrplandienst Transitous, sonst nirgendwohin.</div>
+  </section>
   <section>
     <h2><span class="ico">📅</span>Kalender</h2>
     <div class="hint" style="margin-top:0">Bis zu fünf Kalender als iCal-Adresse, nur lesend. Die nächsten Termine stehen auf dem Ruhebildschirm, und du kannst fragen: „Was steht morgen an?“</div>
@@ -333,12 +389,39 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
     <div class="hint">Im Ruhezustand wechselt der Schlaumeier zwischen der Uhr und deinen Bildern. Ein kurzer Druck auf die obere Taste holt die Uhr zurück.</div>
   </section>
   </div>
+  <div class="tab" id="tab-mp3">
+  <section>
+    <h2><span class="ico">🎵</span>Neue MP3s</h2>
+    <div class="hint" style="margin-top:0">Hörgeschichten und Musik für die Speicherkarte im Schlaumeier. Alle Dateien in einem Ordner gehören zusammen und spielen nacheinander.</div>
+    <label for="mpFiles">MP3-Dateien</label><input type="file" id="mpFiles" accept=".mp3,audio/mpeg" multiple>
+    <label for="mpDir">oder ein ganzer Ordner</label><input type="file" id="mpDir" webkitdirectory>
+    <div id="mpFolderBox">
+      <label for="mpFolder">Name der Geschichte (Ordner auf der Karte)</label>
+      <input type="text" id="mpFolder" maxlength="80" list="mpFolders" placeholder="z. B. Bremer Stadtmusikanten"><datalist id="mpFolders" data-dyn="1"></datalist>
+      <div class="hint">Leer lassen, wenn jede Datei für sich steht, zum Beispiel bei Liedern.</div>
+    </div>
+    <div class="actions"><button id="btnMpUp">Auf die Karte laden</button><button class="ghost" id="btnMpStop" style="display:none">Abbrechen</button><span class="msg" data-dyn="1" id="mpMsg"></span></div>
+    <progress id="mpProg" max="1" value="0" style="display:none"></progress>
+    <div class="hint">Ganze Sammlungen gehen schneller mit einem Kartenleser: Leg am Computer den Ordner „mp3“ auf der Karte an und kopier die Dateien hinein.</div>
+  </section>
+  <section>
+    <h2><span class="ico">💾</span>Auf der Speicherkarte</h2>
+    <div class="hint" style="margin-top:0" id="mpInfo" data-dyn="1"></div>
+    <div class="mplist" id="mpList" data-dyn="1"></div>
+    <div class="actions"><button class="ghost" id="btnMpLoad">Neu laden</button><span class="msg" data-dyn="1" id="mpListMsg"></span></div>
+  </section>
+  <section>
+    <h2><span class="ico">💬</span>So hörst du sie</h2>
+    <div class="hint" style="margin-top:0">Sag „Spiel die Bremer Stadtmusikanten“, „Spiel weiter“ oder „Was kannst du abspielen?“. Die Stelle merkt er sich. Beim Abspielen hört er nicht zu, dann gilt die obere Taste: kurz drücken für Pause und weiter, lang drücken zum Aufhören. In der Pause kannst du wieder mit ihm sprechen.</div>
+  </section>
+  </div>
   <div class="tab" id="tab-skills">
   <section class="wide">
     <h2><span class="ico">🧩</span>Skills</h2>
     <div class="hint" style="margin-top:0">Ein Skill bringt dem Schlaumeier etwas Neues bei. Er kennt von jedem Skill nur Name und „Wann“ und holt sich die Anweisungen, sobald sie passen. Änderungen gelten ab dem nächsten Gespräch.</div>
     <label for="skillSel">Skill</label>
-    <div class="inline"><select id="skillSel"></select><button class="ghost" id="btnSkillNew">Neu</button></div>
+    <div class="inline"><select id="skillSel"></select><button class="ghost" id="btnSkillNew">Neu</button><button class="ghost" id="btnSkillUp">Hochladen</button><input type="file" id="skillFiles" accept=".txt,text/plain" multiple hidden></div>
+    <div class="hint">Fertige Skills (.txt) gibt es im <a href="https://github.com/NikolaiRadke/Schlaumeier/tree/main/skills" target="_blank" rel="noopener">Ordner skills auf GitHub</a>. Eine Datei öffnet sich zum Anpassen, mehrere werden gleich gespeichert.</div>
     <div class="row">
       <div><label for="skillName">Name</label><input type="text" id="skillName" placeholder="z. B. Gute-Nacht-Geschichte"></div>
       <div><label for="skillId">Dateiname</label><input type="text" id="skillId" placeholder="z. B. gutenacht" maxlength="24"></div>
@@ -356,9 +439,40 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
     </div>
   </section>
   </div>
+  <div class="tab" id="tab-safe">
+  <section>
+    <h2><span class="ico">🧸</span>Kindersicherung</h2>
+    <label for="KINDER">Kindersicherung</label>
+    <select id="KINDER"><option value="aus">aus</option><option value="an">an</option></select>
+    <div class="hint">Er antwortet dann kindgerecht und verweist bei heiklen Themen an die Eltern. Stimme, Persönlichkeit, Websuche und andere Einstellungen lassen sich nicht mehr per Sprache ändern.</div>
+    <div class="row" id="kidsMore">
+      <div><label for="KINDER_SUCHE">Websuche für Kinder</label>
+        <select id="KINDER_SUCHE"><option value="aus">gesperrt</option><option value="an">erlaubt</option></select></div>
+      <div><label for="KINDER_BILDER">Fotos aus der Wikipedia</label>
+        <select id="KINDER_BILDER"><option value="aus">gesperrt</option><option value="an">erlaubt</option></select></div>
+    </div>
+    <div class="hint">Die KI hält sich meistens an die Regeln, aber nicht garantiert. Die Sperren gelten immer. Setz am besten auch ein Passwort, sonst kann jeder mit USB-Kabel die Kindersicherung ausschalten.</div>
+  </section>
+  <section>
+    <h2><span class="ico">🔑</span>Passwort</h2>
+    <div class="hint" style="margin-top:0" id="pwInfo" data-dyn="1"></div>
+    <div class="row">
+      <div><label for="pwNew">Neues Passwort</label><input type="password" id="pwNew" autocomplete="new-password" maxlength="64"></div>
+      <div><label for="pwNew2">Noch einmal</label><input type="password" id="pwNew2" autocomplete="new-password" maxlength="64"></div>
+    </div>
+    <div class="actions"><button id="btnPwSet">Passwort setzen</button><button class="danger" id="btnPwDel">Entfernen</button><span class="msg" data-dyn="1" id="pwMsg"></span></div>
+    <div class="hint">Es schützt diese Seite vor neugierigen Fingern. Wer sich auskennt, kann WLAN-Passwort und Keys trotzdem per USB aus dem Speicher auslesen.</div>
+  </section>
+  <section>
+    <h2><span class="ico">🧹</span>Werksreset</h2>
+    <div class="hint" style="margin-top:0">Löscht WLAN, Keys, Passwort, Kalender, Notizen, Listen, Skills, Bilder und ein eigenes Wake Word. Die Firmware bleibt. Am Gerät geht das auch: beide Tasten 10 Sekunden lang halten.</div>
+    <div class="actions"><button class="danger" id="btnReset">Alles löschen</button><span class="msg" data-dyn="1" id="resetMsg"></span></div>
+  </section>
+  </div>
   <div class="tab" id="tab-tools">
   <section>
     <h2><span class="ico">👂</span>Eigenes Wake Word</h2>
+    <div class="hint" id="wwNo" style="display:none;margin-top:0;color:var(--warn);font-weight:600">Diese Firmware kann kein eigenes Wake Word. Dafür musst du sie selbst bauen.</div>
     <div class="hint" style="margin-top:0" data-th="1">Die beiden Dateien aus dem Colab-Training: <code>wakeword.tflite</code> und <code>wakeword.json</code>.</div>
     <label for="wwTflite">wakeword.tflite</label><input type="file" id="wwTflite" accept=".tflite">
     <label for="wwJson">wakeword.json</label><input type="file" id="wwJson" accept=".json">
@@ -371,7 +485,15 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
     <div class="hint">Danach „Wake Word: eigenes“ einstellen und neu starten.</div>
   </section>
   <section class="always">
-    <h2><span class="ico">💾</span>Firmware aufspielen</h2>
+    <h2><span class="ico">💾</span>Firmware aktualisieren</h2>
+    <div class="hint" style="margin-top:0">Holt die neueste fertige Firmware und spielt sie auf. Einstellungen und gespeicherte Daten bleiben erhalten. Ein eigenes Wake Word geht damit nicht.</div>
+    <div class="hint" id="fwState" data-dyn="1"></div>
+    <div class="actions"><button id="btnUpdate">Neueste Firmware aufspielen</button></div>
+    <progress id="updProg" value="0" max="1" style="display:none"></progress>
+    <div class="actions"><span class="msg" data-dyn="1" id="updMsg" style="margin-left:0"></span></div>
+  </section>
+  <section class="always">
+    <h2><span class="ico">🧰</span>Selbst gebaute Firmware</h2>
     <div class="hint" style="margin-top:0" data-th="1">Eine fertige Firmware als eine Datei. So entsteht sie auf dem Rechner mit ESP-IDF:<br>
       <code>idf.py build &amp;&amp; idf.py merge-bin --format hex -o schlaumeier.hex</code><br>
       Sie liegt dann in <code>build/schlaumeier.hex</code>. Einstellungen und gespeicherte Daten bleiben erhalten.</div>
@@ -452,7 +574,6 @@ const I18N = {
   "Wake Word und Firmware": ["Wake word and firmware", "Palabra de activación y firmware", "Mot d’éveil et firmware", "Parola di attivazione e firmware"],
   "Log": ["Log", "Registro", "Journal", "Log"],
   "Hallo! Ich bin der Schlaumeier.": ["Hello! I’m the Schlaumeier.", "¡Hola! Soy el Schlaumeier.", "Salut ! Je suis le Schlaumeier.", "Ciao! Sono lo Schlaumeier."],
-  "Schließ mich per USB-Kabel an und klick oben auf „Verbinden“. Dann kannst du hier alles einstellen.": ["Plug me in with a USB cable and click “Connect” at the top. Then you can set everything up here.", "Conéctame con un cable USB y pulsa «Conectar» arriba. Así podrás configurarlo todo aquí.", "Branche-moi avec un câble USB et clique sur « Connecter » en haut. Ensuite, tu peux tout régler ici.", "Collegami con un cavo USB e clicca su «Connetti» in alto. Poi puoi impostare tutto qui."],
   "Schlaumeier einrichten": ["Set up Schlaumeier", "Configurar Schlaumeier", "Configurer Schlaumeier", "Configura Schlaumeier"],
   "Nicht verbunden. Schlaumeier per USB anschließen und auf „Verbinden“ klicken.": ["Not connected. Plug in Schlaumeier via USB and click “Connect”.", "No conectado. Conecta Schlaumeier por USB y pulsa «Conectar».", "Non connecté. Branche Schlaumeier en USB et clique sur « Connecter ».", "Non connesso. Collega Schlaumeier via USB e clicca su «Connetti»."],
   "Zu den Knöpfen springen": ["Jump to the buttons", "Ir a los botones", "Aller aux boutons", "Vai ai pulsanti"],
@@ -497,6 +618,13 @@ const I18N = {
   "Länge": ["Longitude", "Longitud", "Longitude", "Longitudine"],
   "Zeitzone (POSIX)": ["Time zone (POSIX)", "Zona horaria (POSIX)", "Fuseau horaire (POSIX)", "Fuso orario (POSIX)"],
   "Deutschland: CET-1CEST,M3.5.0,M10.5.0/3": ["UK: GMT0BST,M3.5.0/1,M10.5.0 · Central Europe: CET-1CEST,M3.5.0,M10.5.0/3", "España: CET-1CEST,M3.5.0,M10.5.0/3", "France : CET-1CEST,M3.5.0,M10.5.0/3", "Italia: CET-1CEST,M3.5.0,M10.5.0/3"],
+  "Heimatadresse": ["Home address", "Dirección de casa", "Adresse du domicile", "Indirizzo di casa"],
+  "Freiwillig. Damit beantwortet er „Wie komme ich zum Alexanderplatz?“ von Tür zu Tür, mit Fußweg und Umstieg.": ["Optional. Lets it answer “How do I get to Alexanderplatz?” from door to door, including walks and changes.", "Opcional. Así responde a «¿Cómo llego a Alexanderplatz?» de puerta a puerta, con tramos a pie y transbordos.", "Facultatif. Il peut alors répondre à « Comment aller à Alexanderplatz ? » de porte à porte, avec marche et correspondances.", "Facoltativo. Così risponde a «Come arrivo ad Alexanderplatz?» da porta a porta, con tratti a piedi e cambi."],
+  "Straße, Hausnummer und Ort": ["Street, number and city", "Calle, número y ciudad", "Rue, numéro et ville", "Via, numero civico e città"],
+  "z. B. Alexanderplatz 1, Berlin": ["e.g. Alexanderplatz 1, Berlin", "p. ej., Alexanderplatz 1, Berlin", "p. ex. Alexanderplatz 1, Berlin", "ad es. Alexanderplatz 1, Berlin"],
+  "Die Adresse steht nur auf dem Gerät. Bei der Suche hier und bei jeder Frage nach einer Verbindung geht sie als Suchtext oder Koordinate an den Fahrplandienst Transitous, sonst nirgendwohin.": ["The address is stored only on the device. When you search here, and whenever you ask for a connection, it is sent as search text or coordinates to the timetable service Transitous and nowhere else.", "La dirección solo se guarda en el dispositivo. Al buscar aquí y en cada pregunta sobre una ruta se envía como texto o coordenadas al servicio de horarios Transitous, a ningún otro sitio.", "L’adresse n’est enregistrée que sur l’appareil. Lors de la recherche ici et à chaque question d’itinéraire, elle est envoyée sous forme de texte ou de coordonnées au service d’horaires Transitous, et nulle part ailleurs.", "L’indirizzo è salvato solo sul dispositivo. Quando cerchi qui e a ogni domanda su un percorso viene inviato come testo o coordinate al servizio orari Transitous, e da nessun’altra parte."],
+  "Gefunden. Zum Übernehmen noch speichern.": ["Found. Save to apply it.", "Encontrada. Guarda para aplicarla.", "Trouvée. Enregistre pour l’appliquer.", "Trovato. Salva per applicarlo."],
+  "Heimatadresse nicht gefunden. Prüf Straße, Hausnummer und Ort.": ["Home address not found. Check street, number and city.", "No se encontró la dirección de casa. Revisa la calle, el número y la ciudad.", "Adresse du domicile introuvable. Vérifie la rue, le numéro et la ville.", "Indirizzo di casa non trovato. Controlla via, numero e città."],
   "Heimat-Haltestellen": ["Home stops", "Paradas de casa", "Arrêts près de chez toi", "Fermate di casa"],
   "Bis zu drei. „Wann fährt die nächste Bahn?“ zeigt sie untereinander.": ["Up to three. “When is the next train?” shows them one below the other.", "Hasta tres. «¿Cuándo sale el próximo tren?» las muestra una debajo de otra.", "Jusqu’à trois. « Quand part le prochain train ? » les affiche l’un sous l’autre.", "Fino a tre. «Quando parte il prossimo treno?» le mostra una sotto l’altra."],
   "Kalender": ["Calendars", "Calendarios", "Calendriers", "Calendari"],
@@ -551,6 +679,15 @@ const I18N = {
   "z. B. gutenacht": ["e.g. bedtime", "p. ej. cuento", "p. ex. histoire", "ad es. buonanotte"],
   "z. B. Wenn jemand eine Geschichte zum Einschlafen hören will.": ["e.g. When someone wants a story to fall asleep to.", "p. ej. Cuando alguien quiere un cuento para dormirse.", "p. ex. Quand quelqu’un veut une histoire pour s’endormir.", "ad es. Quando qualcuno vuole una storia per addormentarsi."],
   "Schreib die Anweisungen so, als würdest du sie einem Menschen erklären. Dateiname: nur a–z, 0–9, _ und -.": ["Write the instructions as if you were explaining them to a person. File name: only a–z, 0–9, _ and -.", "Escribe las instrucciones como si se las explicaras a una persona. Nombre de archivo: solo a–z, 0–9, _ y -.", "Écris les instructions comme si tu les expliquais à une personne. Nom du fichier : seulement a–z, 0–9, _ et -.", "Scrivi le istruzioni come se le spiegassi a una persona. Nome del file: solo a–z, 0–9, _ e -."],
+  "Fertige Skills (.txt) gibt es im": ["You can find ready-made skills (.txt) in the", "Encontrarás habilidades listas (.txt) en la", "Tu trouveras des compétences prêtes (.txt) dans le", "Trovi abilità già pronte (.txt) nella"],
+  "Ordner skills auf GitHub": ["skills folder on GitHub", "carpeta skills en GitHub", "dossier skills sur GitHub", "cartella skills su GitHub"],
+  ". Eine Datei öffnet sich zum Anpassen, mehrere werden gleich gespeichert.": [". One file opens for editing, several are saved right away.", ". Un archivo se abre para editarlo, varios se guardan directamente.", ". Un seul fichier s’ouvre pour être modifié, plusieurs sont enregistrés aussitôt.", ". Un solo file si apre per modificarlo, più file vengono salvati subito."],
+  "Die Datei ist zu groß, höchstens 8 KB.": ["The file is too large, 8 KB at most.", "El archivo es demasiado grande, como máximo 8 KB.", "Le fichier est trop grand, 8 Ko au plus.", "Il file è troppo grande, al massimo 8 KB."],
+  "Das ist keine Skill-Datei.": ["This is not a skill file.", "Esto no es un archivo de habilidad.", "Ce n’est pas un fichier de compétence.", "Questo non è un file di abilità."],
+  "Geladen. Passe den Skill an und klick auf „Speichern“.": ["Loaded. Adjust the skill and click “Save”.", "Cargado. Adapta la habilidad y haz clic en «Guardar».", "Chargé. Adapte la compétence et clique sur « Enregistrer ».", "Caricato. Adatta l’abilità e fai clic su «Salva»."],
+  "Diese Skills gibt es schon: {0}. Überschreiben?": ["These skills already exist: {0}. Overwrite?", "Estas habilidades ya existen: {0}. ¿Sobrescribir?", "Ces compétences existent déjà : {0}. Les remplacer ?", "Queste abilità esistono già: {0}. Sovrascriverle?"],
+  "Es passen höchstens 20 Skills.": ["There is room for 20 skills at most.", "Caben como máximo 20 habilidades.", "Il y a de la place pour 20 compétences au plus.", "C’è posto per 20 abilità al massimo."],
+  "{0} Skills gespeichert.": ["{0} skills saved.", "{0} habilidades guardadas.", "{0} compétences enregistrées.", "{0} abilità salvate."],
   "Beispiel einfügen": ["Insert example", "Insertar ejemplo", "Insérer un exemple", "Inserisci esempio"],
   "Löschen": ["Delete", "Borrar", "Supprimer", "Elimina"],
   "(neuer Skill)": ["(new skill)", "(habilidad nueva)", "(nouvelle compétence)", "(nuova abilità)"],
@@ -580,10 +717,106 @@ const I18N = {
   "Hier erscheinen die Meldungen des Schlaumeiers ab dem Verbinden, z. B. wenn du ihn ansprichst. Ältere Meldungen vom Start sind nicht dabei.": ["Schlaumeier’s messages appear here once connected, e.g. when you talk to it. Older messages from start-up are not included.", "Aquí aparecen los mensajes de Schlaumeier desde la conexión, p. ej. cuando le hablas. No se incluyen los mensajes anteriores del arranque.", "Les messages de Schlaumeier s’affichent ici dès la connexion, p. ex. quand tu lui parles. Les messages plus anciens du démarrage n’y sont pas.", "Qui compaiono i messaggi di Schlaumeier dalla connessione, ad es. quando gli parli. I messaggi più vecchi dell’avvio non ci sono."],
   "ausführliches Log (sonst nur Warnungen)": ["detailed log (otherwise warnings only)", "registro detallado (si no, solo avisos)", "journal détaillé (sinon seulement les avertissements)", "log dettagliato (altrimenti solo avvisi)"],
   "Leeren": ["Clear", "Vaciar", "Vider", "Svuota"],
+  "Schutz": ["Protection", "Protección", "Protection", "Protezione"],
+  "Passwort": ["Password", "Contraseña", "Mot de passe", "Password"],
+  "Dieser Schlaumeier ist mit einem Passwort geschützt.": ["This Schlaumeier is protected by a password.", "Este Schlaumeier está protegido con una contraseña.", "Ce Schlaumeier est protégé par un mot de passe.", "Questo Schlaumeier è protetto da una password."],
+  "Anmelden": ["Log in", "Entrar", "Se connecter", "Accedi"],
+  "Passwort vergessen? Halte am Gerät beide Tasten 10 Sekunden lang. Das löscht alle Einstellungen und Daten.": ["Forgot the password? Hold both buttons on the device for 10 seconds. This deletes all settings and data.", "¿Has olvidado la contraseña? Mantén pulsados los dos botones del aparato durante 10 segundos. Esto borra todos los ajustes y datos.", "Mot de passe oublié ? Maintiens les deux boutons de l’appareil pendant 10 secondes. Cela efface tous les réglages et toutes les données.", "Password dimenticata? Tieni premuti entrambi i tasti del dispositivo per 10 secondi. Questo cancella tutte le impostazioni e i dati."],
+  "Kindersicherung": ["Parental controls", "Control parental", "Contrôle parental", "Controllo parentale"],
+  "Er antwortet dann kindgerecht und verweist bei heiklen Themen an die Eltern. Stimme, Persönlichkeit, Websuche und andere Einstellungen lassen sich nicht mehr per Sprache ändern.": ["It then answers in a child-friendly way and refers sensitive topics to the parents. Voice, personality, web search and other settings can no longer be changed by voice.", "Entonces responde de forma adecuada para niños y, en temas delicados, remite a los padres. La voz, la personalidad, la búsqueda web y otros ajustes ya no se pueden cambiar hablando.", "Il répond alors de façon adaptée aux enfants et renvoie aux parents pour les sujets délicats. La voix, la personnalité, la recherche web et d’autres réglages ne peuvent plus être modifiés à la voix.", "Allora risponde in modo adatto ai bambini e, per i temi delicati, rimanda ai genitori. Voce, personalità, ricerca web e altre impostazioni non si possono più cambiare a voce."],
+  "Websuche für Kinder": ["Web search for children", "Búsqueda web para niños", "Recherche web pour les enfants", "Ricerca web per bambini"],
+  "Fotos aus der Wikipedia": ["Photos from Wikipedia", "Fotos de Wikipedia", "Photos de Wikipédia", "Foto da Wikipedia"],
+  "gesperrt": ["blocked", "bloqueada", "bloqué", "bloccato"],
+  "erlaubt": ["allowed", "permitida", "autorisé", "consentito"],
+  "Die KI hält sich meistens an die Regeln, aber nicht garantiert. Die Sperren gelten immer. Setz am besten auch ein Passwort, sonst kann jeder mit USB-Kabel die Kindersicherung ausschalten.": ["The AI follows the rules most of the time, but this isn’t guaranteed. The blocks always apply. It’s best to set a password too, otherwise anyone with a USB cable can switch the parental controls off.", "La IA casi siempre cumple las reglas, pero no está garantizado. Los bloqueos valen siempre. Es mejor poner también una contraseña; si no, cualquiera con un cable USB puede desactivar el control parental.", "L’IA respecte les règles la plupart du temps, mais sans garantie. Les blocages s’appliquent toujours. Mets de préférence aussi un mot de passe, sinon n’importe qui avec un câble USB peut désactiver le contrôle parental.", "L’IA rispetta quasi sempre le regole, ma non è garantito. I blocchi valgono sempre. Meglio impostare anche una password, altrimenti chiunque abbia un cavo USB può disattivare il controllo parentale."],
+  "Neues Passwort": ["New password", "Contraseña nueva", "Nouveau mot de passe", "Nuova password"],
+  "Noch einmal": ["Once more", "Otra vez", "Encore une fois", "Ancora una volta"],
+  "Passwort setzen": ["Set password", "Poner contraseña", "Définir le mot de passe", "Imposta password"],
+  "Es schützt diese Seite vor neugierigen Fingern. Wer sich auskennt, kann WLAN-Passwort und Keys trotzdem per USB aus dem Speicher auslesen.": ["It protects this page from curious fingers. Someone who knows how can still read the Wi-Fi password and keys from the memory over USB.", "Protege esta página de los curiosos. Quien sepa hacerlo puede leer de todos modos la contraseña wifi y las claves de la memoria por USB.", "Il protège cette page des curieux. Quelqu’un qui s’y connaît peut quand même lire le mot de passe Wi-Fi et les clés dans la mémoire par USB.", "Protegge questa pagina dai curiosi. Chi se ne intende può comunque leggere via USB la password Wi-Fi e le chiavi dalla memoria."],
+  "Werksreset": ["Factory reset", "Restablecer de fábrica", "Réinitialisation d’usine", "Ripristino di fabbrica"],
+  "Löscht WLAN, Keys, Passwort, Kalender, Notizen, Listen, Skills, Bilder und ein eigenes Wake Word. Die Firmware bleibt. Am Gerät geht das auch: beide Tasten 10 Sekunden lang halten.": ["Deletes Wi-Fi, keys, password, calendars, notes, lists, skills, pictures and your own wake word. The firmware stays. This also works on the device: hold both buttons for 10 seconds.", "Borra wifi, claves, contraseña, calendarios, notas, listas, habilidades, imágenes y la palabra de activación propia. El firmware se queda. También se puede en el aparato: mantén pulsados los dos botones durante 10 segundos.", "Efface le Wi-Fi, les clés, le mot de passe, les calendriers, les notes, les listes, les compétences, les images et le mot d’éveil personnalisé. Le firmware reste. C’est aussi possible sur l’appareil : maintiens les deux boutons pendant 10 secondes.", "Cancella Wi-Fi, chiavi, password, calendari, note, liste, abilità, immagini e la parola di attivazione propria. Il firmware resta. Si può fare anche sul dispositivo: tieni premuti entrambi i tasti per 10 secondi."],
+  "Alles löschen": ["Delete everything", "Borrar todo", "Tout effacer", "Cancella tutto"],
+  "Die Firmware kennt noch keinen Schutz. Bitte neue Firmware flashen.": ["The firmware doesn’t know protection yet. Please flash the new firmware.", "El firmware aún no conoce la protección. Graba el firmware nuevo.", "Le firmware ne connaît pas encore la protection. Flashe le nouveau firmware.", "Il firmware non conosce ancora la protezione. Installa il firmware nuovo."],
+  "Es ist ein Passwort gesetzt.": ["A password is set.", "Hay una contraseña puesta.", "Un mot de passe est défini.", "È impostata una password."],
+  "Es ist kein Passwort gesetzt.": ["No password is set.", "No hay ninguna contraseña puesta.", "Aucun mot de passe n’est défini.", "Non è impostata nessuna password."],
+  "Zu viele Versuche. Bitte warte {0} Sekunden.": ["Too many attempts. Please wait {0} seconds.", "Demasiados intentos. Espera {0} segundos.", "Trop d’essais. Attends {0} secondes.", "Troppi tentativi. Aspetta {0} secondi."],
+  "Das Passwort stimmt nicht.": ["The password is wrong.", "La contraseña no es correcta.", "Le mot de passe est incorrect.", "La password non è corretta."],
+  "Das Passwort braucht 4 bis 64 Zeichen.": ["The password needs 4 to 64 characters.", "La contraseña debe tener entre 4 y 64 caracteres.", "Le mot de passe doit avoir 4 à 64 caractères.", "La password deve avere da 4 a 64 caratteri."],
+  "Die beiden Eingaben sind verschieden.": ["The two entries are different.", "Las dos entradas son distintas.", "Les deux saisies sont différentes.", "I due inserimenti sono diversi."],
+  "Gespeichert. Beim nächsten Verbinden wird es abgefragt.": ["Saved. You’ll be asked for it the next time you connect.", "Guardada. Se pedirá la próxima vez que te conectes.", "Enregistré. Il sera demandé à la prochaine connexion.", "Salvata. Verrà chiesta al prossimo collegamento."],
+  "Passwort wirklich entfernen?": ["Really remove the password?", "¿Quitar de verdad la contraseña?", "Supprimer vraiment le mot de passe ?", "Rimuovere davvero la password?"],
+  "Entfernt.": ["Removed.", "Quitada.", "Supprimé.", "Rimossa."],
+  "Wirklich alles löschen? WLAN, Keys, Notizen, Listen, Skills und Bilder sind dann weg und lassen sich nicht wiederherstellen.": ["Really delete everything? Wi-Fi, keys, notes, lists, skills and pictures will be gone and can’t be restored.", "¿Borrar todo de verdad? La wifi, las claves, las notas, las listas, las habilidades y las imágenes desaparecerán y no se podrán recuperar.", "Vraiment tout effacer ? Le Wi-Fi, les clés, les notes, les listes, les compétences et les images seront perdus et ne pourront pas être récupérés.", "Cancellare davvero tutto? Wi-Fi, chiavi, note, liste, abilità e immagini andranno persi e non si potranno recuperare."],
+  "Der Schlaumeier löscht alles und startet neu. Verbinde dich in etwa 20 Sekunden wieder und richte ihn neu ein.": ["Schlaumeier is deleting everything and restarting. Connect again in about 20 seconds and set it up anew.", "Schlaumeier está borrando todo y se reinicia. Vuelve a conectar en unos 20 segundos y configúralo de nuevo.", "Schlaumeier efface tout et redémarre. Reconnecte-toi dans environ 20 secondes et configure-le à nouveau.", "Schlaumeier sta cancellando tutto e si riavvia. Ricollegati tra circa 20 secondi e configuralo di nuovo."],
+  "Schließ mich per USB-Kabel an. Dann geht es hier weiter:": ["Connect me with a USB cable. Then continue here:", "Conéctame con un cable USB. Después sigue aquí:", "Branche-moi avec un câble USB. Ensuite, ça continue ici :", "Collegami con un cavo USB. Poi si continua qui:"],
+  "Neues Gerät": ["New device", "Aparato nuevo", "Nouvel appareil", "Dispositivo nuovo"],
+  "Passt nur auf das Waveshare ESP32-S3-ePaper-1.54 V2. Was jetzt darauf läuft, wird ersetzt.": ["Only fits the Waveshare ESP32-S3-ePaper-1.54 V2. Whatever runs on it now is replaced.", "Solo sirve para el Waveshare ESP32-S3-ePaper-1.54 V2. Lo que tenga ahora se sustituye.", "Uniquement pour le Waveshare ESP32-S3-ePaper-1.54 V2. Ce qui s’y trouve actuellement est remplacé.", "Adatto solo al Waveshare ESP32-S3-ePaper-1.54 V2. Ciò che c’è ora viene sostituito."],
+  "Steht das Gerät nicht in der Liste? Schalte es aus, zieh das USB-Kabel ab, halte die obere Taste gedrückt und steck das Kabel wieder ein.": ["The device isn’t in the list? Switch it off, unplug the USB cable, hold the top button and plug the cable back in.", "¿El aparato no está en la lista? Apágalo, desconecta el cable USB, mantén pulsado el botón superior y vuelve a conectar el cable.", "L’appareil n’est pas dans la liste ? Éteins-le, débranche le câble USB, maintiens le bouton du haut et rebranche le câble.", "Il dispositivo non è nell’elenco? Spegnilo, scollega il cavo USB, tieni premuto il tasto superiore e ricollega il cavo."],
+  "Schon eingerichtet": ["Already set up", "Ya configurado", "Déjà configuré", "Già configurato"],
+  "Der Schlaumeier läuft schon? Dann verbinde dich, um etwas zu ändern.": ["Schlaumeier is already running? Then connect to change something.", "¿Schlaumeier ya funciona? Conéctate para cambiar algo.", "Schlaumeier fonctionne déjà ? Connecte-toi pour changer quelque chose.", "Schlaumeier funziona già? Collegati per cambiare qualcosa."],
+  "Firmware aktualisieren": ["Update firmware", "Actualizar firmware", "Mettre à jour le firmware", "Aggiorna firmware"],
+  "Holt die neueste fertige Firmware und spielt sie auf. Einstellungen und gespeicherte Daten bleiben erhalten. Ein eigenes Wake Word geht damit nicht.": ["Downloads the latest ready-made firmware and installs it. Settings and stored data are kept. An own wake word doesn’t work with it.", "Descarga el firmware listo más reciente y lo instala. Los ajustes y los datos guardados se conservan. No admite una palabra de activación propia.", "Télécharge le dernier firmware prêt à l’emploi et l’installe. Les réglages et les données enregistrées sont conservés. Un mot d’éveil personnalisé n’est pas possible avec lui.", "Scarica l’ultimo firmware pronto e lo installa. Impostazioni e dati salvati restano. Non supporta una parola di attivazione propria."],
+  "Neueste Firmware aufspielen": ["Install latest firmware", "Instalar el último firmware", "Installer le dernier firmware", "Installa l’ultimo firmware"],
+  "Selbst gebaute Firmware": ["Firmware you built yourself", "Firmware compilado por ti", "Firmware compilé toi-même", "Firmware compilato da te"],
+  "Diese Firmware kann kein eigenes Wake Word. Dafür musst du sie selbst bauen.": ["This firmware doesn’t support an own wake word. You need to build it yourself for that.", "Este firmware no admite una palabra de activación propia. Para eso tienes que compilarlo tú.", "Ce firmware ne permet pas de mot d’éveil personnalisé. Pour cela, tu dois le compiler toi-même.", "Questo firmware non supporta una parola di attivazione propria. Per quella devi compilarlo tu."],
+  "Auf diesem Gerät antwortet kein Schlaumeier.": ["No Schlaumeier answers on this device.", "En este aparato no responde ningún Schlaumeier.", "Aucun Schlaumeier ne répond sur cet appareil.", "Su questo dispositivo non risponde nessuno Schlaumeier."],
+  "Trag jetzt WLAN und API-Key ein, speichere und starte den Schlaumeier neu.": ["Now enter Wi-Fi and API key, save and restart Schlaumeier.", "Introduce ahora la wifi y la clave API, guarda y reinicia Schlaumeier.", "Indique maintenant le Wi-Fi et la clé API, enregistre et redémarre Schlaumeier.", "Inserisci ora il Wi-Fi e la chiave API, salva e riavvia Schlaumeier."],
+  "Hier läuft noch kein Schlaumeier. Soll ich die Firmware jetzt aufspielen?": ["There’s no Schlaumeier running here yet. Shall I install the firmware now?", "Aquí aún no funciona ningún Schlaumeier. ¿Instalo el firmware ahora?", "Aucun Schlaumeier ne tourne encore ici. Veux-tu que j’installe le firmware maintenant ?", "Qui non c’è ancora nessuno Schlaumeier. Installo il firmware adesso?"],
+  "Noch kein Schlaumeier drauf? Die fertige Firmware kommt direkt von hier, du musst nichts installieren.": ["No Schlaumeier on it yet? The ready-made firmware comes straight from here, you don’t need to install anything.", "¿Aún no tiene Schlaumeier? El firmware listo viene directamente de aquí, no tienes que instalar nada.", "Pas encore de Schlaumeier dessus ? Le firmware prêt à l’emploi vient directement d’ici, tu n’as rien à installer.", "Non c’è ancora Schlaumeier? Il firmware pronto arriva direttamente da qui, non devi installare niente."],
+  "Neue Firmware": ["New firmware", "Firmware nuevo", "Nouveau firmware", "Nuovo firmware"],
+  "Jetzt aufspielen": ["Install now", "Instalar ahora", "Installer maintenant", "Installa ora"],
+  "Version {0} ist da. Auf dem Schlaumeier läuft {1}. Deine Einstellungen bleiben erhalten.": ["Version {0} is available. Schlaumeier is running {1}. Your settings are kept.", "Ya está la versión {0}. Schlaumeier tiene {1}. Tu configuración se conserva.", "La version {0} est disponible. Schlaumeier utilise {1}. Tes réglages sont conservés.", "È disponibile la versione {0}. Su Schlaumeier c’è {1}. Le impostazioni restano."],
+  "eine ältere Version": ["an older version", "una versión anterior", "une version plus ancienne", "una versione precedente"],
+  "Auf dem Schlaumeier: {0} · Neueste: {1}": ["On Schlaumeier: {0} · Latest: {1}", "En Schlaumeier: {0} · Última: {1}", "Sur Schlaumeier : {0} · Dernière : {1}", "Su Schlaumeier: {0} · Ultima: {1}"],
+  "Der Schlaumeier ist aktuell (Version {0}).": ["Schlaumeier is up to date (version {0}).", "Schlaumeier está al día (versión {0}).", "Schlaumeier est à jour (version {0}).", "Schlaumeier è aggiornato (versione {0})."],
+  "Firmware {0} vom {1}, {2} MB": ["Firmware {0} from {1}, {2} MB", "Firmware {0} del {1}, {2} MB", "Firmware {0} du {1}, {2} Mo", "Firmware {0} del {1}, {2} MB"],
+  "Firmware vom {0}, {1} MB": ["Firmware from {0}, {1} MB", "Firmware del {0}, {1} MB", "Firmware du {0}, {1} Mo", "Firmware del {0}, {1} MB"],
+  "Die Firmware lässt sich gerade nicht herunterladen. Bist du online?": ["The firmware can’t be downloaded right now. Are you online?", "Ahora no se puede descargar el firmware. ¿Tienes conexión?", "Impossible de télécharger le firmware pour le moment. Es-tu en ligne ?", "Al momento non si riesce a scaricare il firmware. Sei online?"],
+  "Die heruntergeladene Firmware ist beschädigt. Versuch es bitte noch einmal.": ["The downloaded firmware is damaged. Please try again.", "El firmware descargado está dañado. Inténtalo de nuevo.", "Le firmware téléchargé est endommagé. Réessaie, s’il te plaît.", "Il firmware scaricato è danneggiato. Riprova."],
+  "Lade Firmware …": ["Loading firmware …", "Descargando firmware …", "Chargement du firmware …", "Caricamento firmware …"],
+  "Das ist kein ESP32-S3, sondern: {0}. Ich habe nichts verändert.": ["This isn’t an ESP32-S3 but: {0}. I haven’t changed anything.", "Esto no es un ESP32-S3, sino: {0}. No he cambiado nada.", "Ce n’est pas un ESP32-S3 mais : {0}. Je n’ai rien modifié.", "Questo non è un ESP32-S3 ma: {0}. Non ho cambiato niente."],
+  "Dieses Board hat nur {0} Flash-Speicher. Der Schlaumeier braucht 8 MB (Waveshare V2). Ich habe nichts verändert.": ["This board only has {0} of flash. Schlaumeier needs 8 MB (Waveshare V2). I haven’t changed anything.", "Esta placa solo tiene {0} de memoria flash. Schlaumeier necesita 8 MB (Waveshare V2). No he cambiado nada.", "Cette carte n’a que {0} de mémoire flash. Schlaumeier a besoin de 8 Mo (Waveshare V2). Je n’ai rien modifié.", "Questa scheda ha solo {0} di memoria flash. Schlaumeier ha bisogno di 8 MB (Waveshare V2). Non ho cambiato niente."],
+  "Schreibe … Bitte das Kabel nicht abziehen.": ["Writing … Please don’t unplug the cable.", "Escribiendo … No desconectes el cable.", "Écriture … Ne débranche pas le câble.", "Scrittura … Non scollegare il cavo."],
+  "Aufgespielt. Der Schlaumeier startet …": ["Installed. Schlaumeier is starting …", "Instalado. Schlaumeier está arrancando …", "Installé. Schlaumeier démarre …", "Installato. Schlaumeier si avvia …"],
+  "Fertig.": ["Done.", "Listo.", "Terminé.", "Fatto."],
+  "Aufgespielt. Schalte den Schlaumeier jetzt aus und wieder ein und klick dann auf „Verbinden“.": ["Installed. Now switch Schlaumeier off and on again, then click “Connect”.", "Instalado. Ahora apaga y enciende Schlaumeier y pulsa «Conectar».", "Installé. Éteins et rallume maintenant Schlaumeier, puis clique sur « Connecter ».", "Installato. Ora spegni e riaccendi Schlaumeier, poi fai clic su «Connetti»."],
+  // ---- MP3s ----
+  "Neue MP3s": ["New MP3s", "MP3 nuevos", "Nouveaux MP3", "Nuovi MP3"],
+  "Hörgeschichten und Musik für die Speicherkarte im Schlaumeier. Alle Dateien in einem Ordner gehören zusammen und spielen nacheinander.": ["Audio stories and music for the memory card in Schlaumeier. All files in a folder belong together and play one after another.", "Audiocuentos y música para la tarjeta de memoria de Schlaumeier. Todos los archivos de una carpeta van juntos y suenan uno tras otro.", "Histoires audio et musique pour la carte mémoire de Schlaumeier. Tous les fichiers d’un dossier vont ensemble et sont lus à la suite.", "Audiostorie e musica per la scheda di memoria di Schlaumeier. Tutti i file di una cartella stanno insieme e vengono riprodotti uno dopo l’altro."],
+  "MP3-Dateien": ["MP3 files", "Archivos MP3", "Fichiers MP3", "File MP3"],
+  "oder ein ganzer Ordner": ["or a whole folder", "o una carpeta entera", "ou un dossier entier", "o un’intera cartella"],
+  "Name der Geschichte (Ordner auf der Karte)": ["Name of the story (folder on the card)", "Nombre de la historia (carpeta en la tarjeta)", "Nom de l’histoire (dossier sur la carte)", "Nome della storia (cartella sulla scheda)"],
+  "z. B. Bremer Stadtmusikanten": ["e.g. Town Musicians of Bremen", "p. ej. Los músicos de Bremen", "p. ex. Les musiciens de Brême", "ad es. I musicanti di Brema"],
+  "Leer lassen, wenn jede Datei für sich steht, zum Beispiel bei Liedern.": ["Leave empty if each file stands on its own, for example with songs.", "Déjalo vacío si cada archivo va por separado, por ejemplo con canciones.", "Laisse vide si chaque fichier est indépendant, par exemple pour des chansons.", "Lascia vuoto se ogni file è a sé, ad esempio per le canzoni."],
+  "Auf die Karte laden": ["Load onto the card", "Cargar en la tarjeta", "Charger sur la carte", "Carica sulla scheda"],
+  "Abbrechen": ["Cancel", "Cancelar", "Annuler", "Annulla"],
+  "Ganze Sammlungen gehen schneller mit einem Kartenleser: Leg am Computer den Ordner „mp3“ auf der Karte an und kopier die Dateien hinein.": ["Whole collections are faster with a card reader: create the folder “mp3” on the card on your computer and copy the files into it.", "Las colecciones enteras van más rápido con un lector de tarjetas: crea en el ordenador la carpeta «mp3» en la tarjeta y copia dentro los archivos.", "Les collections entières vont plus vite avec un lecteur de cartes : crée sur l’ordinateur le dossier « mp3 » sur la carte et copie les fichiers dedans.", "Per intere raccolte si fa prima con un lettore di schede: crea sul computer la cartella «mp3» sulla scheda e copiaci i file."],
+  "Auf der Speicherkarte": ["On the memory card", "En la tarjeta de memoria", "Sur la carte mémoire", "Sulla scheda di memoria"],
+  "So hörst du sie": ["How to listen", "Cómo escucharlos", "Comment les écouter", "Come ascoltarli"],
+  "Sag „Spiel die Bremer Stadtmusikanten“, „Spiel weiter“ oder „Was kannst du abspielen?“. Die Stelle merkt er sich. Beim Abspielen hört er nicht zu, dann gilt die obere Taste: kurz drücken für Pause und weiter, lang drücken zum Aufhören. In der Pause kannst du wieder mit ihm sprechen.": ["Say “Play the Town Musicians of Bremen”, “Continue” or “What can you play?”. It remembers where you left off. While playing it doesn’t listen, so use the top button: press briefly to pause and resume, hold to stop. While paused, you can talk to it again.", "Di «Pon Los músicos de Bremen», «Sigue» o «¿Qué puedes poner?». Recuerda por dónde ibas. Mientras suena no escucha; usa el botón superior: pulsación corta para pausar y seguir, larga para terminar. En pausa puedes volver a hablarle.", "Dis « Mets Les musiciens de Brême », « Continue » ou « Que peux-tu lire ? ». Il retient où tu en étais. Pendant la lecture, il n’écoute pas ; utilise le bouton du haut : appui court pour mettre en pause et reprendre, long pour arrêter. En pause, tu peux de nouveau lui parler.", "Di’ «Metti I musicanti di Brema», «Continua» o «Cosa puoi riprodurre?». Ricorda dove eri rimasto. Durante la riproduzione non ascolta: usa il tasto superiore, pressione breve per pausa e ripresa, lunga per finire. In pausa puoi parlargli di nuovo."],
+  "MP3s: {0} · {1} frei": ["MP3s: {0} · {1} free", "MP3: {0} · {1} libres", "MP3 : {0} · {1} libres", "MP3: {0} · {1} liberi"],
+  "Einzelne MP3s": ["Single MP3s", "MP3 sueltos", "MP3 seuls", "MP3 singoli"],
+  "Ganzen Ordner löschen": ["Delete the whole folder", "Borrar toda la carpeta", "Supprimer tout le dossier", "Elimina l’intera cartella"],
+  "Erst nach der Übertragung.": ["Only after the transfer.", "Solo después de la transferencia.", "Seulement après le transfert.", "Solo dopo il trasferimento."],
+  "„{0}“ wirklich von der Karte löschen?": ["Really delete “{0}” from the card?", "¿Borrar «{0}» de la tarjeta?", "Vraiment supprimer « {0} » de la carte ?", "Eliminare davvero «{0}» dalla scheda?"],
+  "Bitte zuerst MP3-Dateien auswählen.": ["Please choose MP3 files first.", "Elige primero archivos MP3.", "Choisis d’abord des fichiers MP3.", "Scegli prima dei file MP3."],
+  "{0} MP3s mit gleichem Namen sind schon auf der Karte. Ersetzen?": ["{0} MP3s with the same name are already on the card. Replace them?", "Ya hay {0} MP3 con el mismo nombre en la tarjeta. ¿Reemplazarlos?", "{0} MP3 du même nom sont déjà sur la carte. Les remplacer ?", "Sulla scheda ci sono già {0} MP3 con lo stesso nome. Sostituirli?"],
+  "{0} von {1} · {2} · noch etwa {3} Min.": ["{0} of {1} · {2} · about {3} min left", "{0} de {1} · {2} · quedan unos {3} min", "{0} sur {1} · {2} · encore {3} min environ", "{0} di {1} · {2} · ancora circa {3} min"],
+  "Fertig: {0} MP3s, {1} in {2} s ({3} KB/s).": ["Done: {0} MP3s, {1} in {2} s ({3} KB/s).", "Listo: {0} MP3, {1} en {2} s ({3} KB/s).", "Terminé : {0} MP3, {1} en {2} s ({3} Ko/s).", "Fatto: {0} MP3, {1} in {2} s ({3} KB/s)."],
+  "Alle {0} MP3s sind schon auf der Karte.": ["All {0} MP3s are already on the card.", "Los {0} MP3 ya están en la tarjeta.", "Les {0} MP3 sont déjà sur la carte.", "Tutti i {0} MP3 sono già sulla scheda."],
+  "Es werden gerade MP3s übertragen. Trotzdem trennen?": ["MP3s are being transferred. Disconnect anyway?", "Se están transfiriendo MP3. ¿Desconectar de todos modos?", "Des MP3 sont en cours de transfert. Déconnecter quand même ?", "È in corso il trasferimento di MP3. Scollegare comunque?"],
+  "Die Firmware kennt noch keine MP3s. Bitte neue Firmware flashen.": ["The firmware doesn’t know MP3s yet. Please flash the new firmware.", "El firmware aún no conoce los MP3. Instala el firmware nuevo.", "Le firmware ne connaît pas encore les MP3. Installe le nouveau firmware.", "Il firmware non conosce ancora gli MP3. Installa il nuovo firmware."],
+  "Im Schlaumeier steckt keine Speicherkarte. Schalte ihn aus, steck eine ein und schalte ihn wieder an.": ["There is no memory card in Schlaumeier. Switch it off, insert one and switch it on again.", "No hay tarjeta de memoria en Schlaumeier. Apágalo, inserta una y vuelve a encenderlo.", "Il n’y a pas de carte mémoire dans Schlaumeier. Éteins-le, insère une carte et rallume-le.", "In Schlaumeier non c’è una scheda di memoria. Spegnilo, inseriscine una e riaccendilo."],
+  "Die Speicherkarte ist nicht lesbar. Sie braucht das Format FAT32 (so sind Karten bis 32 GB meist ab Werk).": ["The memory card can’t be read. It needs the FAT32 format (cards up to 32 GB usually come that way).", "No se puede leer la tarjeta. Necesita el formato FAT32 (las tarjetas de hasta 32 GB suelen venir así).", "La carte mémoire est illisible. Il lui faut le format FAT32 (les cartes jusqu’à 32 Go le sont en général d’origine).", "La scheda non è leggibile. Serve il formato FAT32 (le schede fino a 32 GB di solito lo hanno già)."],
+  "Die Speicherkarte ist voll.": ["The memory card is full.", "La tarjeta de memoria está llena.", "La carte mémoire est pleine.", "La scheda di memoria è piena."],
+  "Die Speicherkarte lässt sich nicht beschreiben.": ["Can’t write to the memory card.", "No se puede escribir en la tarjeta de memoria.", "Impossible d’écrire sur la carte mémoire.", "Impossibile scrivere sulla scheda di memoria."],
+  "Der Schlaumeier ist gerade beschäftigt. Versuch es gleich noch einmal.": ["Schlaumeier is busy right now. Try again in a moment.", "Schlaumeier está ocupado. Inténtalo de nuevo en un momento.", "Schlaumeier est occupé. Réessaie dans un instant.", "Schlaumeier è occupato. Riprova tra poco."],
+  "Bei der Übertragung ging etwas kaputt. Versuch es bitte noch einmal.": ["Something broke during the transfer. Please try again.", "Algo falló en la transferencia. Inténtalo de nuevo.", "Le transfert a été corrompu. Réessaie.", "Qualcosa è andato storto nel trasferimento. Riprova."],
+  "Die Übertragung ist stehen geblieben. Versuch es bitte noch einmal.": ["The transfer stalled. Please try again.", "La transferencia se ha detenido. Inténtalo de nuevo.", "Le transfert s’est bloqué. Réessaie.", "Il trasferimento si è bloccato. Riprova."],
+  "Abgebrochen.": ["Cancelled.", "Cancelado.", "Annulé.", "Annullato."],
   // ---- Meldungen aus dem Skript ----
   "Port lässt sich nicht öffnen: {0} Läuft noch idf.py monitor?": ["Can’t open the port: {0} Is idf.py monitor still running?", "No se puede abrir el puerto: {0} ¿Sigue abierto idf.py monitor?", "Impossible d’ouvrir le port : {0} idf.py monitor tourne-t-il encore ?", "Impossibile aprire la porta: {0} idf.py monitor è ancora aperto?"],
   "Verbinde …": ["Connecting …", "Conectando …", "Connexion …", "Connessione …"],
-  "Keine Antwort. Ist die neue Firmware drauf?": ["No answer. Is the new firmware installed?", "Sin respuesta. ¿Tiene el firmware nuevo?", "Pas de réponse. Le nouveau firmware est-il installé ?", "Nessuna risposta. C’è il firmware nuovo?"],
   "Verbunden mit Schlaumeier (Firmware {0}, Wake Word „{1}“)": ["Connected to Schlaumeier (firmware {0}, wake word “{1}”)", "Conectado a Schlaumeier (firmware {0}, palabra de activación «{1}»)", "Connecté à Schlaumeier (firmware {0}, mot d’éveil « {1} »)", "Connesso a Schlaumeier (firmware {0}, parola di attivazione «{1}»)"],
   "Nicht verbunden.": ["Not connected.", "No conectado.", "Non connecté.", "Non connesso."],
   "Es gibt ungespeicherte Änderungen. Trotzdem trennen?\nBeim nächsten Verbinden werden die Werte vom Gerät neu geladen.": ["There are unsaved changes. Disconnect anyway?\nThe next time you connect, the values are reloaded from the device.", "Hay cambios sin guardar. ¿Desconectar de todos modos?\nAl volver a conectar se recargan los valores del dispositivo.", "Il y a des modifications non enregistrées. Déconnecter quand même ?\nÀ la prochaine connexion, les valeurs seront relues depuis l’appareil.", "Ci sono modifiche non salvate. Disconnettere comunque?\nAlla prossima connessione i valori vengono ricaricati dal dispositivo."],
@@ -619,11 +852,8 @@ const I18N = {
   "Eigenes Wake Word löschen? Er hört dann wieder auf das eingebaute Wort.": ["Delete the own wake word? It will then listen for the built-in word again.", "¿Borrar la palabra de activación propia? Volverá a responder a la palabra integrada.", "Supprimer le mot d’éveil personnalisé ? Il réagira de nouveau au mot intégré.", "Eliminare la parola di attivazione propria? Tornerà a rispondere alla parola integrata."],
   "Entfernt. Nach dem Neustart gilt wieder das eingebaute Wort.": ["Removed. After a restart, the built-in word applies again.", "Quitada. Tras reiniciar vuelve a valer la palabra integrada.", "Supprimé. Après un redémarrage, le mot intégré s’applique de nouveau.", "Rimossa. Dopo il riavvio vale di nuovo la parola integrata."],
   "Bitte die .hex-Datei wählen.": ["Please choose the .hex file.", "Elige el archivo .hex.", "Choisis le fichier .hex.", "Scegli il file .hex."],
-  "Lade Flash-Werkzeug …": ["Loading flash tool …", "Cargando la herramienta de grabación …", "Chargement de l’outil de flashage …", "Caricamento dello strumento di flash …"],
   "Die Datei enthält keine Daten.": ["The file contains no data.", "El archivo no contiene datos.", "Le fichier ne contient aucune donnée.", "Il file non contiene dati."],
   "Verbinde mit dem Bootloader …": ["Connecting to the bootloader …", "Conectando con el bootloader …", "Connexion au bootloader …", "Connessione al bootloader …"],
-  "Schreibe …": ["Writing …", "Escribiendo …", "Écriture …", "Scrittura …"],
-  "Fertig. Der Schlaumeier startet neu. Danach wieder „Verbinden“.": ["Done. Schlaumeier is restarting. Then click “Connect” again.", "Listo. Schlaumeier se reinicia. Después pulsa «Conectar» otra vez.", "Terminé. Schlaumeier redémarre. Ensuite, clique à nouveau sur « Connecter ».", "Fatto. Schlaumeier si riavvia. Poi clicca di nuovo su «Connetti»."],
   "Fehler: {0}": ["Error: {0}", "Error: {0}", "Erreur : {0}", "Errore: {0}"],
   "Fehler": ["Error", "Error", "Erreur", "Errore"],
   "nicht verbunden": ["not connected", "no conectado", "non connecté", "non connesso"],
@@ -681,7 +911,7 @@ function translateStatic() {
 const KEYS = ["SPRACHE","WLAN_SSID","WLAN_PASSWORT","ANBIETER","OPENAI_KEY","GEMINI_KEY","MISTRAL_KEY",
   "GEMINI_MODELL","GEMINI_STIMME","MISTRAL_MODELL","MISTRAL_STIMME","MODELL","STIMME","ORT","ORT_LAT","ORT_LON","ZEITZONE",
   "TAGESLIMIT","BUDGET_MONAT","LAUTSTAERKE","MIKRO_DB","RUHE_BIS","PERSOENLICHKEIT","SUCHE","SUCHMODELL",
-  "RUECKFRAGE","WAKEWORD","HALTESTELLEN","BILDERRAHMEN"];
+  "RUECKFRAGE","WAKEWORD","HALTESTELLEN","HEIM_ADRESSE","HEIM_LAT","HEIM_LON","BILDERRAHMEN","KINDER","KINDER_SUCHE","KINDER_BILDER"];
 const CAL_N = 5;
 for (let i = 1; i <= CAL_N; i++) KEYS.push(`KALENDER${i}_NAME`, `KALENDER${i}_URL`);
 const SECRET = new Set(["WLAN_PASSWORT","OPENAI_KEY","GEMINI_KEY","MISTRAL_KEY"]);
@@ -690,6 +920,7 @@ const calClear = new Set();   // Kalender, deren Adresse beim Speichern geloesch
 const SET_MARK = "<gesetzt>";
 
 let port = null, reader = null, writer = null, readLoopDone = null;
+let upSink = null;   // Empfaenger der Quittungen beim Hochladen von MP3s
 let lineBuf = "", pending = null, chain = Promise.resolve();
 let loaded = {};     // Werte, wie sie vom Geraet kamen
 const enc = new TextEncoder();
@@ -699,8 +930,10 @@ function setState(...m) { stateMsg = m; $("state").textContent = t(...m); }
 function msg(id, text, ok = true) { const e = $(id); e.textContent = text; e.className = "msg " + (ok ? "ok" : "err"); }
 
 // ---- Log ----
+let locked = false;    // Passwort noetig und noch nicht eingegeben
 const logLines = [];
 function log(line) {
+  if (locked) return;   // das Log verraet Fragen und Antworten
   logLines.push(line);
   if (logLines.length > 400) logLines.shift();
   const el = $("log");
@@ -733,6 +966,7 @@ async function readLoop() {
     } finally {
       reader.releaseLock();
       reader = null;
+      if (upSink) upSink("ERR UPEND Zeit");   // Kabel gezogen
     }
   }
 }
@@ -743,6 +977,7 @@ function onLine(line) {
   const p = line.indexOf("@SM ");
   if (p < 0) { if (line.trim()) log(line); return; }
   const body = line.slice(p + 4);
+  if (upSink && /^(ACK|OK UPEND|ERR UPEND)\b/.test(body)) { upSink(body); return; }
   if (pending) {
     pending.lines.push(body);
     if (pending.until(body)) { const pnd = pending; pending = null; clearTimeout(pnd.timer); pnd.resolve(pnd.lines); }
@@ -771,50 +1006,182 @@ function check(lines, word) {
   return last;
 }
 
+let lastPort = null;    // zuletzt gewaehltes Geraet, auch wenn darauf (noch) kein Schlaumeier laeuft
+const USB = { filters: [{ usbVendorId: 0x303a }] };
 async function connect() {
   if (!("serial" in navigator)) { $("noSerial").style.display = "block"; return; }
+  let p;
+  try { p = await navigator.serial.requestPort(USB); } catch { return; }
+  await openPort(p);
+}
+// tries: so oft nach dem Schlaumeier fragen. Das Geraet startet evtl. gerade neu.
+async function openPort(p, tries = 5) {
   try {
-    port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
-  } catch { return; }
-  try {
-    await port.open({ baudRate: 115200 });
+    await p.open({ baudRate: 115200 });
   } catch (e) {
     setState("Port lässt sich nicht öffnen: {0} Läuft noch idf.py monitor?", e.message);
-    port = null; return;
+    return false;
   }
+  port = lastPort = p;
   writer = port.writable.getWriter();
   readLoopDone = readLoop();
   setState("Verbinde …");
-  // Das Geraet startet evtl. gerade neu: einige Male versuchen
   let hello = null;
-  for (let i = 0; i < 8 && !hello; i++) {
+  for (let i = 0; i < tries && !hello && writer; i++) {
     try { hello = (await cmd("HELLO", l => l.startsWith("HELLO"), 1500)).pop(); }
     catch { await new Promise(r => setTimeout(r, 700)); }
   }
-  if (!hello) { setState("Keine Antwort. Ist die neue Firmware drauf?"); await disconnect(); return; }
+  if (!hello) {
+    await disconnect();
+    setState("Auf diesem Gerät antwortet kein Schlaumeier.");
+    offerInstall(true);
+    return false;
+  }
+  offerInstall(false);
   const parts = hello.split(" ");
   const ww = hello.split("|")[1] || "";
-  setState("Verbunden mit Schlaumeier (Firmware {0}, Wake Word „{1}“)", parts.slice(2, 5).join(" ").split("|")[0], ww);
+  fwOnDevice = hello.split("|")[2] || "";      // aeltere Firmware nennt keine Version
+  setState("Verbunden mit Schlaumeier (Firmware {0}, Wake Word „{1}“)", fwOnDevice || parts.slice(2, 5).join(" ").split("|")[0], ww);
+  loadManifest().catch(() => {});              // gibt es etwas Neueres?
   document.body.classList.remove("disabled-all");
   $("btnConnect").textContent = t("Trennen");
+  showTab(localStorage.getItem(TAB_KEY) || "start");
   await cmd("QUIET " + ($("verbose").checked ? 0 : 1), okOrErr("QUIET")).catch(() => {});
-  await loadAll();
+  await enter();
+  // Frisch aufgespielt oder zurueckgesetzt: gleich dorthin, wo WLAN und Key hingehoeren
+  if (!locked && "WLAN_SSID" in loaded && !loaded.WLAN_SSID) {
+    showTab("setup");
+    msg("saveMsg", t("Trag jetzt WLAN und API-Key ein, speichere und starte den Schlaumeier neu."));
+  }
+  return true;
+}
+// Karte "Neues Geraet": empty = verbunden, aber es antwortet kein Schlaumeier
+let emptyDevice = false;
+function offerInstall(empty) {
+  emptyDevice = empty;
+  $("newBox").classList.toggle("attention", empty);
+  $("newIntro").textContent = t(empty ? "Hier läuft noch kein Schlaumeier. Soll ich die Firmware jetzt aufspielen?" : "Noch kein Schlaumeier drauf? Die fertige Firmware kommt direkt von hier, du musst nichts installieren.");
+  if (empty) { showTab("start", false); $("newBox").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
 }
 
+// ---- Passwort ----
+let lockInfo = null;   // { set, open, wait } oder null (Firmware kennt noch kein Passwort)
+async function loadLock() {
+  const l = (await cmd("LOCK", okOrErr("LOCK"))).pop();
+  const m = l.match(/^OK LOCK (\d) (\d) (\d+)/);
+  lockInfo = m ? { set: m[1] === "1", open: m[2] === "1", wait: +m[3] } : null;
+  renderLock();
+}
+function renderLock() {
+  const known = !!lockInfo;
+  for (const id of ["pwNew", "pwNew2", "btnPwSet", "btnReset"]) $(id).disabled = !!port && !known;
+  $("btnPwDel").style.display = known && lockInfo.set ? "" : "none";
+  $("pwInfo").textContent = !port ? "" : !known ? t("Die Firmware kennt noch keinen Schutz. Bitte neue Firmware flashen.") : lockInfo.set ? t("Es ist ein Passwort gesetzt.") : t("Es ist kein Passwort gesetzt.");
+  // aeltere Firmware kennt die Kindersicherung nicht
+  for (const k of ["KINDER", "KINDER_SUCHE", "KINDER_BILDER"]) $(k).disabled = !!port && !(k in loaded);
+}
+function setLocked(on) {
+  locked = on;
+  document.body.classList.toggle("locked", on);
+  if (on) { logLines.length = 0; $("log").textContent = ""; }
+  updateSavebar();
+}
+// Nach dem Verbinden oder einem Neustart: anmelden lassen oder alles laden
+async function enter() {
+  await loadLock();
+  if (lockInfo && !lockInfo.open) {
+    clearDevice();
+    setLocked(true);
+    $("loginPw").value = "";
+    msg("loginMsg", lockInfo.wait ? t("Zu viele Versuche. Bitte warte {0} Sekunden.", lockInfo.wait) : "", false);
+    $("loginPw").focus();
+    return;
+  }
+  setLocked(false);
+  await loadAll();
+}
+// Nichts vom Geraet auf der Seite stehen lassen
+function clearDevice() {
+  loaded = {};
+  calClear.clear();
+  for (const k of KEYS) if (k === "HALTESTELLEN" || $(k).tagName !== "SELECT") fieldSet(k, "");
+  for (const id in textBase) { $(id).value = ""; textBase[id] = ""; }
+  skillIds = []; newSkill();
+  pics = null; $("picList").innerHTML = ""; $("picInfo").textContent = "";
+  mp3s = null; $("mpList").innerHTML = ""; $("mpInfo").textContent = ""; $("mpFolders").innerHTML = "";
+  lastStatus = null; $("stats").innerHTML = "";
+  lastReminders = null; $("reminders").textContent = "–";
+  updateDirty();
+}
+$("btnLogin").onclick = async () => {
+  const pw = $("loginPw").value;
+  if (!pw) return;
+  $("btnLogin").disabled = true;
+  try {
+    const l = (await cmd("LOGIN " + pw, okOrErr("LOGIN"), 10000)).pop();
+    if (l.startsWith("OK LOGIN")) { $("loginPw").value = ""; msg("loginMsg", ""); await enter(); }
+    else {
+      const wait = +(l.match(/ (\d+)$/) || [0, 0])[1];
+      msg("loginMsg", (l.includes("falsch") ? t("Das Passwort stimmt nicht.") + " " : "") + (wait ? t("Zu viele Versuche. Bitte warte {0} Sekunden.", wait) : ""), false);
+      $("loginPw").select();
+    }
+  } catch (e) { msg("loginMsg", e.message, false); }
+  $("btnLogin").disabled = false;
+};
+$("loginPw").onkeydown = e => { if (e.key === "Enter") $("btnLogin").click(); };
+$("btnPwSet").onclick = async () => {
+  const a = $("pwNew").value, n = enc.encode(a).length;
+  if (n < 4 || n > 64) { msg("pwMsg", t("Das Passwort braucht 4 bis 64 Zeichen."), false); return; }
+  if (a !== $("pwNew2").value) { msg("pwMsg", t("Die beiden Eingaben sind verschieden."), false); return; }
+  try {
+    check(await cmd("PASSWORT " + a, okOrErr("PASSWORT"), 10000), "PASSWORT");
+    $("pwNew").value = $("pwNew2").value = "";
+    await loadLock();
+    msg("pwMsg", t("Gespeichert. Beim nächsten Verbinden wird es abgefragt."));
+  } catch (e) { msg("pwMsg", e.message, false); }
+};
+$("btnPwDel").onclick = async () => {
+  if (!confirm(t("Passwort wirklich entfernen?"))) return;
+  try {
+    check(await cmd("PASSWORT", okOrErr("PASSWORT")), "PASSWORT");
+    await loadLock();
+    msg("pwMsg", t("Entfernt."));
+  } catch (e) { msg("pwMsg", e.message, false); }
+};
+$("btnReset").onclick = async () => {
+  if (!confirm(t("Wirklich alles löschen? WLAN, Keys, Notizen, Listen, Skills und Bilder sind dann weg und lassen sich nicht wiederherstellen."))) return;
+  try {
+    check(await cmd("RESET", okOrErr("RESET")), "RESET");
+    clearDevice();
+    await disconnect();
+    msg("resetMsg", t("Der Schlaumeier löscht alles und startet neu. Verbinde dich in etwa 20 Sekunden wieder und richte ihn neu ein."));
+  } catch (e) { msg("resetMsg", e.message, false); }
+};
+function showKids() { $("kidsMore").style.display = $("KINDER").value === "an" ? "" : "none"; }
+$("KINDER").addEventListener("change", showKids);
+
 async function disconnect() {
+  if (mpJob) { mpJob.stop = true; await mpJob.done; }
   document.body.classList.add("disabled-all");
   $("btnConnect").textContent = t("Verbinden");
   try { if (writer) { await cmd("QUIET 0", okOrErr("QUIET"), 1000).catch(() => {}); writer.releaseLock(); } } catch {}
   try { if (reader) await reader.cancel(); } catch {}
   try { await readLoopDone; } catch {}
   try { if (port) await port.close(); } catch {}
-  writer = null; port = null;
+  writer = null; port = null; fwOnDevice = null;
+  renderFwInfo();
+  if (lockInfo && lockInfo.set) { clearDevice(); $("log").textContent = ""; logLines.length = 0; }   // mit Passwort: nichts stehen lassen
+  lockInfo = null;
+  setLocked(false);
+  renderLock();
   setState("Nicht verbunden.");
   updateDirty();
 }
 
+$("btnConnect2").onclick = () => connect();
 $("btnConnect").onclick = () => {
   if (!port) return connect();
+  if (mpJob && !confirm(t("Es werden gerade MP3s übertragen. Trotzdem trennen?"))) return;
   if (isDirty() && !confirm(t("Es gibt ungespeicherte Änderungen. Trotzdem trennen?\nBeim nächsten Verbinden werden die Werte vom Gerät neu geladen."))) return;
   disconnect();
 };
@@ -871,6 +1238,10 @@ async function loadCfg() {
   for (const k of KEYS) if (k in loaded) fieldSet(k, loaded[k]);
   relabelCals();
   showProvider();
+  showKids();
+  renderLock();
+  $("homeSec").style.display = "HEIM_ADRESSE" in loaded ? "" : "none";     // erst ab Firmware 0.9.2
+  $("heimMsg").textContent = "";
   updateDirty();
 }
 
@@ -906,6 +1277,10 @@ function relabel() {
   renderStatus();
   renderReminders();
   renderPics();
+  renderMp3s();
+  renderLock();
+  offerInstall(emptyDevice && !port);
+  renderFwInfo();
   if (typeof skillSelect === "function" && port) skillSelect();
   updateDirty();
 }
@@ -960,7 +1335,7 @@ function isDirty() {
 function updateDirty() {
   const changed = port ? new Set(pendingChanges().map(c => c[0])) : new Set();
   for (const k of KEYS) for (const el of fieldEls(k)) el.classList.toggle("changed", changed.has(k));
-  const n = changed.size;
+  const n = [...changed].filter(k => k !== "HEIM_LAT" && k !== "HEIM_LON").length || changed.size;   // Adresse samt Koordinaten zaehlt einmal
   $("btnSave").classList.toggle("dirty", n > 0);
   $("btnSave").textContent = n ? t(n === 1 ? "Einstellungen speichern ({0} Änderung)" : "Einstellungen speichern ({0} Änderungen)", n) : t("Einstellungen speichern");
   for (const [id, btn] of [["memText", "btnMemSave"], ["listText", "btnListSave"], ["todoText", "btnTodoSave"]]) {
@@ -982,22 +1357,27 @@ function updateDirty() {
 
 // ---- Reiter ----
 const TAB_KEY = "schlaumeier.tab";
-const SAVE_TABS = ["tab-setup", "tab-place", "tab-pics"];   // dort gibt es die Leiste zum Speichern der Einstellungen
+const SAVE_TABS = ["tab-setup", "tab-place", "tab-pics", "tab-safe"];   // dort gibt es die Leiste zum Speichern der Einstellungen
 function updateSavebar() {
   const cur = document.querySelector(".tab.active");
-  const show = !!port && !!cur && SAVE_TABS.includes(cur.id);
+  const show = !!port && !locked && !!cur && SAVE_TABS.includes(cur.id);
   $("savebar").classList.toggle("show", show);
   document.body.classList.toggle("has-savebar", show);
 }
-function showTab(id) {
+function showTab(id, remember = true) {
   if (!$("tab-" + id)) id = "start";
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.id === "tab-" + id));
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
-  localStorage.setItem(TAB_KEY, id);
+  if (remember) localStorage.setItem(TAB_KEY, id);
   updateSavebar();
 }
 document.querySelectorAll("#tabs button").forEach(b => (b.onclick = () => showTab(b.dataset.tab)));
-showTab(localStorage.getItem(TAB_KEY) || "start");
+// Bricht das Menue um (schmales Fenster, lange Sprache)? Die Breite der Knoepfe bleibt gleich, sonst wuerde es flackern.
+new ResizeObserver(() => {
+  const nav = $("tabs"), b = nav.children;
+  nav.classList.toggle("wrapped", b[b.length - 1].offsetTop > b[0].offsetTop + 4);
+}).observe($("tabs"));
+showTab("start", false);   // ohne Geraet zuerst: aufspielen oder verbinden
 document.addEventListener("input", updateDirty);
 document.addEventListener("change", updateDirty);
 $("dirtyBadge").onclick = () => {
@@ -1006,9 +1386,10 @@ $("dirtyBadge").onclick = () => {
   if (tab) showTab(tab.id.slice(4));
   (first || $("btnSave")).scrollIntoView({ behavior: "smooth", block: "center" });
 };
-window.addEventListener("beforeunload", e => { if (isDirty()) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("beforeunload", e => { if (isDirty() || mpJob) { e.preventDefault(); e.returnValue = ""; } });
 
 async function saveCfg() {
+  await resolveHome();
   const changes = pendingChanges();
   if (!changes.length) { msg("saveMsg", t("Nichts geändert.")); return; }
   for (const [k, v] of changes) {
@@ -1016,7 +1397,7 @@ async function saveCfg() {
     check(await cmd(`SET ${k}=${v}`, okOrErr("SET")), "SET");
   }
   const last = check(await cmd("SAVE", okOrErr("SAVE"), 8000), "SAVE");
-  msg("saveMsg", t("Gespeichert ({0}).", changes.map(c => c[0]).join(", ")));
+  msg("saveMsg", t("Gespeichert ({0}).", changes.map(c => c[0]).filter(k => !/^HEIM_L/.test(k)).join(", ")));
   await loadCfg();
   return last;
 }
@@ -1030,7 +1411,7 @@ $("btnReboot").onclick = async () => {
     msg("saveMsg", t("Startet neu …"));
     setTimeout(async () => {
       for (let i = 0; i < 15; i++) {
-        try { await cmd("HELLO", l => l.startsWith("HELLO"), 1500); msg("saveMsg", t("Neu gestartet.")); await loadAll(); return; }
+        try { await cmd("HELLO", l => l.startsWith("HELLO"), 1500); msg("saveMsg", t("Neu gestartet.")); await enter(); return; }
         catch { await new Promise(r => setTimeout(r, 1000)); }
       }
       msg("saveMsg", t("Er antwortet nicht mehr. Ggf. neu verbinden."), false);
@@ -1082,6 +1463,50 @@ async function searchStop(i) {
   } catch (e) {
     showResults($("stopResults"), [{ html: "<small>" + esc(t("Suche nicht erreichbar. Der Name reicht aber auch so, der Schlaumeier sucht selbst.")) + "</small>" }], () => {});
   }
+}
+// ---- Heimatadresse: Start der Verbindungssuche. Das Geraet braucht die Koordinaten. ----
+async function findHome(q) {
+  const lat = parseFloat($("ORT_LAT").value) || 52.52, lon = parseFloat($("ORT_LON").value) || 13.41;
+  const r = await fetch(`https://api.transitous.org/api/v1/geocode?type=ADDRESS&numResults=8&placeBias=5&language=${devLang()}&place=${lat},${lon}&text=${encodeURIComponent(q)}`);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const seen = new Set(), out = [];
+  for (const x of await r.json()) {
+    const city = ((x.areas || []).find(a => a.default) || {}).name || "";
+    const name = `${x.name}, ${[x.zip, city].filter(Boolean).join(" ")}`.replace(/, $/, "");
+    if (!seen.has(name)) { seen.add(name); out.push({ name, lat: x.lat, lon: x.lon }); }
+  }
+  return out;
+}
+function setHome(x) {
+  $("HEIM_ADRESSE").value = x ? x.name.replace(/;/g, ",").slice(0, 90) : "";
+  $("HEIM_LAT").value = x ? x.lat.toFixed(5) : "";
+  $("HEIM_LON").value = x ? x.lon.toFixed(5) : "";
+  updateDirty();
+}
+$("btnHeim").onclick = async () => {
+  const q = $("HEIM_ADRESSE").value.trim();
+  if (!q) return;
+  $("heimMsg").textContent = "";
+  try {
+    const items = (await findHome(q)).map(x => ({ x, html: esc(x.name) }));
+    if (!items.length) items.push({ x: null, html: "<small>" + esc(t("Nichts gefunden")) + "</small>" });
+    showResults($("heimResults"), items, ({ x }) => { if (x) { setHome(x); msg("heimMsg", t("Gefunden. Zum Übernehmen noch speichern.")); } });
+  } catch (e) { showResults($("heimResults"), [{ html: "<small>" + esc(t("Suche nicht erreichbar: {0}", e.message)) + "</small>" }], () => {}); }
+};
+$("HEIM_ADRESSE").onkeydown = e => { if (e.key === "Enter") $("btnHeim").click(); };
+// Von Hand geaendert: alte Koordinaten gelten nicht mehr
+$("HEIM_ADRESSE").addEventListener("input", () => { $("HEIM_LAT").value = $("HEIM_LON").value = ""; $("heimMsg").textContent = ""; });
+// Vor dem Speichern: getippt, aber nicht gesucht
+async function resolveHome() {
+  const q = $("HEIM_ADRESSE").value.trim();
+  if (!("HEIM_ADRESSE" in loaded)) return;
+  if (!q) { setHome(null); return; }
+  if ($("HEIM_LAT").value) return;
+  let hit;
+  try { [hit] = await findHome(q); }
+  catch (e) { throw new Error(t("Suche nicht erreichbar: {0}", e.message)); }
+  if (!hit) throw new Error(t("Heimatadresse nicht gefunden. Prüf Straße, Hausnummer und Ort."));
+  setHome(hit);
 }
 // Kalender: Name + Adresse (geheim) + Entfernen
 for (let i = 1; i <= CAL_N; i++) {
@@ -1143,6 +1568,9 @@ function renderStatus() {
   ];
   if ("termine" in s && s.kal_stand)
     cells.push([String(s.termine), t("Termine (Stand {0})", new Date(s.kal_stand * 1000).toLocaleString(LOCALE[lang], { dateStyle: "short", timeStyle: "short" }))]);
+  const ww = s.eigenes_wakeword !== false;   // fertige Firmware: ohne microWakeWord
+  $("wwNo").style.display = ww ? "none" : "";
+  $("btnWwUp").disabled = !ww;
   $("stats").innerHTML = cells.map(([b, lbl]) => `<div class="stat"><b>${esc(b)}</b><span>${esc(lbl)}</span></div>`).join("");
 }
 $("btnStatus").onclick = () => loadStatus().catch(e => ($("stats").textContent = e.message));
@@ -1250,6 +1678,55 @@ $("skillSel").onchange = async () => {
 $("btnSkillNew").onclick = () => {
   if (skillDirty() && !confirm(t("Der Skill „{0}“ hat ungespeicherte Änderungen. Verwerfen?", skillCur || $("skillName").value))) return;
   msg("skillMsg", ""); newSkill();
+};
+// Hochladen: eine Datei landet zum Anpassen im Editor (z. B. Verein eintragen), mehrere werden gleich gespeichert
+const SKILL_MAX = 20, SKILL_BYTES = 8 * 1024;   // wie in main/skills.h
+async function readSkillFile(file) {
+  if (file.size > SKILL_BYTES) throw new Error(t("Die Datei ist zu groß, höchstens 8 KB."));
+  const f = parseSkill(await file.text());
+  const base = file.name.replace(/\.txt$/i, "");
+  const id = SKILL_ID_RE.test(base) ? base : slug(base);
+  if (!f.name) f.name = base;
+  if (!id || !f.body || f.body.includes("\0") || f.body.includes("\uFFFD")) throw new Error(t("Das ist keine Skill-Datei."));
+  if (textBytes(buildSkill(f)).length > SKILL_BYTES) throw new Error(t("Die Datei ist zu groß, höchstens 8 KB."));
+  return { id, f };
+}
+async function uploadSkills(files) {
+  const found = new Map(), bad = [];
+  for (const file of files) {
+    try { const x = await readSkillFile(file); found.set(x.id, x.f); } catch (e) { bad.push(file.name + ": " + e.message); }
+  }
+  if (files.length === 1 && found.size) {
+    const [id, f] = [...found][0];
+    if (skillIds.includes(id)) { await loadSkill(id); skillFill(f, id, false); updateDirty(); } else newSkill(f, id);
+    msg("skillMsg", t("Geladen. Passe den Skill an und klick auf „Speichern“."));
+    return;
+  }
+  const double = [...found.keys()].filter(id => skillIds.includes(id));
+  if (double.length && !confirm(t("Diese Skills gibt es schon: {0}. Überschreiben?", double.join(", ")))) double.forEach(id => found.delete(id));
+  let n = 0, last = null;
+  for (const [id, f] of found) {
+    if (!skillIds.includes(id) && skillIds.length >= SKILL_MAX) { bad.push(id + ": " + t("Es passen höchstens 20 Skills.")); continue; }
+    try {
+      await writeFile(`skills/${id}.txt`, textBytes(buildSkill(f)));
+      if (!skillIds.includes(id)) skillIds.push(id);
+      n++; last = id;
+    } catch (e) { bad.push(id + ": " + e.message); }
+  }
+  if (n) await loadSkills(last);
+  msg("skillMsg", [t("{0} Skills gespeichert.", n), ...bad].join(" "), !bad.length);
+}
+$("btnSkillUp").onclick = () => {
+  if (skillDirty() && !confirm(t("Der Skill „{0}“ hat ungespeicherte Änderungen. Verwerfen?", skillCur || $("skillName").value))) return;
+  $("skillFiles").value = "";   // sonst meldet dieselbe Datei beim zweiten Mal nichts
+  $("skillFiles").click();
+};
+$("skillFiles").onchange = async () => {
+  const files = [...$("skillFiles").files];
+  if (!files.length) return;
+  msg("skillMsg", ""); $("btnSkillUp").disabled = true;
+  try { await uploadSkills(files); } catch (e) { msg("skillMsg", e.message, false); }
+  $("btnSkillUp").disabled = false;
 };
 $("btnSkillEx").onclick = () => {
   if (skillDirty() && !confirm(t("Der Skill „{0}“ hat ungespeicherte Änderungen. Verwerfen?", skillCur || $("skillName").value))) return;
@@ -1491,6 +1968,201 @@ $("btnPicSave").onclick = async () => {
   $("btnPicSave").disabled = false;
 };
 
+// ---- MP3s auf der Speicherkarte ----
+// Protokoll in main/console.c und main/upload.h: "UP <Groesse> <Pfad>", dann Bloecke aus Laenge und
+// CRC32 (je 4 Byte, Little Endian) und Daten. Jeder Block wird quittiert, ein paar duerfen vorauslaufen.
+let mp3s = null;       // [{ path, size }], null = noch nicht geladen
+let mpCard = null;     // { state: ok|keine|format, total, free } in MB
+let mpJob = null;      // laufende Uebertragung: { stop, done }
+const b64text = s => b64encode(enc.encode(s));
+const unb64text = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
+const mpDirOf = p => p.includes("/") ? p.slice(0, p.lastIndexOf("/")) : "";
+const mpMB = b => (b / 1048576).toLocaleString(LOCALE[lang], { maximumFractionDigits: b < 10485760 ? 1 : 0 }) + " MB";
+
+const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n; });
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 255] ^ (c >>> 8);
+  return ~c >>> 0;
+}
+
+// Namen, die auf einer FAT32-Karte gehen und die Firmware annimmt (name_valid_path)
+function mpClean(part, max = 120) {
+  let n = part.normalize("NFC").replace(/[\u0000-\u001f]/g, "").replace(/[\\/:|]/g, "-").replace(/"/g, "'").replace(/[*?<>]/g, "").trim().replace(/^\.+/, "").trim();
+  const ext = /\.mp3$/i.test(n) ? n.slice(-4) : "";
+  let base = n.slice(0, n.length - ext.length);
+  while (enc.encode(base + ext).length > max) base = [...base].slice(0, -1).join("");
+  if (!ext) base = base.replace(/[. ]+$/, "");
+  return base ? base + ext : "";
+}
+function mpPath(dirs, file) {
+  const d = dirs.map(x => mpClean(x, 60)).filter(Boolean).slice(-3);
+  let name = mpClean(file) || "MP3.mp3";
+  while (enc.encode([...d, name].join("/")).length > 200) { if (d.length > 1) d.shift(); else name = mpClean(file, 100); if (d.length <= 1 && enc.encode(name).length <= 100) break; }
+  return [...d, name].join("/");
+}
+
+function mpError(e) {
+  return { keine: t("Im Schlaumeier steckt keine Speicherkarte. Schalte ihn aus, steck eine ein und schalte ihn wieder an."),
+    format: t("Die Speicherkarte ist nicht lesbar. Sie braucht das Format FAT32 (so sind Karten bis 32 GB meist ab Werk)."),
+    voll: t("Die Speicherkarte ist voll."), Karte: t("Die Speicherkarte lässt sich nicht beschreiben."),
+    beschaeftigt: t("Der Schlaumeier ist gerade beschäftigt. Versuch es gleich noch einmal."),
+    kaputt: t("Bei der Übertragung ging etwas kaputt. Versuch es bitte noch einmal."),
+    Zeit: t("Die Übertragung ist stehen geblieben. Versuch es bitte noch einmal."), abgebrochen: t("Abgebrochen.") }[e] || e;
+}
+
+async function loadMp3s() {
+  const lines = await cmd("LIST mp3", l => l.startsWith("END LIST") || l.startsWith("ERR"), 60000);
+  if (lines[lines.length - 1].startsWith("ERR")) { mp3s = mpCard = null; renderMp3s(); msg("mpListMsg", t("Die Firmware kennt noch keine MP3s. Bitte neue Firmware flashen."), false); return; }
+  msg("mpListMsg", "");
+  const list = [];
+  for (const l of lines) {
+    let m = l.match(/^CARD (\w+) (\d+) (\d+)/);
+    if (m) mpCard = { state: m[1], total: +m[2], free: +m[3] };
+    m = l.match(/^FILE (\d+) (\S+)$/);
+    if (m) list.push({ size: +m[1], path: unb64text(m[2]) });
+  }
+  mp3s = list;
+  renderMp3s();
+}
+function renderMp3s() {
+  $("mpList").innerHTML = "";
+  $("mpFolders").innerHTML = "";
+  if (!mp3s) return;
+  $("mpInfo").textContent = mpCard.state !== "ok" ? mpError(mpCard.state) : t("MP3s: {0} · {1} frei", mp3s.length, mpMB(mpCard.free * 1048576));
+  const dirs = new Map();
+  for (const f of mp3s) { const d = mpDirOf(f.path); if (!dirs.has(d)) dirs.set(d, []); dirs.get(d).push(f); }
+  for (const [d, files] of [...dirs].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const el = document.createElement("details");
+    el.innerHTML = "<summary></summary>";
+    el.firstChild.textContent = `${d || t("Einzelne MP3s")} (${files.length})`;
+    const row = (label, size, del) => {
+      const r = document.createElement("div");
+      r.className = "mpfile";
+      r.innerHTML = `<span></span><small></small><button class="danger">✕</button>`;
+      r.children[0].textContent = label; r.children[1].textContent = size;
+      r.children[2].title = t("Löschen"); r.children[2].onclick = del;
+      el.append(r);
+    };
+    for (const f of files) row(f.path.slice(d ? d.length + 1 : 0), mpMB(f.size), () => mpDelete([f], f.path));
+    if (d) {
+      row(t("Ganzen Ordner löschen"), "", () => mpDelete(files, d));
+      $("mpFolders").append(new Option(d, d));
+    }
+    $("mpList").append(el);
+  }
+}
+async function mpDelete(files, name) {
+  if (mpJob) { msg("mpListMsg", t("Erst nach der Übertragung."), false); return; }
+  if (!confirm(t("„{0}“ wirklich von der Karte löschen?", name))) return;
+  try {
+    for (const f of files) check(await cmd("DELMP3 " + b64text(f.path), okOrErr("DELMP3"), 15000), "DELMP3");
+    await loadMp3s();
+    msg("mpListMsg", t("Gelöscht."));
+  } catch (e) { await loadMp3s().catch(() => {}); msg("mpListMsg", mpError(e.message), false); }
+}
+
+// Eine Datei schicken. Andere Befehle warten so lange (chain).
+function mpSend(path, file, job, onProgress) {
+  const run = async () => {
+    if (!writer) throw new Error(t("nicht verbunden"));
+    const lines = await new Promise((resolve, reject) => {
+      pending = { lines: [], until: okOrErr("UP"), resolve, timer: setTimeout(() => { pending = null; reject(new Error(t("keine Antwort auf {0}", "UP"))); }, 15000) };
+      sendLine(`UP ${file.size} ${b64text(path)}`).catch(e => { clearTimeout(pending && pending.timer); pending = null; reject(e); });
+    });
+    const [, , block, win] = check(lines, "UP").split(" ").map(Number);
+    let acked = 0, end = null, wake = null;
+    upSink = l => {
+      if (l.startsWith("ACK ")) { acked = +l.slice(4); onProgress(acked); }
+      else { if (l.startsWith("OK")) acked = file.size; end = l; }
+      if (wake) wake();
+    };
+    const wait = ms => new Promise(res => { const timer = setTimeout(res, ms); wake = () => { clearTimeout(timer); res(); }; });
+    const until = async cond => {       // 20 s ohne Lebenszeichen: aufgeben
+      while (!cond()) { const before = acked; await wait(20000); if (!cond() && acked === before) throw new Error("Zeit"); }
+    };
+    // Haengt das Geraet, kommt auch write() nicht zurueck
+    const send = bytes => { let ok = false, bad = null; writer.write(bytes).then(() => { ok = true; if (wake) wake(); }, e => { bad = e; if (wake) wake(); }); return until(() => ok || bad || end).then(() => { if (bad) throw bad; }); };
+    const abort = () => send(new Uint8Array([255, 255, 255, 255, 0, 0, 0, 0]));
+    try {
+      let off = 0;
+      while (off < file.size && !end) {
+        if (job.stop) { await abort(); break; }
+        const data = new Uint8Array(await file.slice(off, off + block).arrayBuffer());
+        const out = new Uint8Array(8 + data.length), v = new DataView(out.buffer);
+        v.setUint32(0, data.length, true); v.setUint32(4, crc32(data), true);
+        out.set(data, 8);
+        await send(out);
+        off += data.length;
+        await until(() => end || off - acked < win * block || job.stop);
+      }
+      await until(() => end);
+    } catch (e) {
+      // z. B. Datei nicht mehr lesbar: das Geraet wartet sonst noch auf Daten statt auf Befehle
+      if (!end && e.message !== "Zeit") await abort().then(() => until(() => end)).catch(() => {});
+      throw e;
+    } finally { upSink = null; }
+    if (!end.startsWith("OK")) throw new Error(end.split(" ").pop());
+  };
+  const p = chain.then(run, run);
+  chain = p.catch(() => {});
+  return p;
+}
+
+$("mpFiles").onchange = () => { if ($("mpFiles").files.length) $("mpDir").value = ""; $("mpFolderBox").style.display = ""; };
+$("mpDir").onchange = () => { if ($("mpDir").files.length) $("mpFiles").value = ""; $("mpFolderBox").style.display = $("mpDir").files.length ? "none" : ""; };
+$("btnMpLoad").onclick = () => loadMp3s().catch(e => msg("mpListMsg", e.message, false));
+$("btnMpStop").onclick = () => { if (mpJob) mpJob.stop = true; };
+$("btnMpUp").onclick = async () => {
+  const isMp3 = f => /\.mp3$/i.test(f.name) && !f.name.startsWith(".") && f.size > 0;
+  const whole = [...$("mpDir").files].filter(isMp3), folder = $("mpFolder").value.split("/");
+  let list = whole.length ? whole.map(f => ({ f, path: mpPath(f.webkitRelativePath.split("/").slice(0, -1), f.name) }))
+    : [...$("mpFiles").files].filter(isMp3).map(f => ({ f, path: mpPath(folder, f.name) }));
+  if (!list.length) { msg("mpMsg", t("Bitte zuerst MP3-Dateien auswählen."), false); return; }
+  if (mpJob) return;
+  let finish;
+  const job = mpJob = { stop: false, done: new Promise(r => (finish = r)) };
+  $("btnMpUp").disabled = true;
+  $("btnMpStop").style.display = "";
+  $("mpProg").style.display = "block";
+  $("mpProg").value = 0;
+  try {
+    await loadMp3s();
+    if (!mp3s) throw new Error(t("Die Firmware kennt noch keine MP3s. Bitte neue Firmware flashen."));
+    if (mpCard.state !== "ok") throw new Error(mpCard.state);
+    // Was schon in gleicher Groesse da ist, ueberspringen: so geht es nach einem Abbruch weiter
+    const have = new Map(mp3s.map(x => [x.path.toLowerCase(), x.size]));
+    const total = list.length;
+    list = list.filter(x => have.get(x.path.toLowerCase()) !== x.f.size);
+    const old = list.filter(x => have.has(x.path.toLowerCase()));
+    if (old.length && !confirm(t("{0} MP3s mit gleichem Namen sind schon auf der Karte. Ersetzen?", old.length))) throw new Error("abgebrochen");
+    list.sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }));
+    const bytes = list.reduce((n, x) => n + x.f.size, 0);
+    if (bytes / 1048576 > mpCard.free - 2) throw new Error("voll");
+    const t0 = performance.now();
+    let before = 0;
+    for (let i = 0; i < list.length; i++) {
+      await mpSend(list[i].path, list[i].f, job, got => {
+        const sum = before + got, s = (performance.now() - t0) / 1000, left = Math.ceil((bytes - sum) / (sum / s) / 60);
+        $("mpProg").value = sum / bytes;
+        msg("mpMsg", t("{0} von {1} · {2} · noch etwa {3} Min.", i + 1, list.length, mpMB(sum), left));
+      });
+      before += list[i].f.size;
+      if (job.stop && i + 1 < list.length) throw new Error("abgebrochen");
+    }
+    const s = (performance.now() - t0) / 1000;
+    msg("mpMsg", list.length ? t("Fertig: {0} MP3s, {1} in {2} s ({3} KB/s).", list.length, mpMB(bytes), Math.round(s), Math.round(bytes / 1024 / s)) : t("Alle {0} MP3s sind schon auf der Karte.", total));
+    $("mpFiles").value = $("mpDir").value = "";
+    $("mpFolderBox").style.display = "";
+  } catch (e) { msg("mpMsg", mpError(e.message), false); }
+  mpJob = null;
+  finish();
+  $("btnMpUp").disabled = false;
+  $("btnMpStop").style.display = "none";
+  $("mpProg").style.display = "none";
+  if (port) await loadMp3s().catch(() => {});
+};
+
 $("btnMemLoad").onclick = async () => { try { $("memText").value = await readFile("gedaechtnis.txt"); setBase("memText"); msg("memMsg", ""); } catch (e) { msg("memMsg", e.message, false); } };
 $("btnMemSave").onclick = async () => { try { await writeFile("gedaechtnis.txt", textBytes($("memText").value)); setBase("memText"); msg("memMsg", t("Gespeichert.")); } catch (e) { msg("memMsg", e.message, false); } };
 $("btnListLoad").onclick = async () => { try { $("listText").value = await readFile("liste.txt"); setBase("listText"); msg("listMsg", ""); } catch (e) { msg("listMsg", e.message, false); } };
@@ -1548,53 +2220,180 @@ async function loadAll() {
   await loadSkills().catch(e => msg("skillMsg", e.message, false));
   await loadReminders().catch(() => {});
   await loadPics().catch(e => msg("picListMsg", e.message, false));
+  await loadMp3s().catch(e => msg("mpListMsg", e.message, false));
 }
 
 // ---- Firmware (esptool-js) ----
-$("btnFlash").onclick = async () => {
-  const f = $("fwFile").files[0];
-  if (!f) { msg("fwMsg", t("Bitte die .hex-Datei wählen."), false); return; }
-  if (!("serial" in navigator)) { $("noSerial").style.display = "block"; return; }
-  const prog = $("fwProg");
-  $("btnFlash").disabled = true;
+// Fertige Firmware: liegt im Repo unter firmware/ (gebaut mit tools/release.sh).
+// ?zweig=name nimmt zum Ausprobieren einen anderen Zweig des Repos.
+const zweig = new URLSearchParams(location.search).get("zweig") || "main";
+const FW_BASE = `https://raw.githubusercontent.com/NikolaiRadke/Schlaumeier/${/^[\w-]+(\/[\w-]+)*$/.test(zweig) ? zweig : "main"}/firmware/`;
+let fwManifest = null;
+let fwOnDevice = null;    // Version auf dem verbundenen Geraet, "" = unbekannt (vor 0.9.1), null = nicht verbunden
+// Ist Version a neuer als b? "0.10" > "0.9.1"; "" ist aelter als alles
+function newer(a, b) {
+  const x = a.split("."), y = b.split(".");
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (parseInt(x[i]) || 0) - (parseInt(y[i]) || 0);
+    if (d) return d > 0;
+  }
+  return false;
+}
+async function loadManifest() {
+  const r = await fetch(FW_BASE + "manifest.json", { cache: "no-cache" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  fwManifest = await r.json();
+  renderFwInfo();
+  return fwManifest;
+}
+function renderFwInfo() {
+  const latest = fwManifest && fwManifest.release, known = !!port && fwOnDevice !== null && !!latest;
+  const update = known && newer(latest, fwOnDevice), mine = fwOnDevice || t("eine ältere Version");
+  $("updBox").style.display = update ? "" : "none";
+  $("updText").textContent = update ? t("Version {0} ist da. Auf dem Schlaumeier läuft {1}. Deine Einstellungen bleiben erhalten.", latest, mine) : "";
+  $("fwState").textContent = !known ? "" : latest === fwOnDevice ? t("Der Schlaumeier ist aktuell (Version {0}).", latest) : t("Auf dem Schlaumeier: {0} · Neueste: {1}", mine, latest);
+  if (!fwManifest) return;
+  const mb = fwManifest.parts.reduce((n, p) => n + p.size, 0) / 1e6;
+  const date = new Date(fwManifest.version + "T12:00").toLocaleDateString(LOCALE[lang]), size = mb.toLocaleString(LOCALE[lang], { maximumFractionDigits: 1 });
+  $("insInfo").textContent = latest ? t("Firmware {0} vom {1}, {2} MB", latest, date, size) : t("Firmware vom {0}, {1} MB", date, size);
+}
+// Alle Teile laden und pruefen, bevor irgendetwas geschrieben wird
+async function downloadFirmware() {
+  let m;
+  try { m = await loadManifest(); }
+  catch { throw new Error(t("Die Firmware lässt sich gerade nicht herunterladen. Bist du online?")); }
+  return Promise.all(m.parts.map(async p => {
+    let data;
+    try {
+      const r = await fetch(FW_BASE + p.file, { cache: "no-cache" });
+      if (!r.ok) throw 0;
+      data = new Uint8Array(await r.arrayBuffer());
+    } catch { throw new Error(t("Die Firmware lässt sich gerade nicht herunterladen. Bist du online?")); }
+    const sum = [...new Uint8Array(await crypto.subtle.digest("SHA-256", data))].map(x => x.toString(16).padStart(2, "0")).join("");
+    if (sum !== p.sha256) throw new Error(t("Die heruntergeladene Firmware ist beschädigt. Versuch es bitte noch einmal."));
+    return { data, address: p.offset };
+  }));
+}
+
+// Neustart nach dem Aufspielen. loader.after("hard_reset") aus esptool-js 0.7.1 nimmt RTS nur
+// zurueck, ohne es vorher zu setzen, und bewirkt nichts. Darum hier wie in esptool.py.
+async function restartChip(loader, transport) {
+  const OPTION1 = 0x6000812C, STRAP = 0x60004038, WDT = 0x60008098, WDT_KEY = 0x600080B0;
+  let held = false;
   try {
-    msg("fwMsg", t("Lade Flash-Werkzeug …"));
-    const { ESPLoader, Transport, parseIntelHex } = await import("https://unpkg.com/esptool-js@0.7.1/bundle.js");
-    const segments = parseIntelHex(await f.text());
-    if (!segments.length) throw new Error(t("Die Datei enthält keine Daten."));
+    await loader.writeReg(OPTION1, 0, 1);                       // nicht noch einmal in den Bootloader
+    held = !(await loader.readReg(STRAP) & 8);
+  } catch (e) { log("[flash] " + (e.message || e)); }
+  if (held) {
+    // Mit gedrueckter Taste eingesteckt: das merkt sich der Chip ueber einen Reset per USB
+    // hinweg. Nur der Watchdog startet ihn dann richtig neu.
+    log("[flash] Neustart per Watchdog");
+    await loader.writeReg(WDT_KEY, 0x50D83AA1);
+    await loader.writeReg(WDT + 4, 2000);
+    await loader.writeReg(WDT, ((1 << 31) | (5 << 28) | (1 << 8) | 2) >>> 0);
+    await loader.writeReg(WDT_KEY, 0).catch(() => {});          // evtl. ist er da schon weg
+  } else {
+    log("[flash] Neustart per RTS");
+    await transport.setRTS(true);
+    await new Promise(r => setTimeout(r, 100));
+    await transport.setRTS(false).catch(() => {});
+  }
+}
+// Nach dem Neustart kann sich das Geraet am USB neu anmelden, evtl. als neuer Port
+async function reopen(p) {
+  const end = Date.now() + 30000;
+  while (Date.now() < end) {
+    const others = (await navigator.serial.getPorts()).filter(x => x !== p && x.getInfo().usbVendorId === USB.filters[0].usbVendorId);
+    for (const q of [p, ...others]) if (await openPort(q, 6).catch(() => false)) return true;
+    await new Promise(r => setTimeout(r, 1500));
+  }
+  return false;
+}
+
+let flashing = false;
+// getParts(esptool) liefert [{ data, address }]
+async function flash(getParts, msgId, progId) {
+  if (flashing) return;
+  if (!("serial" in navigator)) { $("noSerial").style.display = "block"; return; }
+  if (mpJob && !confirm(t("Es werden gerade MP3s übertragen. Trotzdem trennen?"))) return;
+  if (isDirty() && !confirm(t("Es gibt ungespeicherte Änderungen. Trotzdem trennen?\nBeim nächsten Verbinden werden die Werte vom Gerät neu geladen."))) return;
+  // Zuerst das Geraet waehlen: das erlaubt der Browser nur direkt nach dem Klick
+  let p = port || (emptyDevice ? lastPort : null);
+  if (!p) { try { p = await navigator.serial.requestPort(USB); } catch { return; } }
+  const prog = $(progId), btns = ["btnInstall", "btnUpdate", "btnFlash", "btnConnect", "btnConnect2"];
+  flashing = true;
+  for (const b of btns) $(b).disabled = true;
+  let transport = null, done = false;
+  try {
+    msg(msgId, t("Lade Firmware …"));
+    const esptool = await import("https://unpkg.com/esptool-js@0.7.1/bundle.js")
+      .catch(() => { throw new Error(t("Die Firmware lässt sich gerade nicht herunterladen. Bist du online?")); });
+    const parts = await getParts(esptool);
     // Den Port braucht jetzt das Flash-Werkzeug
-    let p = port;
-    if (port) { await disconnect(); }
-    if (!p) p = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+    if (port) await disconnect();
     const terminal = { clean() {}, writeLine: l => log("[flash] " + l), write: l => log("[flash] " + l) };
-    const transport = new Transport(p, false);
-    const loader = new ESPLoader({ transport, baudrate: 921600, terminal });
-    msg("fwMsg", t("Verbinde mit dem Bootloader …"));
+    transport = new esptool.Transport(p, false);
+    const loader = new esptool.ESPLoader({ transport, baudrate: 921600, terminal });
+    msg(msgId, t("Verbinde mit dem Bootloader …"));
     const chip = await loader.main();
     log("[flash] Chip: " + chip);
-    const total = segments.reduce((s, x) => s + x.data.length, 0);
-    let doneBefore = 0, lastIdx = 0;
+    // Falsches Board? Lieber nichts schreiben
+    if (!/ESP32-S3/i.test(chip)) throw new Error(t("Das ist kein ESP32-S3, sondern: {0}. Ich habe nichts verändert.", chip));
+    const size = await loader.detectFlashSize();
+    if (parseInt(size) < 8) throw new Error(t("Dieses Board hat nur {0} Flash-Speicher. Der Schlaumeier braucht 8 MB (Waveshare V2). Ich habe nichts verändert.", size));
+    const total = parts.reduce((s, x) => s + x.data.length, 0);
     prog.style.display = "block"; prog.value = 0;
-    msg("fwMsg", t("Schreibe …"));
+    msg(msgId, t("Schreibe … Bitte das Kabel nicht abziehen."));
     await loader.writeFlash({
-      fileArray: segments, flashMode: "keep", flashFreq: "keep", flashSize: "keep", eraseAll: false, compress: true,
-      reportProgress: (idx, written) => {
-        if (idx !== lastIdx) { doneBefore += segments[lastIdx].data.length; lastIdx = idx; }
-        prog.value = (doneBefore + written) / total;
+      fileArray: parts, flashMode: "keep", flashFreq: "keep", flashSize: "keep", eraseAll: false, compress: true,
+      reportProgress: (idx, written, all) => {
+        // written und all zaehlen gepackte Bytes, deshalb anteilig rechnen
+        const before = parts.slice(0, idx).reduce((s, x) => s + x.data.length, 0);
+        prog.value = (before + parts[idx].data.length * (all ? written / all : 1)) / total;
       },
     });
-    await loader.after("hard_reset");
-    try { await transport.disconnect(); } catch {}
+    await restartChip(loader, transport);
     prog.value = 1;
-    msg("fwMsg", t("Fertig. Der Schlaumeier startet neu. Danach wieder „Verbinden“."));
+    done = true;
   } catch (e) {
-    msg("fwMsg", t("Fehler: {0}", e.message), false);
-    log("[flash] " + (e.stack || e.message));
+    msg(msgId, t("Fehler: {0}", e.message || e), false);
+    log("[flash] " + (e.stack || e.message || e));
   }
-  $("btnFlash").disabled = false;
+  if (transport) { try { await Promise.race([transport.disconnect(), new Promise(r => setTimeout(r, 3000))]); } catch {} }
+  if (done) {
+    // Der erste Start dauert laenger: dabei wird der Speicher angelegt
+    emptyDevice = false;
+    msg(msgId, t("Aufgespielt. Der Schlaumeier startet …"));
+    await new Promise(r => setTimeout(r, 4000));
+    const ok = await reopen(p);
+    if (ok) msg(msgId, t("Fertig."));
+    else {
+      emptyDevice = false;
+      offerInstall(false);
+      setState("Nicht verbunden.");
+      msg(msgId, t("Aufgespielt. Schalte den Schlaumeier jetzt aus und wieder ein und klick dann auf „Verbinden“."));
+    }
+  }
+  prog.style.display = "none";
+  flashing = false;
+  for (const b of btns) $(b).disabled = false;
+}
+$("btnInstall").onclick = () => flash(downloadFirmware, "insMsg", "insProg");
+$("btnUpdate2").onclick = () => { showTab($("btnUpdate").closest(".tab").id.slice(4)); $("btnUpdate").click(); };
+$("btnUpdate").onclick = () => flash(downloadFirmware, "updMsg", "updProg");
+$("btnFlash").onclick = () => {
+  const f = $("fwFile").files[0];
+  if (!f) { msg("fwMsg", t("Bitte die .hex-Datei wählen."), false); return; }
+  flash(async ({ parseIntelHex }) => {
+    const segments = parseIntelHex(await f.text());
+    if (!segments.length) throw new Error(t("Die Datei enthält keine Daten."));
+    return segments;
+  }, "fwMsg", "fwProg");
 };
+loadManifest().catch(() => {});   // nur fuer Datum und Groesse; beim Aufspielen kommt eine richtige Meldung
 setLang(lang);
 fillVoices();
+showKids();
 </script>
 </body>
 </html>

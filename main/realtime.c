@@ -28,6 +28,8 @@
 #include "usage.h"
 #include "memory.h"
 #include "tools.h"
+#include "shortcut.h"
+#include "mp3.h"
 #include "ui.h"
 #include "realtime.h"
 #include "lang.h"
@@ -87,7 +89,6 @@ static EXT_RAM_BSS_ATTR char s_last_answer[1500];   // PSRAM
 // Gemini Live
 static bool s_gemini;                        // Anbieter dieser Sitzung
 static bool s_gm_turn;                       // Antwort-Runde laeuft (Audio oder Werkzeug kam)
-static bool s_gm_skip;                       // Runde verwerfen (nur Geraeusch/Fuellwort)
 static int64_t s_gm_last_in;                 // letzte Abschrift der Frage
 static EXT_RAM_BSS_ATTR char s_gm_in[600];   // Abschrift der Frage (kommt in Stuecken)
 static EXT_RAM_BSS_ATTR char s_gm_out[1500]; // Abschrift der Antwort
@@ -195,6 +196,13 @@ static void send_session_update(void)
     cJSON *tr = cJSON_AddObjectToObject(in, "transcription");
     cJSON_AddStringToObject(tr, "model", "gpt-transcribe");
     cJSON_AddStringToObject(tr, "language", lang_code());
+    char (*hints)[64] = heap_caps_calloc(SHORTCUT_HINTS, 64, MALLOC_CAP_SPIRAM);
+    if (hints) {
+        cJSON *kw = cJSON_AddArrayToObject(tr, "keywords");
+        int n = shortcut_hints(hints, SHORTCUT_HINTS);
+        for (int i = 0; i < n; i++) cJSON_AddItemToArray(kw, cJSON_CreateString(hints[i]));
+        free(hints);
+    }
     cJSON *nr = cJSON_AddObjectToObject(in, "noise_reduction");
     cJSON_AddStringToObject(nr, "type", "near_field");
     cJSON *out = cJSON_AddObjectToObject(audio, "output");
@@ -320,6 +328,22 @@ static void handle_function_call(const cJSON *ev)
     if (xQueueSend(s_tool_q, &j, 0) != pdTRUE) { s_tools_running--; free_job(j); }
 }
 
+static void give_up(void);
+
+// Alle Werkzeuge fertig: Antwort anfordern. Spielt gleich ein MP3, ist das schon die Antwort.
+static void after_tools(void)
+{
+    if (shortcut_pending()) { s_user_end = true; s_active = false; return; }
+    if (tools_no_question()) { give_up(); return; }
+    const char *note = mp3_wanted();
+    if (!note) { send_response_create(); return; }
+    memory_add('A', note);
+    usage_save();
+    s_end_after_response = true;
+    s_answered = true;
+    set_state(RT_FOLLOWUP, NULL);
+}
+
 // Werkzeug fertig (im Worker): Ergebnis schicken, ggf. Antwort anfordern
 static void tool_done(tool_job_t *j)
 {
@@ -336,29 +360,10 @@ static void tool_done(tool_job_t *j)
     cJSON_Delete(o);
     free_job(j);
     if (s_tools_running > 0) s_tools_running--;
-    if (s_tools_running == 0 && s_resp_done_seen) send_response_create();
+    if (s_tools_running == 0 && s_resp_done_seen) after_tools();
 }
 
 // ---- Abschrift pruefen -------------------------------------------------------
-// Kleinschreiben (ASCII und deutsche Umlaute in UTF-8), Satzzeichen zu Leerzeichen
-static void normalize(const char *in, char *out, int cap)
-{
-    int n = 0;
-    for (const unsigned char *p = (const unsigned char *)in; *p && n < cap - 2; p++) {
-        unsigned char c = *p;
-        if (c == 0xC3 && p[1] >= 0x80 && p[1] <= 0x9E) {   // Ä Ö Ü É … -> ä ö ü é …
-            out[n++] = c; out[n++] = p[1] + 0x20; p++;
-        } else if (c == 0xC2 && p[1] >= 0xA0 && p[1] <= 0xBF) {   // ¿ ¡ « » und Co.
-            out[n++] = ' '; p++;
-        } else if (c == 0xE2 && p[1] == 0x80 && p[2]) {   // ’ “ ” … – (Satzzeichen)
-            out[n++] = ' '; p += 2;
-        } else if (c >= 'A' && c <= 'Z') out[n++] = c + 32;
-        else if (c >= 0x80 || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) out[n++] = c;
-        else out[n++] = ' ';
-    }
-    out[n] = 0;
-}
-
 static bool all_words_in(const char *norm, const char *const *set)
 {
     char buf[200];
@@ -412,7 +417,7 @@ static tr_verdict_t judge_transcript(const char *t)
     const char *const *BYE = BYES[lang()];
     if (!t) return TR_IGNORE;
     char norm[200];
-    normalize(t, norm, sizeof(norm));
+    text_normalize(t, norm, sizeof(norm));
     int letters = 0;
     for (const char *p = norm; *p; p++) if (*p != ' ') letters++;
     if (letters < 3) return TR_IGNORE;
@@ -431,17 +436,25 @@ int rt_judge_transcript(const char *t)
     return v == TR_ACCEPT ? 0 : v == TR_IGNORE ? 1 : 2;
 }
 
-// Nichts Brauchbares gehoert: weiter warten wie vorher
-static void resume_waiting(void)
+// Keine Frage erkannt (Stille, Geraeusch, Fuellwort): kurzer Ton, Gespraech zu Ende
+static void give_up(void)
 {
+    audio_tone(TONE_CLOSE);
     s_awaiting_tr = false;
-    xStreamBufferReset(s_up);
-    if (s_answered) {
-        s_t_idle = esp_timer_get_time();
-    } else {
-        s_heard_speech = false;
-        s_t_start = esp_timer_get_time();
-    }
+    s_active = false;
+}
+
+// Kurzbefehl ("Einkaufsliste"): Gespraech zu, das Hauptprogramm zeigt es dann an
+static bool take_shortcut(const char *t)
+{
+    shortcut_t sc = shortcut_match(t);
+    if (!sc) return false;
+    ESP_LOGI(TAG, "Kurzbefehl: %s", t);
+    shortcut_set(sc);
+    s_awaiting_tr = false;
+    s_user_end = true;
+    s_active = false;
+    return true;
 }
 
 static void delete_item(const char *item_id)
@@ -458,6 +471,7 @@ static void handle_transcript(const cJSON *ev, bool failed)
 {
     if (!s_awaiting_tr) return;   // zu spaet, schon verworfen
     const char *t = failed ? NULL : jstr(ev, "transcript");
+    if (take_shortcut(t)) return;
     tr_verdict_t v = judge_transcript(t);
     if (v == TR_ACCEPT) {
         s_awaiting_tr = false;
@@ -480,8 +494,8 @@ static void handle_transcript(const cJSON *ev, bool failed)
         s_active = false;          // Gespraech beenden
         return;
     }
-    ESP_LOGI(TAG, "ignoriert: %s", t ? t : "(keine Abschrift)");
-    resume_waiting();
+    ESP_LOGI(TAG, "keine Frage erkannt: %s", t ? t : "(keine Abschrift)");
+    give_up();
 }
 
 static void handle_event(const char *txt)
@@ -549,7 +563,7 @@ static void handle_event(const char *txt)
         }
         if (s_tool_pending) {
             // Antwort auf die Werkzeugergebnisse anfordern, sobald alle fertig sind
-            if (s_tools_running == 0) send_response_create();
+            if (s_tools_running == 0) after_tools();
             else s_resp_done_seen = true;
         } else {
             usage_save();
@@ -659,7 +673,7 @@ static void gm_send_setup(void)
         cJSON_AddItemToArray(tools, fd);
         cJSON_Delete(defs);
     }
-    if (strcasecmp(g_cfg.suche, "aus")) {
+    if (strcasecmp(config_search_mode(), "aus")) {
         cJSON *gs = cJSON_CreateObject();
         cJSON_AddObjectToObject(gs, "googleSearch");
         cJSON_AddItemToArray(tools, gs);
@@ -705,10 +719,10 @@ static void append(char *dst, size_t cap, const char *add)
 static void gm_begin_turn(void)
 {
     s_gm_turn = true;
-    s_gm_skip = false;
     s_gm_out[0] = 0;
     s_widget_this_turn = false;
     s_audio_started = false;
+    if (take_shortcut(s_gm_in)) return;
     tr_verdict_t v = s_gm_in[0] ? judge_transcript(s_gm_in) : TR_ACCEPT;   // Abschrift kann nachkommen
     if (v == TR_GOODBYE) {
         ESP_LOGI(TAG, "Verabschiedung: %s", s_gm_in);
@@ -718,8 +732,8 @@ static void gm_begin_turn(void)
         return;
     }
     if (v == TR_IGNORE) {
-        ESP_LOGI(TAG, "ignoriert: %s", s_gm_in);
-        s_gm_skip = true;
+        ESP_LOGI(TAG, "keine Frage erkannt: %s", s_gm_in);
+        give_up();
         return;
     }
     ESP_LOGI(TAG, "Du: %s", s_gm_in[0] ? s_gm_in : "(Abschrift fehlt)");
@@ -733,13 +747,6 @@ static void gm_begin_turn(void)
 static void gm_end_turn(void)
 {
     s_gm_turn = false;
-    if (s_gm_skip) {
-        s_gm_skip = false;
-        s_gm_in[0] = 0;
-        resume_waiting();
-        if (s_answered) set_state(RT_FOLLOWUP, NULL);
-        return;
-    }
     if (s_gm_out[0]) {
         ESP_LOGI(TAG, "Schlaumeier: %s", s_gm_out);
         memory_add('A', s_gm_out);
@@ -809,7 +816,7 @@ static void gm_handle(const char *txt)
             const char *data = jstr(inl, "data");
             if (!data) continue;
             if (!s_gm_turn) gm_begin_turn();
-            if (!s_active || s_gm_skip) continue;
+            if (!s_active) continue;
             if (!s_audio_started) {
                 s_audio_started = true;
                 audio_play_reset_resampler();
@@ -819,7 +826,7 @@ static void gm_handle(const char *txt)
         }
         const cJSON *ot = cJSON_GetObjectItemCaseSensitive(sc, "outputTranscription");
         const char *o = jstr(ot, "text");
-        if (o && s_gm_turn && !s_gm_skip) append(s_gm_out, sizeof(s_gm_out), o);
+        if (o && s_gm_turn) append(s_gm_out, sizeof(s_gm_out), o);
         if (cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(sc, "interrupted"))) audio_stop();
         if (cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(sc, "turnComplete")) && s_gm_turn && s_tools_running == 0)
             gm_end_turn();
@@ -828,7 +835,7 @@ static void gm_handle(const char *txt)
         if (!s_gm_turn) gm_begin_turn();
         const cJSON *calls = cJSON_GetObjectItemCaseSensitive(tc, "functionCalls"), *c;
         cJSON_ArrayForEach(c, calls) {
-            if (!s_active || s_gm_skip) break;
+            if (!s_active) break;
             const char *name = jstr(c, "name"), *id = jstr(c, "id");
             if (!name) continue;
             tool_job_t *j = calloc(1, sizeof(*j));
@@ -854,6 +861,17 @@ static void gm_tool_done(tool_job_t *j)
     if (j->gen != s_gen || !s_active) { free_job(j); return; }
     if (j->end) s_end_after_response = true;
     if (j->widget) s_widget_this_turn = true;
+    if (shortcut_pending()) { free_job(j); s_user_end = true; s_active = false; return; }
+    if (tools_no_question()) { free_job(j); give_up(); return; }
+    if (mp3_wanted()) {            // gleich spielt das MP3: keine Antwort mehr holen
+        free_job(j);
+        if (s_tools_running > 0) s_tools_running--;
+        if (s_tools_running) return;
+        s_gm_out[0] = 0;
+        memory_add('A', mp3_wanted());
+        gm_end_turn();
+        return;
+    }
     cJSON *root = cJSON_CreateObject();
     cJSON *tr = cJSON_AddObjectToObject(root, "toolResponse");
     cJSON *arr = cJSON_AddArrayToObject(tr, "functionResponses");
@@ -879,7 +897,7 @@ static void close_ws(void)
     wake_set_streaming(false);
     if (s_ws) {
         if (esp_websocket_client_is_connected(s_ws))
-            esp_websocket_client_close(s_ws, pdMS_TO_TICKS(1000));
+            esp_websocket_client_close(s_ws, pdMS_TO_TICKS(300));   // die Server schliessen ohnehin nicht
         esp_websocket_client_destroy(s_ws);   // stoppt den Client-Task bei Bedarf selbst
         s_ws = NULL;
     }
@@ -947,11 +965,11 @@ static void worker(void *arg)
         if (s_ready && s_gemini) {
             // Gemini erkennt das Ende der Frage selbst und braucht dafuer die Stille
             // danach: hochladen, bis die Antwort beginnt
-            if (s_gm_turn || s_state == RT_SPEAKING || audio_is_playing()) xStreamBufferReset(s_up);
+            if (s_gm_turn || s_end_after_response || s_state == RT_SPEAKING || audio_is_playing()) xStreamBufferReset(s_up);
             else gm_upload_audio();
         } else if (s_ready) {
             bool responding = (s_state == RT_THINKING || s_state == RT_SPEAKING || s_awaiting_tr);
-            if (responding || audio_is_playing()) xStreamBufferReset(s_up);
+            if (responding || s_end_after_response || audio_is_playing()) xStreamBufferReset(s_up);
             else upload_audio();
         }
 
@@ -960,10 +978,10 @@ static void worker(void *arg)
             if (s_state == RT_LISTENING && s_gm_in[0] && now - s_gm_last_in > 800000)
                 set_state(RT_THINKING, NULL);          // Frage fertig, Antwort kommt
             if (now - s_gm_last_in > 8000000) {
-                // Gemini hat nicht geantwortet (z. B. nur Geraeusch): weiter warten oder Ende
-                s_gm_in[0] = 0;
-                if (s_answered) { s_t_idle = now; s_followup_announced = true; set_state(RT_FOLLOWUP, "bereit"); }
-                else { s_active = false; continue; }
+                // Gemini hat nicht geantwortet (z. B. nur Geraeusch)
+                ESP_LOGI(TAG, "keine Antwort von Gemini");
+                give_up();
+                continue;
             }
         }
         if (now - s_t_start > (int64_t)MAX_SESSION_MS * 1000) {
@@ -973,15 +991,18 @@ static void worker(void *arg)
         }
         if (!s_heard_speech && now - s_t_start > (int64_t)FIRST_SPEECH_MS * 1000) {
             ESP_LOGI(TAG, "keine Frage gehoert");
-            s_active = false;
+            give_up();
             continue;
         }
         if (s_awaiting_tr && now > s_tr_deadline) {
-            ESP_LOGI(TAG, "keine Abschrift, verworfen");
-            resume_waiting();
+            ESP_LOGI(TAG, "keine Abschrift");
+            give_up();
+            continue;
         }
         if (s_state == RT_FOLLOWUP) {
-            if (audio_is_playing() || s_user_speaking || s_awaiting_tr || (s_gemini && now - s_gm_last_in < 1500000)) {
+            // Steht das Ende fest, zaehlt nicht mehr, ob noch jemand etwas sagt
+            if (audio_is_playing() || (!s_end_after_response &&
+                (s_user_speaking || s_awaiting_tr || (s_gemini && now - s_gm_last_in < 1500000)))) {
                 s_t_idle = now;   // Fenster startet erst nach dem Sprechen
             } else if (s_end_after_response) {
                 s_active = false;
@@ -1062,6 +1083,8 @@ bool rt_start(void)
     s_resp_active = false;
     s_recreate = false;
     s_gen++;
+    tools_session_begin();
+    shortcut_set(SC_NONE);
     s_end_after_response = false;
     s_widget_this_turn = false;
     s_audio_started = false;
@@ -1074,7 +1097,6 @@ bool rt_start(void)
     s_user_speaking = false;
     s_awaiting_tr = false;
     s_gm_turn = false;
-    s_gm_skip = false;
     s_gm_in[0] = 0;
     s_gm_out[0] = 0;
     s_gm_last_in = 0;

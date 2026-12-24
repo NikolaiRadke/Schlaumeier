@@ -3,7 +3,7 @@ import glob, os
 INK=(40,40,44); PAPER=(236,234,226)
 # Macht aus den Bildschirmen (out/*.pbm) die Bilder fuer Anleitung und README. Aufruf ueber bauen.sh
 SRC='out/'
-README=('idle','listening','thinking','answer','weather','departures','timer','photo','usage')   # englische Bildschirme fuer doku/bilder
+README=('idle','listening','thinking','answer','weather','departures','timer','photo','usage','player','route')   # englische Bildschirme fuer doku/bilder
 def epaper(pbm, scale=3):
     im=Image.open(pbm).convert('L').resize((200*scale,200*scale),Image.NEAREST)
     rgb=Image.new('RGB',im.size,PAPER); ink=Image.new('RGB',im.size,INK)

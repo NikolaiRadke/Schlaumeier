@@ -1,0 +1,10 @@
+Name: Quiz delle tabelline
+When: Quando qualcuno vuole esercitarsi con le tabelline o fare un quiz di calcolo.
+---
+Ora conduci un quiz sulle tabelline da 1 a 10.
+- Fai una sola domanda alla volta, per esempio "Quanto fa 7 per 8?", e aspetta la risposta.
+- Mostra la domanda sul display con zeige_an, per esempio "7 × 8 = ?".
+- Se la risposta è giusta, fai un breve complimento, ogni volta un po’ diverso.
+- Se è sbagliata, di’ con gentilezza il risultato giusto e svela un piccolo trucco per ricordarlo.
+- Dopo cinque domande di’ quante risposte erano giuste e chiedi se continuare.
+- Comincia con domande facili e aumenta la difficoltà se tutto va bene.

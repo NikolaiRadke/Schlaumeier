@@ -16,15 +16,18 @@ kein Ton das Gerät.
 | | |
 |---|---|
 | **Sprechen** | Wake Word auf dem Chip, gesprochene Antworten, Rückfragen ohne Wake Word |
+| **Kurzbefehle** | Sag nur „Einkaufsliste“, „Abfahrten“, „Wetter“ oder „Status“: Er zeigt es stumm an, und es zählt nicht als Frage |
 | **KI-Anbieter** | OpenAI, Google Gemini oder Mistral, mit eigenem API-Key |
 | **Websuche** | Schlägt nach, wenn eine Frage aktuelle Informationen braucht |
 | **Startbildschirm** | Uhr, Datum, Termine, Einkaufs- und Todo-Liste, Fragen und Kosten |
 | **Kalender** | Liest bis zu fünf iCal-Adressen (Google, Nextcloud, iCloud, Outlook, Müllabfuhr) |
-| **Bus und Bahn** | Abfahrten an deinen Haltestellen, über [Transitous](https://transitous.org) |
+| **Bus und Bahn** | Abfahrten an deinen Haltestellen und Verbindungen von Tür zu Tür („Wie komme ich zum Zoo?“), über [Transitous](https://transitous.org) |
 | **Bilder** | Fotos aus der Wikipedia, eigene Bilder und ein Bilderrahmen im Ruhezustand |
 | **Alltag** | Timer, Erinnerungen, Listen, Wetter, Notizen („Merk dir, dass ...“) |
+| **Geschichten und Musik** | Spielt MP3s von einer SD-Karte (freiwillig) und merkt sich die Stelle |
 | **Skills** | Bring ihm mit einer kleinen Textdatei Neues bei, ganz ohne Programmieren |
 | **Kosten im Blick** | Tageslimit und Monatskosten auf dem Display |
+| **Kindersicherung** | Kindgerechte Antworten, Websuche und Wikipedia-Fotos sperrbar, Einstellungen geschützt |
 
 Anzeige, Gespräch und Einrichtungsseite gibt es auf Deutsch, Englisch, Spanisch, Französisch und Italienisch.
 Bilder findest du in der [englischen Fassung](README.md#what-it-looks-like) und in der
@@ -39,12 +42,28 @@ Bilder findest du in der [englischen Fassung](README.md#what-it-looks-like) und 
 - Einen **API-Key** von OpenAI (Standard, am besten getestet), Google Gemini oder Mistral. Setz dort am besten ein
   Ausgabenlimit. Beim kostenlosen Gemini-Key darf Google deine Daten zum Training nutzen. Mit Mistral dauern die
   Antworten etwas länger.
+- Wenn du magst: eine **microSD-Karte** mit FAT32 für [MP3s](#geschichten-und-musik). Alles andere geht auch ohne.
 
-Eine SD-Karte braucht er nicht.
+## Aufspielen
 
-## Bauen und flashen
+Du musst nichts installieren, ein Browser reicht:
 
-Ein fertiges Image gibt es noch nicht. Du brauchst
+1. Lade dieses Repo herunter (**Code → Download ZIP**), entpack es und öffne `tools/schlaumeier.html` am Rechner in
+   **Chrome** oder **Edge**.
+2. Schließ das Board per USB an und klick auf **Firmware aufspielen**. Die Seite lädt die fertige Firmware aus diesem
+   Repo, prüft sie und schreibt sie auf das Board.
+3. Mach beim [Einrichten](#einrichten) mit Schritt 3 weiter.
+
+Steht das Board nicht in der Liste, schalte es aus, zieh das USB-Kabel ab, halte die obere Taste gedrückt und steck das
+Kabel wieder ein. Gibt es später eine neuere Version, sagt es dir die Seite beim Verbinden, und du spielst sie mit einem Klick auf. Deine Einstellungen
+bleiben erhalten.
+
+Die fertige Firmware hört auf „Hallo ESP“ und „Hi ESP“. Für ein eigenes Wake Word musst du sie aus Lizenzgründen selbst
+bauen.
+
+## Selbst bauen
+
+Du brauchst
 [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s3/get-started/index.html) **5.5** (getestet mit
 5.5.1):
 
@@ -69,6 +88,17 @@ halten, kurz RESET drücken, BOOT loslassen. `idf.py flash` lässt deine Einstel
 Passwörter, Keys und Kalenderadressen werden nie vom Gerät zurückgelesen. Die Seite belegt den USB-Port. Trenn sie
 deshalb, bevor du `idf.py flash` aufrufst.
 
+### Kindersicherung, Passwort und Werksreset
+
+Alle drei findest du im Reiter **Schutz**.
+
+- Mit der **Kindersicherung** antwortet der Schlaumeier kindgerecht. Websuche und Wikipedia-Fotos sind gesperrt, bis du
+  sie erlaubst, und Einstellungen lassen sich nicht mehr per Sprache ändern. Die Sperren setzt die Firmware durch. An den
+  richtigen Ton hält sich das KI-Modell meistens, aber nicht garantiert.
+- Ein **Passwort** sperrt die Einrichtungsseite. Verschlüsselt wird dadurch nichts (siehe [Datenschutz](#datenschutz)).
+- Der **Werksreset** löscht alle Einstellungen und Daten, die Firmware bleibt. Passwort vergessen? Halte beide Tasten
+  10 Sekunden lang, das Display zählt herunter.
+
 ## Bedienung
 
 | | |
@@ -76,16 +106,34 @@ deshalb, bevor du `idf.py flash` aufrufst.
 | **Etwas fragen** | „Hallo ESP“ oder die obere Taste gedrückt halten |
 | **Rückfrage** | Nach dem Piep etwa 8 Sekunden lang einfach weitersprechen |
 | **Fertig** | „Danke“, „Tschüss“ oder nichts sagen |
-| **Obere Taste, kurz** | Nächste Seite: Termine, Listen, letzte Anzeigen; blättert auch lange Antworten um |
-| **Obere Taste, lang** | Abbrechen, Alarm ausschalten, zurück zum Startbildschirm |
+| **Obere Taste, kurz** | Nächste Seite: Termine, Listen, letzte Anzeigen; blättert auch lange Antworten um. Bei MP3s: Pause und weiter |
+| **Obere Taste, lang** | Abbrechen, MP3s beenden, Alarm ausschalten, zurück zum Startbildschirm |
 | **Untere Taste, 1 Sekunde** | Ausschalten. Noch einmal drücken schaltet ein. |
+| **Beide Tasten, 10 Sekunden** | Werksreset mit Countdown. Loslassen bricht ab. |
 
 Während er spricht, hört er nicht zu. Unterbrechen kannst du ihn mit der oberen Taste.
+
+### Geschichten und Musik
+
+Mit einer SD-Karte spielt der Schlaumeier MP3s ab. Die Karte ist nur dafür da, Einstellungen und Notizen bleiben im
+Flash.
+
+1. Nimm eine microSD-Karte mit **FAT32**. Karten bis 32 GB sind meist schon so formatiert, größere musst du umstellen.
+   Steck sie ein, solange der Schlaumeier aus ist.
+2. Öffne auf der Einrichtungsseite den Reiter **MP3**, wähl Dateien oder einen ganzen Ordner aus und lade sie auf die
+   Karte. Dort siehst du auch, was drauf ist, und kannst es löschen. Große Sammlungen gehen schneller mit einem
+   Kartenleser: Leg auf der Karte den Ordner `mp3` an und kopier alles hinein.
+3. Sag „Spiel die Bremer Stadtmusikanten“, „Spiel weiter“ oder „Was kannst du abspielen?“.
+
+Jeder Unterordner von `mp3` ist eine Geschichte, die Dateien darin laufen in der Reihenfolge ihrer Namen. Dateien direkt
+in `mp3` stehen für sich. Beim Abspielen hört er **nicht** zu: Die obere Taste macht kurz gedrückt Pause und weiter,
+lang gedrückt Schluss. In der Pause kannst du normal mit ihm sprechen. Timer und Erinnerungen unterbrechen die
+Geschichte.
 
 Mehr dazu:
 
 - [Anleitung](doku/Schlaumeier-Anleitung.pdf) (PDF), auch für Kinder verständlich
-- [Skills](doku/Skills.md): Neues beibringen, mit [Beispiel](doku/beispiele/skill-einmaleins.txt)
+- [Skills](doku/Skills.md): Neues beibringen, mit [fertigen Skills](skills) in fünf Sprachen
 - [Kalender](doku/Kalender.md): woher du die iCal-Adresse bekommst
 - [Bilder](doku/Bilder.md): eigene Bilder und Bilderrahmen
 
@@ -100,7 +148,9 @@ Dezember 2026 aus `main/usage.c` und ist eine Schätzung. Es zählt die Abrechnu
 
 - Das Wake Word erkennt der Chip selbst. Ton geht erst nach dem Wake Word oder einem Tastendruck raus.
 - Danach geht deine Stimme an den gewählten KI-Anbieter, zusammen mit den letzten Wortwechseln und deinen Notizen.
-- Wetter und Ortssuche kommen von Open-Meteo, Abfahrten von Transitous, Bilder aus der Wikipedia.
+- Wetter und Ortssuche kommen von Open-Meteo, Fahrpläne von Transitous, Bilder aus der Wikipedia.
+- Die Heimatadresse ist freiwillig und bleibt auf dem Gerät. Fragst du nach einer Verbindung, gehen ihre Koordinaten
+  und dein Ziel an Transitous.
 - WLAN-Passwort und API-Keys liegen **unverschlüsselt** im Flash. Wer das Gerät hat, kann sie auslesen.
 
 ## Mehr

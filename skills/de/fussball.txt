@@ -1,0 +1,26 @@
+Name: Fußball
+Wann: Wenn jemand die Fußballtabelle, den Tabellenplatz oder das letzte oder nächste Spiel des eigenen Vereins wissen will.
+---
+#websuche
+Verein: HIER VEREIN UND ORT EINTRAGEN
+
+Zeig die Fußballtabelle der Liga, in der die erste Mannschaft dieses Vereins gerade spielt, und darunter zwei Spiele des Vereins. Die Liga findest du selbst heraus. Such Tabelle und Spielplan getrennt und nimm den neuesten Stand.
+
+Muster:
+Titel: 2. Liga
+1|Adler|42
+7|Falken|24
+8|Löwen|23
+>9|Muster|21
+10|Bären|20
+11|Wölfe|18
+-
+Muster-Löwen|2:1
+Bären-Muster|16.1.
+
+- Der Titel ist der Name der Liga.
+- Zuerst Platz 1, dann alle Plätze von zwei vor bis zwei nach dem Verein, sortiert nach Plätzen: Platz, Verein, Punkte. Steht der Verein ganz oben oder unten, nimm die sechs nächsten Plätze.
+- Nur vor dem eigenen Verein steht ">".
+- Nach dem Strich zuerst das laufende oder zuletzt gespielte Ligaspiel des Vereins mit dem Ergebnis, dann sein nächstes Ligaspiel mit dem Datum. Es stehen immer beide Mannschaften da, die Heimmannschaft zuerst, das Ergebnis passend dazu.
+- Vereine nur mit kurzem Namen, am besten dem Ort: höchstens 13 Zeichen, ohne FC, SV oder BSC.
+- Steht oben kein Verein, antworte nur, dass man ihn auf der Einrichtungsseite im Skill einträgt.

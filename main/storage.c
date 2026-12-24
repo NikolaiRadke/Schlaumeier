@@ -10,9 +10,11 @@
 #include <dirent.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
+#include "freertos/task.h"
 #include "esp_log.h"
 #include "esp_heap_caps.h"
 #include "esp_littlefs.h"
+#include "esp_partition.h"
 #include "storage.h"
 
 static const char *TAG = "speicher";
@@ -72,6 +74,23 @@ void storage_unmount(void)
         ESP_LOGI(TAG, "Flash-Speicher ausgehaengt (%s)", esp_err_to_name(err));
     }
     unlock();
+}
+
+// Die ganze Partition loeschen, nicht nur neu formatieren: sonst stuenden WLAN-Passwort und
+// Keys weiter lesbar im Flash. Beim naechsten Start legt storage_init sie leer neu an.
+void storage_erase(void)
+{
+    storage_unmount();
+    const esp_partition_t *p = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_ANY, PART_LABEL);
+    if (!p) { ESP_LOGE(TAG, "Partition nicht gefunden"); return; }
+    const size_t step = 64 * 1024;
+    for (size_t off = 0; off < p->size; off += step) {
+        size_t n = p->size - off < step ? p->size - off : step;
+        esp_err_t err = esp_partition_erase_range(p, off, n);
+        if (err != ESP_OK) ESP_LOGE(TAG, "Loeschen bei 0x%x: %s", (unsigned)off, esp_err_to_name(err));
+        vTaskDelay(1);   // andere Tasks (Display) laufen lassen
+    }
+    ESP_LOGW(TAG, "Flash-Speicher geloescht");
 }
 
 static void full_path(const char *name, char *out, size_t n)
