@@ -1,14 +1,20 @@
 Name: Fußball
-Wann: Wenn jemand die Fußballtabelle oder den Tabellenplatz des eigenen Vereins wissen will.
+Wann: Wenn jemand die Fußballtabelle, den Tabellenplatz oder die Spiele des eigenen Vereins und seiner Liga wissen will.
 ---
 Verein: HIER VEREIN UND ORT EINTRAGEN
 
-Zeig die aktuelle Tabelle der Liga, in der die erste Mannschaft dieses Vereins gerade spielt.
+Zeig Tabelle und Spieltage der Liga, in der die erste Mannschaft dieses Vereins gerade spielt.
 - Steht oben noch kein Verein, frag nach Verein und Ort.
-- Such im Internet. Frag nicht nach der Liga, finde sie selbst heraus.
-- Suchanfrage: "Aktuelle Ligatabelle von [Verein], erste Mannschaft, laufende Saison. Nenne Liga, Stand und in Kurzform ohne ganze Sätze: Plätze 1 bis 3 und alle Plätze von drei vor bis drei nach [Verein], jeweils Platz, Verein, Punkte."
-- Fehlen Plätze oder Punkte, such noch einmal gezielt nach "Tabelle [Liga]". Erfinde nie etwas, lass Unbekanntes weg.
-- Zeig das Ergebnis mit zeige_an, art liste, Titel ist die Liga. Höchstens 9 Einträge, nach Platz sortiert, zum Beispiel "4. SV Muster 27".
-- Kürze Vereinsnamen auf höchstens 14 Zeichen. Setz vor den eigenen Verein ein ">".
-- Sag danach nur einen Satz: Liga, Platz und Punkte des Vereins. Lies die Tabelle nicht vor.
-- Findest du keine Tabelle, sag das ehrlich.
+- Such im Internet. Frag nicht nach der Liga, finde sie selbst heraus. Mach beide Suchen gleich nacheinander, ohne dazwischen zu reden.
+- Suche 1: "Aktuelle Ligatabelle von [Verein], erste Mannschaft, laufende Saison. Nenne Liga, Stand und in Kurzform ohne ganze Sätze: Plätze 1 bis 3 und alle Plätze von drei vor bis drei nach [Verein], jeweils Platz, Verein, Punkte."
+- Suche 2: "Liga von [Verein], erste Mannschaft, laufende Saison: alle Spiele des aktuellen (laufenden oder zuletzt gespielten) Spieltags mit Ergebnis und alle Spiele des nächsten Spieltags mit Datum und Uhrzeit. Nenne beide Spieltagsnummern. Nur Kurzform, keine ganzen Sätze."
+- Fehlt etwas, such genau danach noch einmal. Erfinde nie etwas, lass Unbekanntes weg.
+- Zeig dann drei Listen mit zeige_an, art liste, direkt nacheinander in dieser Reihenfolge:
+  1. Nächster Spieltag, Titel zum Beispiel "17. Spieltag", Einträge wie "Sa Muster-Beispiel".
+  2. Aktueller Spieltag, Titel zum Beispiel "16. Spieltag", Einträge wie "Muster-Beispiel 2:1".
+  3. Tabelle, Titel ist die Liga, nach Platz sortiert, Einträge wie "4. SV Muster 27".
+- Höchstens 9 Einträge je Liste, der eigene Verein ist immer dabei und bekommt ein ">" davor.
+- Kürze Vereinsnamen: in der Tabelle auf höchstens 14, bei den Spielen auf höchstens 7 Zeichen.
+- Sag danach in höchstens drei kurzen Sätzen: Platz und Punkte des Vereins, sein letztes Ergebnis und wann er gegen wen als Nächstes spielt. Lies die Listen nicht vor.
+- Fragt jemand nach den Spielen oder einem Spieltag, zeig die passende Liste noch einmal, ohne neu zu suchen.
+- Findest du etwas nicht, sag das ehrlich.
