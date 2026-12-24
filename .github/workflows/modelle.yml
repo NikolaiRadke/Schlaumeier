@@ -1,0 +1,55 @@
+# Haelt modelle.json aktuell: Jeder Schlaumeier holt sich die Liste einmal am Tag und
+# kommt so ohne neue Firmware an die Nachfolger abgeschalteter Modelle.
+# Schlaegt ein Lauf fehl, muss ein Mensch entscheiden (siehe doku/Modelle.md).
+name: Modelle
+
+on:
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [modelle.json, .github/scripts/**, .github/workflows/modelle.yml]
+  pull_request:
+    paths: [modelle.json, .github/scripts/**, .github/workflows/modelle.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: node --test .github/scripts/update-models.test.js
+
+  update:
+    needs: test
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency: modelle
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Liste aktualisieren
+        id: update
+        run: node .github/scripts/update-models.js | tee "$RUNNER_TEMP/bericht.txt"
+        shell: bash
+
+      # Auch wenn eine Aufgabe einen Menschen braucht: die anderen sind trotzdem fertig
+      - name: Pruefen und speichern
+        if: success() || steps.update.conclusion == 'failure'
+        run: |
+          cat "$RUNNER_TEMP/bericht.txt" >> "$GITHUB_STEP_SUMMARY"
+          git diff --quiet -- modelle.json && exit 0
+          node --test .github/scripts/update-models.test.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          { echo "Modell-Liste aktualisiert"; echo; grep -v '^::' "$RUNNER_TEMP/bericht.txt" || true; } > "$RUNNER_TEMP/commit.txt"
+          git commit -F "$RUNNER_TEMP/commit.txt" -- modelle.json
+          git pull --rebase origin main
+          git push origin HEAD:main

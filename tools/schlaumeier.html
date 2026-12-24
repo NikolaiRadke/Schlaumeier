@@ -234,9 +234,12 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
     <div class="prov" data-p="openai">
       <label for="OPENAI_KEY">OpenAI-API-Key</label>
       <input type="password" id="OPENAI_KEY" autocomplete="off" placeholder="sk-...">
-      <div class="row3">
+      <div class="row">
         <div><label for="MODELL">Sprachmodell</label><input type="text" id="MODELL"></div>
         <div><label for="SUCHMODELL">Modell für die Websuche</label><input type="text" id="SUCHMODELL"></div>
+      </div>
+      <div class="hint">Modell leer lassen: Der Schlaumeier nimmt das empfohlene und wechselt von selbst, wenn der Anbieter es ersetzt.</div>
+      <div class="row">
         <div><label for="STIMME">Stimme</label>
           <select id="STIMME">
             <option>alloy</option><option>ash</option><option>ballad</option><option>cedar</option><option>coral</option>
@@ -251,6 +254,7 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
         <div><label for="GEMINI_MODELL">Modell</label><input type="text" id="GEMINI_MODELL"></div>
         <div><label for="GEMINI_STIMME">Stimme</label><select id="GEMINI_STIMME"><option>Achernar</option><option>Achird</option><option>Algenib</option><option>Algieba</option><option>Alnilam</option><option>Aoede</option><option>Autonoe</option><option>Callirrhoe</option><option>Charon</option><option>Despina</option><option>Enceladus</option><option>Erinome</option><option>Fenrir</option><option>Gacrux</option><option>Iapetus</option><option>Kore</option><option>Laomedeia</option><option>Leda</option><option>Orus</option><option>Puck</option><option>Pulcherrima</option><option>Rasalgethi</option><option>Sadachbia</option><option>Sadaltager</option><option>Schedar</option><option>Sulafat</option><option>Umbriel</option><option>Vindemiatrix</option><option>Zephyr</option><option>Zubenelgenubi</option></select></div>
       </div>
+      <div class="hint">Modell leer lassen: Der Schlaumeier nimmt das empfohlene und wechselt von selbst, wenn der Anbieter es ersetzt.</div>
       <div class="hint">Websuche über die eingebaute Google-Suche. Bitte einen Key mit Abrechnung nutzen: Im kostenlosen Zugang darf Google mit den Gesprächen trainieren.</div>
     </div>
     <div class="prov" data-p="mistral">
@@ -261,7 +265,8 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
         <div><label for="MISTRAL_STIMME">Stimme (ID)</label><input type="text" id="MISTRAL_STIMME" list="mistralVoices">
           <datalist id="mistralVoices" data-dyn="1"></datalist></div>
       </div>
-      <div class="hint">Leer lassen: Standardstimme der Sprache.</div>
+      <div class="hint">Modell leer lassen: Der Schlaumeier nimmt das empfohlene und wechselt von selbst, wenn der Anbieter es ersetzt.</div>
+      <div class="hint">Stimme leer lassen: Standardstimme der Sprache.</div>
       <div class="hint">Antwortet etwas langsamer als OpenAI und Gemini, weil Erkennung, Modell und Sprachausgabe nacheinander laufen.</div>
     </div>
     <div class="hint">Passwort und Keys werden nie zurückgelesen. Leer lassen heißt: bleibt, wie es ist. Der Anbieter wechselt nach einem Neustart.</div>
@@ -599,7 +604,8 @@ const I18N = {
   "Websuche über die eingebaute Google-Suche. Bitte einen Key mit Abrechnung nutzen: Im kostenlosen Zugang darf Google mit den Gesprächen trainieren.": ["Web search uses the built-in Google Search. Please use a key with billing: on the free tier Google may train on your conversations.", "La búsqueda web usa la Búsqueda de Google integrada. Usa una clave con facturación: en el acceso gratuito Google puede entrenar con las conversaciones.", "La recherche web passe par la recherche Google intégrée. Utilise une clé avec facturation : avec l’accès gratuit, Google peut s’entraîner sur les conversations.", "La ricerca web usa la Ricerca Google integrata. Usa una chiave con fatturazione: con l’accesso gratuito Google può addestrarsi sulle conversazioni."],
   "Mistral-API-Key": ["Mistral API key", "Clave API de Mistral", "Clé API Mistral", "Chiave API Mistral"],
   "Stimme (ID)": ["Voice (ID)", "Voz (ID)", "Voix (ID)", "Voce (ID)"],
-  "Leer lassen: Standardstimme der Sprache.": ["Leave empty: default voice of the language.", "Vacío: voz predeterminada del idioma.", "Vide : voix par défaut de la langue.", "Vuoto: voce predefinita della lingua."],
+  "Stimme leer lassen: Standardstimme der Sprache.": ["Leave the voice empty: default voice of the language.", "Voz vacía: voz predeterminada del idioma.", "Voix vide : voix par défaut de la langue.", "Voce vuota: voce predefinita della lingua."],
+  "Modell leer lassen: Der Schlaumeier nimmt das empfohlene und wechselt von selbst, wenn der Anbieter es ersetzt.": ["Leave the model empty: Schlaumeier uses the recommended one and switches by itself when the provider replaces it.", "Modelo vacío: Schlaumeier usa el recomendado y cambia solo cuando el proveedor lo sustituye.", "Modèle vide : Schlaumeier utilise celui recommandé et change tout seul quand le fournisseur le remplace.", "Modello vuoto: Schlaumeier usa quello consigliato e passa da solo al nuovo quando il fornitore lo sostituisce."],
   "Antwortet etwas langsamer als OpenAI und Gemini, weil Erkennung, Modell und Sprachausgabe nacheinander laufen.": ["Answers a bit more slowly than OpenAI and Gemini, because recognition, model and speech output run one after another.", "Responde algo más despacio que OpenAI y Gemini, porque reconocimiento, modelo y voz van uno tras otro.", "Répond un peu plus lentement qu’OpenAI et Gemini, car reconnaissance, modèle et voix s’enchaînent.", "Risponde un po’ più lentamente di OpenAI e Gemini, perché riconoscimento, modello e voce lavorano uno dopo l’altro."],
   "Passwort und Keys werden nie zurückgelesen. Leer lassen heißt: bleibt, wie es ist. Der Anbieter wechselt nach einem Neustart.": ["Password and keys are never read back. Leave empty to keep them. The provider changes after a restart.", "La contraseña y las claves nunca se leen de vuelta. Déjalas vacías para conservarlas. El proveedor cambia tras reiniciar.", "Le mot de passe et les clés ne sont jamais relus. Laisse vide pour les garder. Le fournisseur change après un redémarrage.", "Password e chiavi non vengono mai rilette. Lascia vuoto per mantenerle. Il fornitore cambia dopo un riavvio."],
   "Fragen pro Tag": ["Questions per day", "Preguntas al día", "Questions par jour", "Domande al giorno"],
@@ -1238,12 +1244,20 @@ async function loadCfg() {
   calClear.clear();
   for (const k of KEYS) if (k in loaded) fieldSet(k, loaded[k]);
   relabelCals();
+  relabelModels();
   showProvider();
   showKids();
   renderLock();
   $("homeSec").style.display = "HEIM_ADRESSE" in loaded ? "" : "none";     // erst ab Firmware 0.9.2
   $("heimMsg").textContent = "";
   updateDirty();
+}
+
+// Leeres Modellfeld = automatisch: zeigt, was die Modell-Liste gerade vorgibt (ab Firmware 0.9.8)
+const MODEL_KEYS = ["MODELL", "SUCHMODELL", "GEMINI_MODELL", "MISTRAL_MODELL"];
+function relabelModels() {
+  for (const k of MODEL_KEYS)
+    $(k).placeholder = loaded[k + "_AUTO"] || "";
 }
 
 function pendingChanges() {
@@ -1256,6 +1270,7 @@ function pendingChanges() {
       continue;
     }
     if (!(k in loaded)) continue;              // aeltere Firmware kennt den Schluessel nicht
+    if (MODEL_KEYS.includes(k) && !v && !(k + "_AUTO" in loaded)) continue;   // vor 0.9.8 gibt es kein "automatisch"
     if (v !== loaded[k]) changes.push([k, v]);
   }
   return changes;
@@ -1274,6 +1289,7 @@ function relabel() {
     d.querySelector("button").textContent = t("Suchen");
   }
   for (const k of SECRET) if (k in loaded) fieldSet(k, loaded[k]);
+  relabelModels();
   relabelCals();
   renderStatus();
   renderReminders();

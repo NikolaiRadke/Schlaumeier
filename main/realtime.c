@@ -23,6 +23,7 @@
 #include "mbedtls/base64.h"
 #include "cJSON.h"
 #include "config.h"
+#include "models.h"
 #include "audio.h"
 #include "wake.h"
 #include "usage.h"
@@ -172,7 +173,9 @@ static void send_session_update(void)
     cJSON_AddStringToObject(ev, "type", "session.update");
     cJSON *s = cJSON_AddObjectToObject(ev, "session");
     cJSON_AddStringToObject(s, "type", "realtime");
-    cJSON_AddStringToObject(s, "model", g_cfg.modell);
+    char model[MODEL_NAME_LEN];
+    model_name(MODEL_OPENAI_VOICE, model);
+    cJSON_AddStringToObject(s, "model", model);
     char *instr = memory_build_instructions();
     cJSON_AddStringToObject(s, "instructions", instr ? instr : "");
     free(instr);
@@ -194,7 +197,8 @@ static void send_session_update(void)
     cJSON_AddBoolToObject(td, "create_response", false);
     cJSON_AddBoolToObject(td, "interrupt_response", false);
     cJSON *tr = cJSON_AddObjectToObject(in, "transcription");
-    cJSON_AddStringToObject(tr, "model", "gpt-transcribe");
+    model_name(MODEL_OPENAI_STT, model);
+    cJSON_AddStringToObject(tr, "model", model);
     cJSON_AddStringToObject(tr, "language", lang_code());
     char (*hints)[64] = heap_caps_calloc(SHORTCUT_HINTS, 64, MALLOC_CAP_SPIRAM);
     if (hints) {
@@ -582,6 +586,11 @@ static void handle_event(const char *txt)
         const char *code = jstr(err, "code");
         // Harmlose Fehler (z. B. leerer Puffer) ignorieren, echte beenden die Sitzung
         if (code && (strstr(code, "invalid_api_key") || strstr(code, "insufficient_quota") || strstr(code, "model_not_found"))) {
+            static char why[160];
+            if (strstr(code, "model_not_found")) {
+                model_gone(why, sizeof(why));
+                msg = why;
+            }
             set_state(RT_FAILED, msg);
             s_active = false;
         }
@@ -625,8 +634,9 @@ static void gm_send_setup(void)
 {
     cJSON *root = cJSON_CreateObject();
     cJSON *s = cJSON_AddObjectToObject(root, "setup");
-    char model[64];
-    snprintf(model, sizeof(model), "models/%s", g_cfg.gemini_modell);
+    char name[MODEL_NAME_LEN], model[64];
+    model_name(MODEL_GEMINI_VOICE, name);
+    snprintf(model, sizeof(model), "models/%s", name);
     cJSON_AddStringToObject(s, "model", model);
     cJSON *gc = cJSON_AddObjectToObject(s, "generationConfig");
     cJSON *mods = cJSON_AddArrayToObject(gc, "responseModalities");
@@ -763,11 +773,11 @@ static void gm_end_turn(void)
     set_state(RT_FOLLOWUP, NULL);
 }
 
-// Kosten aus usageMetadata (Preise gemini-live-1, Dezember 2026, je 1 Mio. Tokens:
-// Audio rein 3 $, Text rein 0,75 $, Audio raus 12 $, Text raus 4,50 $)
+// Kosten aus usageMetadata
 static void gm_usage(const cJSON *u)
 {
     float cost = 0;
+    model_price_t p = model_price(MODEL_GEMINI_VOICE);
     int total = 0;
     static const char *const LISTS[] = { "promptTokensDetails", "responseTokensDetails", "toolUsePromptTokensDetails" };
     for (int l = 0; l < 3; l++) {
@@ -777,13 +787,13 @@ static void gm_usage(const cJSON *u)
             const cJSON *tc = cJSON_GetObjectItemCaseSensitive(it, "tokenCount");
             if (!mod || !cJSON_IsNumber(tc)) continue;
             bool audio = !strcmp(mod, "AUDIO");
-            float price = l == 1 ? (audio ? 12.0f : 4.5f) : (audio ? 3.0f : 0.75f);
+            float price = l == 1 ? (audio ? p.audio_out : p.text_out) : (audio ? p.audio_in : p.text_in);
             cost += tc->valueint * price / 1e6f;
             total += tc->valueint;
         }
     }
     const cJSON *th = cJSON_GetObjectItemCaseSensitive(u, "thoughtsTokenCount");
-    if (cJSON_IsNumber(th)) { cost += th->valueint * 4.5f / 1e6f; total += th->valueint; }
+    if (cJSON_IsNumber(th)) { cost += th->valueint * p.text_out / 1e6f; total += th->valueint; }
     if (cost > 0) {
         usage_add_cost(cost);
         usage_add_tokens(total);
@@ -937,8 +947,7 @@ static void worker(void *arg)
                         if (key_bad) snprintf(why, sizeof(why), T("%s lehnt den API-Key ab. Bitte in der Konfiguration prüfen.", "%s rejects the API key. Please check the settings.", "%s rechaza la clave API. Revisa la configuración.", "%s refuse la clé API. Vérifie la configuration.", "%s rifiuta la chiave API. Controlla le impostazioni."), pn);
                         else if (s_http_status == 429 || strcasestr(s_close_reason, "quota"))
                             snprintf(why, sizeof(why), T("%s meldet: Guthaben oder Limit erschöpft.", "%s says: credit or limit used up.", "%s dice: saldo o límite agotado.", "%s signale : crédit ou limite épuisé.", "%s segnala: credito o limite esaurito."), pn);
-                        else if (s_http_status == 404 || strcasestr(s_close_reason, "not found"))
-                            snprintf(why, sizeof(why), T("%s kennt das Modell nicht. Bitte in der Konfiguration prüfen.", "%s doesn’t know the model. Please check the settings.", "%s no conoce el modelo. Revisa la configuración.", "%s ne connaît pas le modèle. Vérifie la configuration.", "%s non conosce il modello. Controlla le impostazioni."), pn);
+                        else if (model_error(s_http_status, s_close_reason)) model_gone(why, sizeof(why));
                         else if (s_close_reason[0])
                             snprintf(why, sizeof(why), "%s: %s", pn, s_close_reason);
                         if (s_heard_speech && !s_http_status && !s_close_reason[0]) set_state(RT_ENDED, NULL);
@@ -1053,7 +1062,9 @@ bool rt_start(void)
         snprintf(uri, sizeof(uri), "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent");
         snprintf(headers, sizeof(headers), "x-goog-api-key: %s\r\n", g_cfg.gemini_key);
     } else {
-        snprintf(uri, sizeof(uri), "wss://api.openai.com/v1/realtime?model=%s", g_cfg.modell);
+        char model[MODEL_NAME_LEN];
+        model_name(MODEL_OPENAI_VOICE, model);
+        snprintf(uri, sizeof(uri), "wss://api.openai.com/v1/realtime?model=%s", model);
         snprintf(headers, sizeof(headers), "Authorization: Bearer %s\r\n", g_cfg.openai_key);
     }
     esp_websocket_client_config_t c = {

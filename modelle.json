@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "stand": "2026-12-24",
+  "modelle": {
+    "openai_sprache": [
+      {"modell": "gpt-realtime-2.1-mini", "ton_rein": 10, "ton_cache": 0.3, "ton_raus": 20, "text_rein": 0.6, "text_cache": 0.06, "text_raus": 2.4}
+    ],
+    "openai_abschrift": [
+      {"modell": "gpt-transcribe"}
+    ],
+    "openai_suche": [
+      {"modell": "gpt-6-luna", "text_rein": 0.1, "text_raus": 0.5, "je_suche": 0.01}
+    ],
+    "gemini_sprache": [
+      {"modell": "gemini-live-1", "ton_rein": 3, "ton_raus": 12, "text_rein": 0.75, "text_raus": 4.5}
+    ],
+    "mistral_text": [
+      {"modell": "mistral-small-latest", "text_rein": 0.15, "text_raus": 0.6}
+    ],
+    "mistral_abschrift": [
+      {"modell": "voxtral-mini-transcribe-3", "je_minute": 0.0035}
+    ],
+    "mistral_stimme": [
+      {"modell": "voxtral-mini-tts-3-0", "je_mio_zeichen": 13}
+    ]
+  }
+}

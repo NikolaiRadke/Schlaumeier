@@ -185,6 +185,7 @@ The manual (PDF) is written so that children understand it too, with a page for 
 These guides are in German:
 
 - [Skills](doku/Skills.md): teach Schlaumeier something new, with [ready-made skills](skills) in five languages
+- [AI models](doku/Modelle.md): how Schlaumeier keeps up when a provider replaces a model
 - [Calendar](doku/Kalender.md): where to find the iCal address
 - [Pictures](doku/Bilder.md): your own pictures and the picture frame
 
@@ -194,13 +195,14 @@ With OpenAI's `gpt-realtime-2.1-mini`, a typical question (5 seconds of question
 about 0.7 US cents. Ten questions a day come to roughly 2 dollars a month. A web search adds about 1 cent. After 10
 questions a day Schlaumeier calls it a day; you can change this limit on the setup page.
 
-The display calculates with the prices from December 2026 in `main/usage.c`. It is an estimate, your provider's bill
-is what counts.
+The display calculates with the prices in [`modelle.json`](modelle.json). It is an estimate, your provider's bill is
+what counts.
 
 ## Privacy
 
 - The wake word is recognised on the chip. Audio is only sent after the wake word or a press of the button.
 - After that, your voice goes to the AI provider you chose, together with the last exchanges and your notes.
+- Once a day it fetches the [model list](modelle.json) from GitHub. Nothing about you is sent along.
 - Weather and place search use Open-Meteo, timetables Transitous, pictures Wikipedia.
 - The home address is optional and stays on the device. When you ask for a connection, its coordinates and your
   destination go to Transitous.

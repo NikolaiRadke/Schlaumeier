@@ -32,11 +32,10 @@
 #include "realtime.h"
 #include "chain.h"
 #include "lang.h"
+#include "models.h"
 
 static const char *TAG = "mistral";
 
-#define STT_MODEL        "voxtral-mini-transcribe-3"
-#define TTS_MODEL        "voxtral-mini-tts-3-0"
 #define FOLLOWUP_MS      8000
 #define FIRST_SPEECH_MS  9000
 #define MAX_UTTER_S      12
@@ -46,12 +45,6 @@ static const char *TAG = "mistral";
 #define START_FRAMES     4                // 80 ms Sprache = Beginn
 #define UP_BUF_BYTES     (16000 * 2 * 4)
 #define REC_MAX          (16000 * MAX_UTTER_S)
-
-// Preise Dezember 2026 (US-Dollar)
-#define PRICE_STT_MIN    0.0035f          // Voxtral Mini Transcribe 3, pro Minute
-#define PRICE_TTS_CHAR   (13.0f / 1e6f)   // Voxtral Mini TTS 3, pro Zeichen
-#define PRICE_IN         (0.15f / 1e6f)   // Mistral Small 4, pro Token
-#define PRICE_OUT        (0.60f / 1e6f)
 
 static rt_state_cb_t s_cb;
 static StreamBufferHandle_t s_up;
@@ -133,6 +126,7 @@ static bool http_error(int status, const char *body)
     if (status == 401 || status == 403) snprintf(why, sizeof(why), "%s", T("Mistral lehnt den API-Key ab. Bitte in der Konfiguration prüfen.", "Mistral rejects the API key. Please check the settings.", "Mistral rechaza la clave API. Revisa la configuración.", "Mistral refuse la clé API. Vérifie la configuration.", "Mistral rifiuta la chiave API. Controlla le impostazioni."));
     else if (status == 429) snprintf(why, sizeof(why), "%s", T("Mistral meldet: Limit oder Guthaben erschöpft.", "Mistral says: limit or credit used up.", "Mistral dice: límite o saldo agotado.", "Mistral signale : limite ou crédit épuisé.", "Mistral segnala: limite o credito esaurito."));
     else if (status <= 0) snprintf(why, sizeof(why), "%s", T("Keine Verbindung zu Mistral.", "No connection to Mistral.", "Sin conexión con Mistral.", "Pas de connexion à Mistral.", "Nessuna connessione a Mistral."));
+    else if (model_error(status, body)) model_gone(why, sizeof(why));
     else snprintf(why, sizeof(why), T("Mistral meldet Fehler %d.", "Mistral reports error %d.", "Mistral informa del error %d.", "Mistral signale l’erreur %d.", "Mistral segnala l’errore %d."), status);
     if (body) ESP_LOGE(TAG, "HTTP %d: %.300s", status, body);
     fail(why);
@@ -181,9 +175,11 @@ static char *transcribe(void)
     char *pre = heap_caps_malloc(PRE, MALLOC_CAP_SPIRAM);
     char (*hints)[64] = heap_caps_calloc(SHORTCUT_HINTS, 64, MALLOC_CAP_SPIRAM);
     if (!pre || !hints) { free(pre); free(hints); http_error(0, NULL); return NULL; }
+    char model[MODEL_NAME_LEN];
+    model_name(MODEL_MISTRAL_STT, model);
     int pl = snprintf(pre, PRE,
-        "--%s\r\nContent-Disposition: form-data; name=\"model\"\r\n\r\n" STT_MODEL "\r\n"
-        "--%s\r\nContent-Disposition: form-data; name=\"language\"\r\n\r\n%s\r\n", B, B, lang_code());
+        "--%s\r\nContent-Disposition: form-data; name=\"model\"\r\n\r\n%s\r\n"
+        "--%s\r\nContent-Disposition: form-data; name=\"language\"\r\n\r\n%s\r\n", B, model, B, lang_code());
     int nh = shortcut_hints(hints, SHORTCUT_HINTS);
     for (int i = 0; i < nh && pl + 160 + HEAD < PRE; i++)
         pl += snprintf(pre + pl, PRE - pl, "--%s\r\nContent-Disposition: form-data; name=\"context_bias\"\r\n\r\n%s\r\n", B, hints[i]);
@@ -212,7 +208,7 @@ static char *transcribe(void)
     int status;
     char *resp = finish(h, &status, NULL, NULL);
     if (http_error(status, resp)) { free(resp); return NULL; }
-    usage_add_cost(s_rec_n / 16000.0f / 60.0f * PRICE_STT_MIN);
+    usage_add_cost(s_rec_n / 16000.0f / 60.0f * model_price(MODEL_MISTRAL_STT).per_minute);
     cJSON *j = resp ? cJSON_Parse(resp) : NULL;
     free(resp);
     const cJSON *t = cJSON_GetObjectItemCaseSensitive(j, "text");
@@ -248,7 +244,8 @@ static void chat_usage(const cJSON *resp)
     const cJSON *pi = cJSON_GetObjectItemCaseSensitive(u, "prompt_tokens");
     const cJSON *co = cJSON_GetObjectItemCaseSensitive(u, "completion_tokens");
     int in = cJSON_IsNumber(pi) ? pi->valueint : 0, out = cJSON_IsNumber(co) ? co->valueint : 0;
-    usage_add_cost(in * PRICE_IN + out * PRICE_OUT);
+    model_price_t p = model_price(MODEL_MISTRAL_CHAT);
+    usage_add_cost((in * p.text_in + out * p.text_out) / 1e6f);
     usage_add_tokens(in + out);
 }
 
@@ -256,7 +253,9 @@ static void chat_usage(const cJSON *resp)
 static char *chat(const char *question, bool *end_session)
 {
     cJSON *req = cJSON_CreateObject();
-    cJSON_AddStringToObject(req, "model", g_cfg.mistral_modell);
+    char model[MODEL_NAME_LEN];
+    model_name(MODEL_MISTRAL_CHAT, model);
+    cJSON_AddStringToObject(req, "model", model);
     cJSON_AddNumberToObject(req, "max_tokens", 600);
     cJSON *msgs = cJSON_AddArrayToObject(req, "messages");
     cJSON *sys = cJSON_CreateObject();
@@ -496,7 +495,9 @@ static bool tts_sink(const char *data, int len, void *ctx)
 static bool speak(const char *text)
 {
     cJSON *req = cJSON_CreateObject();
-    cJSON_AddStringToObject(req, "model", TTS_MODEL);
+    char model[MODEL_NAME_LEN];
+    model_name(MODEL_MISTRAL_TTS, model);
+    cJSON_AddStringToObject(req, "model", model);
     cJSON_AddStringToObject(req, "input", text);
     cJSON_AddStringToObject(req, "voice_id", lang_mistral_voice());
     cJSON_AddStringToObject(req, "response_format", "wav");
@@ -517,7 +518,7 @@ static bool speak(const char *text)
     if (c->line_len) { c->line[c->line_len] = 0; handle_line(c, c->line); }   // letzte Zeile ohne \n
     bool ok = !http_error(status, err) && c->samples > 0;
     if (ok) ESP_LOGI(TAG, "Sprachausgabe: %.1f s", c->rate ? (float)c->samples / c->rate : 0);
-    usage_add_cost(strlen(text) * PRICE_TTS_CHAR);
+    usage_add_cost(strlen(text) * model_price(MODEL_MISTRAL_TTS).per_mchar / 1e6f);
     free(err);
     free(c->line);
     free(c);

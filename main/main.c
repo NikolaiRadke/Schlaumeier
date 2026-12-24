@@ -21,6 +21,7 @@
 #include "lang.h"
 #include "skills.h"
 #include "cal.h"
+#include "models.h"
 #include "pics.h"
 #include "net.h"
 #include "audio.h"
@@ -98,6 +99,7 @@ static void start_session(void)
     }
     audio_tone(TONE_WAKE);
     ui_face(FACE_LISTENING, LISTEN_TXT);
+    models_pause();
     cal_pause();   // Kalender laedt gerade? abbrechen, damit die Verbindung Speicher hat
     if (!rt_start()) {
         ui_error(T("Konnte keine Verbindung aufbauen.", "Couldn’t connect.", "No pude conectarme.", "Connexion impossible.", "Non riesco a collegarmi."));
@@ -320,6 +322,7 @@ void app_main(void)
     skills_init();     // beim ersten Start Beispielskill anlegen
     pics_reload();     // Namen der eigenen Bilder
     mp3_init();        // MP3s auf der SD-Karte, falls eine steckt
+    models_init();     // Namen und Preise der KI-Modelle
     cal_init();        // Termine aus dem Zwischenspeicher
     console_start();   // Konfigurationsseite ueber USB, auch ohne gueltige Einstellungen
     if (!cfg_ok) {
@@ -502,7 +505,8 @@ void app_main(void)
             last_tick = now;
             bool session = rt_active();
             tools_tick(session);
-            cal_tick(now, session || mp3_playing());    // Kalender im Hintergrund laden
+            cal_tick(now, session || mp3_playing() || models_busy());    // Kalender im Hintergrund laden
+            models_tick(now, session || mp3_playing() || cal_busy());    // Modell-Liste, einmal am Tag
             if (s_gallery_next && (tools_alarm_active() || now >= s_hold_until)) gallery_set(false);
             else if (s_gallery_next && now >= s_gallery_next && !session) gallery_step();
             ui_departures_tick(now);   // Minuten der Abfahrtstafel herunterzaehlen

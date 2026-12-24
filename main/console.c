@@ -52,6 +52,7 @@
 #include "hal/usb_serial_jtag_ll.h"
 #include "mbedtls/base64.h"
 #include "config.h"
+#include "models.h"
 #include "skills.h"
 #include "pics.h"
 #include "storage.h"
@@ -249,6 +250,16 @@ static void pend_clear(void)
     s_pend_n = 0;
 }
 
+// Eigene Einstellung (leer = automatisch) und was die Modell-Liste gerade vorgibt
+static void reply_model(const char *key, const char *val, model_role_t role)
+{
+    char k[24], v[MODEL_NAME_LEN];
+    reply_cfg(key, val);
+    snprintf(k, sizeof(k), "%s_AUTO", key);
+    model_name_auto(role, v);
+    reply_cfg(k, v);
+}
+
 static void cmd_get(void)
 {
     char v[48];
@@ -260,11 +271,11 @@ static void cmd_get(void)
     reply_cfg("OPENAI_KEY", g_cfg.openai_key[0] ? "<gesetzt>" : "");
     reply_cfg("GEMINI_KEY", g_cfg.gemini_key[0] ? "<gesetzt>" : "");
     reply_cfg("MISTRAL_KEY", g_cfg.mistral_key[0] ? "<gesetzt>" : "");
-    reply_cfg("MODELL", g_cfg.modell);
+    reply_model("MODELL", g_cfg.modell, MODEL_OPENAI_VOICE);
     reply_cfg("STIMME", g_cfg.stimme);
-    reply_cfg("GEMINI_MODELL", g_cfg.gemini_modell);
+    reply_model("GEMINI_MODELL", g_cfg.gemini_modell, MODEL_GEMINI_VOICE);
     reply_cfg("GEMINI_STIMME", g_cfg.gemini_stimme);
-    reply_cfg("MISTRAL_MODELL", g_cfg.mistral_modell);
+    reply_model("MISTRAL_MODELL", g_cfg.mistral_modell, MODEL_MISTRAL_CHAT);
     reply_cfg("MISTRAL_STIMME", g_cfg.mistral_stimme);
     reply_cfg("ORT", g_cfg.ort_name);
     snprintf(v, sizeof(v), "%.4f", g_cfg.ort_lat); reply_cfg("ORT_LAT", v);
@@ -277,7 +288,7 @@ static void cmd_get(void)
     snprintf(v, sizeof(v), "%d", g_cfg.ruhe_bis_stunde); reply_cfg("RUHE_BIS", v);
     reply_cfg("PERSOENLICHKEIT", g_cfg.persoenlichkeit);
     reply_cfg("SUCHE", g_cfg.suche);
-    reply_cfg("SUCHMODELL", g_cfg.suchmodell);
+    reply_model("SUCHMODELL", g_cfg.suchmodell, MODEL_OPENAI_SEARCH);
     reply_cfg("RUECKFRAGE", g_cfg.rueckfrage ? "an" : "aus");
     reply_cfg("WAKEWORD", g_cfg.wakeword);
     reply_cfg("HALTESTELLEN", g_cfg.haltestellen);
