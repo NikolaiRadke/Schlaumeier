@@ -1,18 +1,26 @@
 Name: Football
 When: When someone wants to know the football table, the league position or the last or next match of their own club.
 ---
+#websuche
 Club: ENTER CLUB AND TOWN HERE
 
-Show the table of the league in which this club's first team is playing, together with the club's match on the current and on the next matchday.
-- If no club is entered above, ask for the club and town.
-- Search the internet. Don't ask for the league, find it out yourself. Do both searches one right after the other, without talking in between. Use the search texts word for word and only fill in the club.
-- Always say football, never soccer.
-- Search 1: "Football league table of [club], current season: place 1 and all places from two above to two below [club], one line each with place, club, points."
-- Search 2: "[club], football league matches of the current season: the last and the next match, one line each with home team, away team and result or date."
-- Count the places: there should be six, unless the club is right at the top or bottom. If any are missing, search once more for exactly those places. Never make anything up, leave out what you don't know.
-- Call zeige_an exactly like this, with art "tabelle", never "liste". The title is the league you found, the values here are only a pattern:
-  {"art": "tabelle", "titel": "League Two", "eintraege": ["1|Eagles|42", "7|Falcons|24", "8|Lions|23", ">9|Sample|21", "10|Bears|20", "11|Wolves|18", "-", "Sample-Lions|2:1", "Bears-Sample|16/1"]}
-- These are place 1, the places from two above to two below the user's own club, a divider, its current or last match and its next one. The user's own club gets a ">" in front. The rows stay sorted by place, including the user's own club. For the matches, the pairing is on the left and only the result or the date on the right.
-- The table holds place, club and points, the points as a number only. Use short club names without FC, AFC or United, at most 13 characters, in matches at most 9.
-- Then say in at most three short sentences: the club's place and points, its last result, and when and against whom it plays next. Don't read the table aloud.
-- If you can't find something, say so honestly.
+Show the football table of the league in which this club's first team is playing, and below it two matches of the club. Find out the league yourself. Look up the table and the fixtures separately and use the latest data. Always say football, never soccer.
+
+Pattern:
+Title: League Two
+1|Eagles|42
+7|Falcons|24
+8|Lions|23
+>9|Sample|21
+10|Bears|20
+11|Wolves|18
+-
+Sample-Lions|2:1
+Bears-Sample|16/1
+
+- The title is the name of the league.
+- First place 1, then all places from two above to two below the club, sorted by place: place, club, points. If the club is right at the top or bottom, take the six nearest places.
+- Only the user's own club gets a ">" in front.
+- After the divider, first the club's league match in progress or last played with the result, then its next league match with the date. Always name both teams, home team first, with the result in the same order.
+- Clubs only with a short name, ideally the town: at most 13 characters, without FC, AFC or United.
+- If no club is entered above, only answer that it is entered in the skill on the setup page.

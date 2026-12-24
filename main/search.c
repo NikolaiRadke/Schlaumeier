@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include "esp_log.h"
 #include "esp_heap_caps.h"
 #include "esp_http_client.h"
@@ -31,6 +32,31 @@ static const char *search_instructions(void)
     return buf;
 }
 
+// Auftrag eines Skills: Das Ergebnis geht ohne Umweg ueber die Sprach-KI aufs Display
+static const char *table_instructions(void)
+{
+    static char buf[1300];
+    time_t now = time(NULL);
+    struct tm t;
+    localtime_r(&now, &t);
+    int n = snprintf(buf, sizeof(buf), M(
+        "Heute ist der %02d.%02d.%04d. Führe den Auftrag mit der Websuche aus und gib nur die fertige Tabelle zurück. "
+        "Erste Zeile: \"Titel: \" und höchstens 18 Zeichen. Danach je Eintrag eine Zeile, Spalten mit | getrennt, genau wie im Muster des Auftrags. "
+        "Die Werte im Muster sind erfunden, übernimm keinen davon. "
+        "Keine Einleitung, kein Kommentar, keine Quellen oder Links, kein Markdown. "
+        "Prüf vor der Antwort, ob alle verlangten Zeilen da und vollständig sind, und such sonst weiter. Erfinde nichts. "
+        "Fehlt im Auftrag eine nötige Angabe oder findest du nichts, antworte stattdessen mit einem kurzen Satz.",
+        "Today is %02d.%02d.%04d (day.month.year). Carry out the task using web search and return only the finished table. "
+        "First line: \"Title: \" and at most 18 characters. Then one line per entry, columns separated by |, exactly as in the pattern of the task. "
+        "The values in the pattern are invented, don't use any of them. "
+        "No introduction, no comment, no sources or links, no Markdown. "
+        "Before answering, check that all requested lines are there and complete, otherwise keep searching. Make nothing up. "
+        "If the task lacks something you need or you find nothing, answer with one short sentence instead."),
+        t.tm_mday, t.tm_mon + 1, t.tm_year + 1900);
+    if (lang() != LANG_DE && n < (int)sizeof(buf)) snprintf(buf + n, sizeof(buf) - n, " Write in %s.", lang_name_en());
+    return buf;
+}
+
 static const char *TAG = "suche";
 
 #define BODY_MAX (96 * 1024)
@@ -40,7 +66,7 @@ static const char *TAG = "suche";
 #define PRICE_IN     0.10f
 #define PRICE_OUT    0.50f
 
-static char *post_json(const char *url, const char *key, const char *body, int *status)
+static char *post_json(const char *url, const char *key, const char *body, int timeout_ms, int *status)
 {
     char auth[230];
     snprintf(auth, sizeof(auth), "Bearer %s", key);
@@ -48,7 +74,7 @@ static char *post_json(const char *url, const char *key, const char *body, int *
         .url = url,
         .method = HTTP_METHOD_POST,
         .crt_bundle_attach = esp_crt_bundle_attach,
-        .timeout_ms = 25000,
+        .timeout_ms = timeout_ms,
         .buffer_size = 4096,
         .buffer_size_tx = 2048,
     };
@@ -76,15 +102,19 @@ static char *post_json(const char *url, const char *key, const char *body, int *
 }
 
 // Mistral: Conversations-API mit eingebauter Websuche
-static bool search_mistral(const char *query, char *answer, int answer_len, char *source, int source_len)
+static bool search_mistral(const char *query, bool table, char *answer, int answer_len, char *source, int source_len)
 {
     cJSON *req = cJSON_CreateObject();
     cJSON_AddStringToObject(req, "model", g_cfg.mistral_modell);
     cJSON_AddStringToObject(req, "instructions",
-        search_instructions());
-    char q[400];
-    snprintf(q, sizeof(q), M("%s (Ort: %s)", "%s (location: %s)"), query, g_cfg.ort_name);
-    cJSON_AddStringToObject(req, "inputs", q);
+        table ? table_instructions() : search_instructions());
+    if (table) {
+        cJSON_AddStringToObject(req, "inputs", query);
+    } else {
+        char q[400];
+        snprintf(q, sizeof(q), M("%s (Ort: %s)", "%s (location: %s)"), query, g_cfg.ort_name);
+        cJSON_AddStringToObject(req, "inputs", q);
+    }
     cJSON_AddBoolToObject(req, "store", false);
     cJSON *tools = cJSON_AddArrayToObject(req, "tools");
     cJSON *ws = cJSON_CreateObject();
@@ -95,7 +125,7 @@ static bool search_mistral(const char *query, char *answer, int answer_len, char
     if (!body) return false;
     ESP_LOGI(TAG, "Suche (Mistral): %s", query);
     int status = 0;
-    char *resp = post_json("https://api.mistral.ai/v1/conversations", g_cfg.mistral_key, body, &status);
+    char *resp = post_json("https://api.mistral.ai/v1/conversations", g_cfg.mistral_key, body, table ? 60000 : 25000, &status);
     free(body);
     if (!resp) { snprintf(answer, answer_len, "%s", M("Suche nicht erreichbar", "search unreachable")); return false; }
     cJSON *j = cJSON_Parse(resp);
@@ -143,7 +173,7 @@ static bool search_mistral(const char *query, char *answer, int answer_len, char
     return answer[0] != 0;
 }
 
-bool search_web(const char *query, char *answer, int answer_len, char *source, int source_len)
+static bool search(const char *query, bool table, char *answer, int answer_len, char *source, int source_len)
 {
     answer[0] = 0;
     source[0] = 0;
@@ -151,19 +181,19 @@ bool search_web(const char *query, char *answer, int answer_len, char *source, i
         snprintf(answer, answer_len, "%s", M("keine Suchanfrage", "no search query"));
         return false;
     }
-    if (config_provider() == PROV_MISTRAL) return search_mistral(query, answer, answer_len, source, source_len);
+    if (config_provider() == PROV_MISTRAL) return search_mistral(query, table, answer, answer_len, source, source_len);
     if (!g_cfg.openai_key[0]) { snprintf(answer, answer_len, "%s", M("Websuche braucht einen OpenAI-Key", "web search needs an OpenAI key")); return false; }
 
     cJSON *req = cJSON_CreateObject();
     cJSON_AddStringToObject(req, "model", g_cfg.suchmodell);
     cJSON_AddStringToObject(req, "instructions",
-        search_instructions());
+        table ? table_instructions() : search_instructions());
     cJSON_AddStringToObject(req, "input", query);
-    cJSON_AddNumberToObject(req, "max_output_tokens", 1500);
+    cJSON_AddNumberToObject(req, "max_output_tokens", table ? 5000 : 1500);
     cJSON *tools = cJSON_AddArrayToObject(req, "tools");
     cJSON *ws = cJSON_CreateObject();
     cJSON_AddStringToObject(ws, "type", "web_search");
-    cJSON_AddStringToObject(ws, "search_context_size", "low");
+    cJSON_AddStringToObject(ws, "search_context_size", table ? "medium" : "low");
     cJSON *loc = cJSON_AddObjectToObject(ws, "user_location");
     cJSON_AddStringToObject(loc, "type", "approximate");
     cJSON_AddStringToObject(loc, "country", "DE");
@@ -175,7 +205,7 @@ bool search_web(const char *query, char *answer, int answer_len, char *source, i
 
     ESP_LOGI(TAG, "Suche: %s", query);
     int status = 0;
-    char *resp = post_json("https://api.openai.com/v1/responses", g_cfg.openai_key, body, &status);
+    char *resp = post_json("https://api.openai.com/v1/responses", g_cfg.openai_key, body, table ? 60000 : 25000, &status);
     free(body);
     if (!resp) {
         snprintf(answer, answer_len, "%s", M("Suche nicht erreichbar", "search unreachable"));
@@ -232,4 +262,15 @@ bool search_web(const char *query, char *answer, int answer_len, char *source, i
     ESP_LOGI(TAG, "Ergebnis (%.4f $): %s [%s]", cost, answer, source);
     cJSON_Delete(j);
     return answer[0] != 0;
+}
+
+bool search_web(const char *query, char *answer, int answer_len, char *source, int source_len)
+{
+    return search(query, false, answer, answer_len, source, source_len);
+}
+
+bool search_table(const char *order, char *answer, int answer_len)
+{
+    char source[160];
+    return search(order, true, answer, answer_len, source, sizeof(source));
 }

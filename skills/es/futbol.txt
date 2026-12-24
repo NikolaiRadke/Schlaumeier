@@ -1,17 +1,26 @@
 Name: Fútbol
 When: Cuando alguien quiera saber la clasificación de fútbol, el puesto o el último o próximo partido de su propio equipo.
 ---
+#websuche
 Equipo: ESCRIBE AQUÍ EL EQUIPO Y LA CIUDAD
 
-Muestra la clasificación de la liga en la que juega ahora el primer equipo de este club, junto con su partido de la jornada actual y de la próxima.
-- Si arriba todavía no hay ningún equipo, pregunta por el equipo y la ciudad.
-- Busca en internet. No preguntes por la liga, averíguala tú. Haz las dos búsquedas seguidas, sin hablar entre ellas. Usa los textos de búsqueda palabra por palabra y pon solo el equipo.
-- Búsqueda 1: "Tabla de la liga de fútbol de [equipo], temporada en curso: el puesto 1 y todos los puestos desde dos por encima hasta dos por debajo de [equipo], una línea cada uno con puesto, equipo y puntos."
-- Búsqueda 2: "[equipo], partidos de liga de la temporada en curso: el último y el próximo partido, una línea cada uno con equipo local, equipo visitante y resultado o fecha."
-- Cuenta los puestos: deben ser seis, salvo que el equipo esté arriba o abajo del todo. Si falta alguno, busca una vez más justo esos puestos. No inventes nunca nada y omite lo que no sepas.
-- Llama a zeige_an exactamente así, con art "tabelle", nunca "liste". El título es la liga encontrada, los valores de aquí son solo un modelo:
-  {"art": "tabelle", "titel": "Segunda", "eintraege": ["1|Águilas|42", "7|Halcones|24", "8|Leones|23", ">9|Muestra|21", "10|Osos|20", "11|Lobos|18", "-", "Muestra-Leones|2:1", "Osos-Muestra|16/1"]}
-- Son el puesto 1, los puestos desde dos por encima hasta dos por debajo del equipo propio, una línea divisoria, su partido actual o el último y el próximo. El equipo propio lleva ">" delante. Las filas quedan ordenadas por puesto, también el equipo propio. En los partidos, a la izquierda van los dos equipos y a la derecha solo el resultado o la fecha.
-- La tabla contiene puesto, equipo y puntos, los puntos solo como número. Nombres cortos sin FC, CF ni CD, de 13 caracteres como máximo y de 9 en los partidos.
-- Después di en tres frases cortas como máximo: puesto y puntos del equipo, su último resultado y cuándo y contra quién juega el próximo partido. No leas la clasificación en voz alta.
-- Si no encuentras algo, dilo con sinceridad.
+Muestra la clasificación de la liga de fútbol en la que juega ahora el primer equipo de este club y, debajo, dos partidos del equipo. Averigua tú la liga. Busca la clasificación y el calendario por separado y usa los datos más recientes.
+
+Modelo:
+Titel: Segunda
+1|Águilas|42
+7|Halcones|24
+8|Leones|23
+>9|Muestra|21
+10|Osos|20
+11|Lobos|18
+-
+Muestra-Leones|2:1
+Osos-Muestra|16/1
+
+- El título es el nombre de la liga.
+- Primero el puesto 1, después todos los puestos desde dos por encima hasta dos por debajo del equipo, ordenados por puesto: puesto, equipo, puntos. Si el equipo está arriba o abajo del todo, toma los seis puestos más cercanos.
+- Solo el equipo propio lleva ">" delante.
+- Después de la línea, primero el partido de liga en juego o el último jugado con el resultado, y luego el próximo partido de liga con la fecha. Nombra siempre a los dos equipos, primero el local, con el resultado en el mismo orden.
+- Equipos solo con un nombre corto, mejor la ciudad: 13 caracteres como máximo, sin FC, CF ni CD.
+- Si arriba no hay ningún equipo, responde solo que se escribe en la habilidad, en la página de configuración.

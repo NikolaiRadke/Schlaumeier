@@ -98,6 +98,7 @@ static void parse(char *txt, skill_t *s)
         size_t cap = 0;
         if (!strncasecmp(line, "Name:", 5)) { v = line + 5; dst = s->name; cap = sizeof(s->name); }
         else if (!strncasecmp(line, "Wann:", 5) || !strncasecmp(line, "When:", 5)) { v = line + 5; dst = s->when; cap = sizeof(s->when); }
+        else if (!strcasecmp(line, SKILL_SEARCH_MARK)) { s->body = p; return; }
         else if (line[0] == '#' || !line[0]) { p = next; s->body = next; continue; }
         if (!dst) { s->body = p; return; }   // erste Anweisungszeile
         while (*v == ' ') v++;
@@ -205,6 +206,29 @@ cJSON *skills_tool(void)
     }
     free(s);
     return t;
+}
+
+char *skills_search_order(const char *id)
+{
+    if (!skills_valid_id(id)) return NULL;
+    char path[64];
+    snprintf(path, sizeof(path), SKILL_DIR "/%s.txt", id);
+    char *txt = storage_read(path, NULL);
+    if (!txt) return NULL;
+    if (strlen(txt) > SKILL_FILE_MAX) txt[SKILL_FILE_MAX] = 0;
+    skill_t s = { 0 };
+    parse(txt, &s);
+    const char *b = s.body;
+    while (isspace((unsigned char)*b)) b++;
+    size_t m = strlen(SKILL_SEARCH_MARK);
+    char *out = NULL;
+    if (!strncasecmp(b, SKILL_SEARCH_MARK, m) && (!b[m] || isspace((unsigned char)b[m]))) {
+        b += m;
+        while (isspace((unsigned char)*b)) b++;
+        out = strdup(b);
+    }
+    free(txt);
+    return out;
 }
 
 char *skills_load(const char *id)

@@ -13,6 +13,8 @@
 #include "audio.h"
 #include "weather.h"
 #include "search.h"
+#include "table.h"
+#include "esp_timer.h"
 #include "image.h"
 #include "transit.h"
 #include "battery.h"
@@ -398,8 +400,53 @@ bool tools_tick(bool session_active)
 }
 
 // ---- Ausfuehrung ------------------------------------------------------------
+// Skill mit Suchauftrag: suchen und das Ergebnis direkt als Tabelle zeigen. Die Sprach-KI
+// bekommt die Zeilen nur noch zum Vorlesen, sie kann an der Anzeige nichts mehr verdrehen.
+static int64_t s_table_shown;
+
+static char *t_skill_search(const char *order, bool *widget)
+{
+    if (!strcasecmp(config_search_mode(), "aus"))
+        return strdup(M("{\"ok\":false,\"fehler\":\"Dieser Skill braucht die Websuche, und die ist ausgeschaltet.\"}",
+                        "{\"ok\":false,\"error\":\"This skill needs web search, and it is switched off.\"}"));
+    static EXT_RAM_BSS_ATTR char answer[3000];
+    static EXT_RAM_BSS_ATTR table_t t;
+    static EXT_RAM_BSS_ATTR char hint[200];
+    ui_face(FACE_THINKING, T("Ich schaue nach…", "Let me check…", "Voy a mirar…", "Je regarde…", "Controllo…"));
+    bool ok = search_table(order, answer, sizeof(answer));
+    size_t l = strcspn(order, "\r\n");
+    snprintf(hint, sizeof(hint), "%.*s", (int)(l < sizeof(hint) ? l : sizeof(hint) - 1), order);
+    cJSON *o = cJSON_CreateObject();
+    cJSON_AddBoolToObject(o, "ok", ok);
+    if (!ok) {
+        cJSON_AddStringToObject(o, M("fehler", "error"), answer);
+    } else if (table_parse(answer, hint, &t)) {
+        const char *rows[TABLE_ROWS];
+        for (int i = 0; i < t.n; i++) rows[i] = t.row[i];
+        ui_show_table(t.title, t.head, rows, t.n);
+        *widget = true;
+        s_table_shown = esp_timer_get_time();
+        cJSON *arr = cJSON_AddArrayToObject(o, M("tabelle", "table"));
+        for (int i = 0; i < t.n; i++) cJSON_AddItemToArray(arr, cJSON_CreateString(t.row[i]));
+        cJSON_AddStringToObject(o, M("hinweis", "note"), M(
+            "Die Tabelle steht schon auf dem Display. Ruf weder zeige_an noch suche auf. Sag nur in hoechstens zwei kurzen Saetzen "
+            "das Wichtigste, vor allem zur Zeile mit > und zu den Zeilen nach dem Strich. Lies die Tabelle nicht vor.",
+            "The table is already on the display. Call neither zeige_an nor suche. Only say the essentials in at most two short sentences, "
+            "above all about the row with > and the rows after the divider. Don't read the table aloud."));
+    } else {
+        cJSON_AddStringToObject(o, M("ergebnis", "result"), answer);
+    }
+    char *out = cJSON_PrintUnformatted(o);
+    cJSON_Delete(o);
+    return out;
+}
+
 static char *t_zeige_an(const cJSON *a, bool *widget)
 {
+    if (s_table_shown && esp_timer_get_time() - s_table_shown < 10 * 1000000LL) {
+        *widget = true;
+        return strdup(M("{\"ok\":true,\"hinweis\":\"Die Tabelle steht schon da.\"}", "{\"ok\":true,\"note\":\"The table is already shown.\"}"));
+    }
     const char *art = str(a, "art"), *titel = str(a, "titel"), *text = str(a, "text");
     const cJSON *eintraege = cJSON_GetObjectItemCaseSensitive(a, "eintraege");
     const cJSON *werte = cJSON_GetObjectItemCaseSensitive(a, "werte");
@@ -777,7 +824,9 @@ char *tools_execute(const char *name, const char *args_json, bool *end_session, 
     } else if (!strcmp(name, "erinnere")) {
         out = t_erinnere(a);
     } else if (!strcmp(name, "skill")) {
-        out = skills_load(str(a, "name"));
+        char *order = skills_search_order(str(a, "name"));
+        out = order ? t_skill_search(order, widget) : skills_load(str(a, "name"));
+        free(order);
     } else if (!strcmp(name, "termine")) {
         out = cal_tool_run(a, widget);
     } else if (!strcmp(name, "eigenes_bild")) {

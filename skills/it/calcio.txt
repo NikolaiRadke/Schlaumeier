@@ -1,17 +1,26 @@
 Name: Calcio
 When: Quando qualcuno vuole sapere la classifica di calcio, la posizione o l’ultima o la prossima partita della propria squadra.
 ---
+#websuche
 Squadra: SCRIVI QUI LA SQUADRA E LA CITTÀ
 
-Mostra la classifica del campionato in cui gioca ora la prima squadra di questo club, insieme alla sua partita della giornata attuale e della prossima.
-- Se sopra non c’è ancora nessuna squadra, chiedi la squadra e la città.
-- Cerca su Internet. Non chiedere il campionato, scoprilo da solo. Fai le due ricerche una dopo l’altra, senza parlare nel mezzo. Usa i testi di ricerca parola per parola e inserisci solo la squadra.
-- Ricerca 1: "Tabella del campionato di calcio di [squadra], stagione in corso: il posto 1 e tutti i posti da due sopra a due sotto [squadra], una riga ciascuno con posto, squadra e punti."
-- Ricerca 2: "[squadra], partite di campionato della stagione in corso: l’ultima e la prossima partita, una riga ciascuna con squadra di casa, squadra ospite e risultato o data."
-- Conta i posti: devono essere sei, a meno che la squadra sia in cima o in fondo. Se ne mancano, cerca ancora una volta proprio quei posti. Non inventare mai nulla e tralascia ciò che non sai.
-- Chiama zeige_an esattamente così, con art "tabelle", mai "liste". Il titolo è il campionato trovato, i valori qui sono solo un modello:
-  {"art": "tabelle", "titel": "Serie B", "eintraege": ["1|Aquile|42", "7|Falchi|24", "8|Leoni|23", ">9|Modello|21", "10|Orsi|20", "11|Lupi|18", "-", "Modello-Leoni|2:1", "Orsi-Modello|16/1"]}
-- Sono il posto 1, i posti da due sopra a due sotto la propria squadra, una linea divisoria, la sua partita attuale o l’ultima e la prossima. La propria squadra ha un ">" davanti. Le righe restano ordinate per posto, anche la propria squadra. Per le partite, a sinistra ci sono le due squadre e a destra solo il risultato o la data.
-- La tabella contiene posto, squadra e punti, i punti solo come numero. Nomi brevi senza FC, AC o US, 13 caratteri al massimo e 9 nelle partite.
-- Poi di’ in tre frasi brevi al massimo: posto e punti della squadra, il suo ultimo risultato e quando e contro chi gioca la prossima volta. Non leggere la classifica ad alta voce.
-- Se non trovi qualcosa, dillo con sincerità.
+Mostra la classifica del campionato di calcio in cui gioca ora la prima squadra di questo club e, sotto, due partite della squadra. Scopri da solo il campionato. Cerca classifica e calendario separatamente e usa i dati più recenti.
+
+Modello:
+Titel: Serie B
+1|Aquile|42
+7|Falchi|24
+8|Leoni|23
+>9|Modello|21
+10|Orsi|20
+11|Lupi|18
+-
+Modello-Leoni|2:1
+Orsi-Modello|16/1
+
+- Il titolo è il nome del campionato.
+- Prima il posto 1, poi tutti i posti da due sopra a due sotto la squadra, ordinati per posto: posto, squadra, punti. Se la squadra è in cima o in fondo, prendi i sei posti più vicini.
+- Solo la propria squadra ha un ">" davanti.
+- Dopo la linea, prima la partita di campionato in corso o l’ultima giocata con il risultato, poi la prossima partita di campionato con la data. Nomina sempre entrambe le squadre, prima quella di casa, con il risultato nello stesso ordine.
+- Squadre solo con un nome breve, meglio la città: 13 caratteri al massimo, senza FC, AC o US.
+- Se sopra non c’è nessuna squadra, rispondi solo che si scrive nell’abilità, nella pagina di configurazione.

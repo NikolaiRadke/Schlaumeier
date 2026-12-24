@@ -1,17 +1,26 @@
 Name: Fußball
 Wann: Wenn jemand die Fußballtabelle, den Tabellenplatz oder das letzte oder nächste Spiel des eigenen Vereins wissen will.
 ---
+#websuche
 Verein: HIER VEREIN UND ORT EINTRAGEN
 
-Zeig die Tabelle der Liga, in der die erste Mannschaft dieses Vereins gerade spielt, dazu das Spiel des Vereins am aktuellen und am nächsten Spieltag.
-- Steht oben noch kein Verein, frag nach Verein und Ort.
-- Such im Internet. Frag nicht nach der Liga, finde sie selbst heraus. Mach beide Suchen gleich nacheinander, ohne dazwischen zu reden. Nimm die Suchtexte wörtlich und setz nur den Verein ein.
-- Suche 1: "Tabelle der Liga von [Verein], laufende Saison: Platz 1 und alle Plätze von zwei vor bis zwei nach [Verein], je eine Zeile mit Platz, Verein, Punkten."
-- Suche 2: "[Verein], Ligaspiele der laufenden Saison: das letzte und das nächste Spiel, je eine Zeile mit Heimverein, Gastverein und Ergebnis oder Datum."
-- Zähl die Plätze: Es sollen sechs sein, außer der Verein steht ganz oben oder ganz unten. Fehlen welche, such noch einmal genau nach diesen Plätzen. Erfinde nie etwas, lass Unbekanntes weg.
-- Ruf dafür zeige_an genau so auf, mit art "tabelle", nie "liste". Der Titel ist die gefundene Liga, die Werte hier sind nur ein Muster:
-  {"art": "tabelle", "titel": "2. Liga", "eintraege": ["1|Adler|42", "7|Falken|24", "8|Löwen|23", ">9|Muster|21", "10|Bären|20", "11|Wölfe|18", "-", "Muster-Löwen|2:1", "Bären-Muster|16.1."]}
-- Das sind Platz 1, die Plätze von zwei vor bis zwei nach dem eigenen Verein, ein Trennstrich, sein aktuelles oder letztes Spiel und sein nächstes. Vor dem eigenen Verein steht ">". Die Zeilen bleiben nach Plätzen sortiert, auch der eigene Verein. Bei den Spielen steht links die Paarung und rechts nur das Ergebnis oder das Datum.
-- In der Tabelle stehen Platz, Verein und Punkte, die Punkte nur als Zahl. Vereine nur mit Kurznamen ohne FC, SV oder BSC, zum Beispiel "Hertha" statt "Hertha BSC", höchstens 13 Zeichen, bei den Spielen höchstens 9.
-- Sag danach in höchstens drei kurzen Sätzen: Platz und Punkte des Vereins, sein letztes Ergebnis und wann er gegen wen als Nächstes spielt. Lies die Tabelle nicht vor.
-- Findest du etwas nicht, sag das ehrlich.
+Zeig die Fußballtabelle der Liga, in der die erste Mannschaft dieses Vereins gerade spielt, und darunter zwei Spiele des Vereins. Die Liga findest du selbst heraus. Such Tabelle und Spielplan getrennt und nimm den neuesten Stand.
+
+Muster:
+Titel: 2. Liga
+1|Adler|42
+7|Falken|24
+8|Löwen|23
+>9|Muster|21
+10|Bären|20
+11|Wölfe|18
+-
+Muster-Löwen|2:1
+Bären-Muster|16.1.
+
+- Der Titel ist der Name der Liga.
+- Zuerst Platz 1, dann alle Plätze von zwei vor bis zwei nach dem Verein, sortiert nach Plätzen: Platz, Verein, Punkte. Steht der Verein ganz oben oder unten, nimm die sechs nächsten Plätze.
+- Nur vor dem eigenen Verein steht ">".
+- Nach dem Strich zuerst das laufende oder zuletzt gespielte Ligaspiel des Vereins mit dem Ergebnis, dann sein nächstes Ligaspiel mit dem Datum. Es stehen immer beide Mannschaften da, die Heimmannschaft zuerst, das Ergebnis passend dazu.
+- Vereine nur mit kurzem Namen, am besten dem Ort: höchstens 13 Zeichen, ohne FC, SV oder BSC.
+- Steht oben kein Verein, antworte nur, dass man ihn auf der Einrichtungsseite im Skill einträgt.
