@@ -417,6 +417,10 @@ static char *t_zeige_an(const cJSON *a, bool *widget)
             const cJSON *v = cJSON_GetArrayItem(werte, i);
             vals[i] = cJSON_IsNumber(v) ? (float)v->valuedouble : 0;
         }
+        // Die KI sagt manchmal "liste", schickt aber Tabellenzeilen
+        int piped = 0;
+        for (int i = 0; i < n; i++) piped += strchr(items[i], '|') != NULL;
+        if (!strcmp(art, "liste") && piped >= 2) art = "tabelle";
         if (!strcmp(art, "liste")) ui_show_list(titel, items, n);
         else if (!strcmp(art, "tabelle")) ui_show_table(titel, str(a, "kopf"), items, n);
         else ui_show_bars(titel, items, vals, n);

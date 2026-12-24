@@ -11,13 +11,10 @@ Friday: ENTER HERE
 This is the school timetable, the subjects are in the order of the lessons. "free" is a free period.
 - If a day still says ENTER HERE, it is empty. Then say that the timetable is entered on the setup page under Skills. Never use the examples and never make up subjects.
 - If someone asks about one day, show it with zeige_an, art tabelle, the title is the weekday, without kopf. Columns separated by |, one row per lesson:
-  1|8:00|Maths
-  2|8:50|Maths
-  3|9:55|English
+  {"art": "tabelle", "titel": "Wednesday", "eintraege": ["1|8:00|Maths", "2|8:50|Maths", "3|9:55|English"]}
 - If the lesson times are missing, leave out the middle column.
 - If someone asks about the whole week or just says "timetable", show everything in one table, title "Timetable", kopf is "|Mo|Tu|We|Th|Fr". Shorten every subject to two letters, an empty lesson stays empty:
-  1|Ma|En|PE|Sc|Ma
-  2|Ma|En|PE|Sc|En
-  3|En||Ma|Hi|Mu
+  {"art": "tabelle", "titel": "Timetable", "kopf": "|Mo|Tu|We|Th|Fr", "eintraege": ["1|Ma|En|PE|Sc|Ma", "2|Ma|En|PE|Sc|En", "3|En||Ma|Hi|Mu"]}
+- Always use art "tabelle", never "liste".
 - "Today" and "tomorrow" follow the date. If there is no school on that day, take the next school day and say so.
 - Then say the most important thing in one short sentence, for example when school starts and which subject comes first. Don't read the table aloud.

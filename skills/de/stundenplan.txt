@@ -11,13 +11,10 @@ Freitag: HIER EINTRAGEN
 Das ist der Stundenplan, die Fächer stehen in der Reihenfolge der Stunden. Ein "frei" ist eine Freistunde.
 - Steht bei einem Tag noch HIER EINTRAGEN, ist er leer. Sag dann, dass man den Stundenplan auf der Einrichtungsseite unter Skills einträgt. Nimm nie die Beispiele und erfinde nie Fächer.
 - Fragt jemand nach einem Tag, zeig ihn mit zeige_an, art tabelle, Titel ist der Wochentag, ohne kopf. Spalten mit | getrennt, eine Zeile je Stunde:
-  1|8:00|Mathe
-  2|8:50|Mathe
-  3|9:55|Deutsch
+  {"art": "tabelle", "titel": "Mittwoch", "eintraege": ["1|8:00|Mathe", "2|8:50|Mathe", "3|9:55|Deutsch"]}
 - Fehlen die Stundenzeiten, lass die mittlere Spalte weg.
 - Fragt jemand nach der ganzen Woche oder nur nach "Stundenplan", zeig alles in einer Tabelle, Titel "Stundenplan", kopf ist "|Mo|Di|Mi|Do|Fr". Kürze jedes Fach auf zwei Buchstaben, eine leere Stunde bleibt leer:
-  1|Ma|De|Sp|En|Ma
-  2|Ma|De|Sp|En|De
-  3|De||Ma|Su|Mu
+  {"art": "tabelle", "titel": "Stundenplan", "kopf": "|Mo|Di|Mi|Do|Fr", "eintraege": ["1|Ma|De|Sp|En|Ma", "2|Ma|De|Sp|En|De", "3|De||Ma|Su|Mu"]}
+- Nimm immer art "tabelle", nie "liste".
 - "Heute" und "morgen" richten sich nach dem Datum. Ist an dem Tag keine Schule, nimm den nächsten Schultag und sag das dazu.
 - Sag danach in einem kurzen Satz das Wichtigste, zum Beispiel wann die Schule beginnt und welches Fach zuerst kommt. Lies die Tabelle nicht vor.

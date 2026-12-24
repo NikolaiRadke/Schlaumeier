@@ -905,7 +905,7 @@ static void fit_text(const font_t *f, const char *in, int maxw, char *out, int c
 #define TBL_COLS 7
 #define TBL_X    4
 #define TBL_W    (GFX_W - 2 * TBL_X)
-typedef struct { char c[TBL_COLS][40]; int n; bool mark, rule, head; } tbl_row_t;
+typedef struct { char c[TBL_COLS][40]; int n; bool mark, rule, head, own; } tbl_row_t;   // own: eigene Aufteilung
 
 static void tbl_split(const char *in, tbl_row_t *r)
 {
@@ -934,6 +934,32 @@ static bool tbl_numeric(const char *t)
     return strspn(t, "0123456789.,:+-% ") == strlen(t);
 }
 
+// Die KI schiebt die hervorgehobene Zeile gern nach vorn. Sind die uebrigen Nummern in der
+// ersten Spalte aufsteigend, kommt sie zurueck an ihren Platz.
+static void tbl_sort_mark(tbl_row_t *r, int from, int nr)
+{
+    int to = from, m = -1, last = -1, at = -1;
+    while (to < nr && !r[to].rule && r[to].c[0][0] && strspn(r[to].c[0], "0123456789.") == strlen(r[to].c[0])) to++;
+    for (int i = from; i < to; i++) if (r[i].mark) { if (m >= 0) return; m = i; }
+    if (m < 0) return;
+    for (int i = from; i < to; i++) {
+        if (i == m) continue;
+        int v = atoi(r[i].c[0]);
+        if (v <= last) return;
+        last = v;
+        if (at < 0 && v > atoi(r[m].c[0])) at = i;
+    }
+    if (at < 0) at = to;
+    if (at > m) at--;
+    tbl_row_t *t = heap_caps_malloc(sizeof(*t), MALLOC_CAP_SPIRAM);
+    if (!t) return;
+    *t = r[m];
+    if (at > m) memmove(&r[m], &r[m + 1], (at - m) * sizeof(*r));
+    else memmove(&r[at + 1], &r[at], (m - at) * sizeof(*r));
+    r[at] = *t;
+    free(t);
+}
+
 void ui_show_table(const char *title, const char *head, const char **rows, int n)
 {
     tbl_row_t *r = heap_caps_calloc(TABLE_ROWS, sizeof(tbl_row_t), MALLOC_CAP_SPIRAM);
@@ -945,12 +971,28 @@ void ui_show_table(const char *title, const char *head, const char **rows, int n
         if (r[i].n > cols) cols = r[i].n;
         rules += r[i].rule;
     }
+    tbl_sort_mark(r, nr && r[0].head ? 1 : 0, nr);
+    // Stehen vorn sonst Nummern, ist eine Zeile mit Text am Anfang keine Tabellenzeile, sondern
+    // eine Zusatzzeile ("Letztes Spiel|Kiel|2:3"): sie bekommt eine eigene Aufteilung.
+    int nums = 0, words = 0;
+    for (int i = 0; i < nr; i++)
+        if (!r[i].head && r[i].n == cols && r[i].c[0][0]) tbl_numeric(r[i].c[0]) ? nums++ : words++;
+    for (int i = 0; i < nr; i++)
+        r[i].own = r[i].n < cols || (cols > 1 && !r[i].head && nums > words && r[i].c[0][0] && !tbl_numeric(r[i].c[0]));
+    // Fehlt davor der Trennstrich, kommt er dazu
+    for (int i = 1; i < nr && nums > words && nr < TABLE_ROWS && !rules; i++) {
+        if (!r[i].own || r[i].n < 2 || r[i - 1].own || r[i - 1].head) continue;
+        memmove(&r[i + 1], &r[i], (nr - i) * sizeof(*r));
+        memset(&r[i], 0, sizeof(*r));
+        r[i].rule = true;
+        nr++; rules++;
+    }
     bool num[TBL_COLS];
     int texts = 0;
     for (int c = 0; c < cols; c++) {
         bool all = true, any = false;
         for (int i = 0; i < nr; i++) {
-            if (r[i].head || r[i].n != cols || !r[i].c[c][0]) continue;
+            if (r[i].head || r[i].own || !r[i].c[c][0]) continue;
             any = true;
             if (!tbl_numeric(r[i].c[c])) all = false;
         }
@@ -966,7 +1008,7 @@ void ui_show_table(const char *title, const char *head, const char **rows, int n
         for (int c = 0; c < cols; c++) {
             w[c] = 0;
             for (int i = 0; i < nr; i++) {
-                int tw = r[i].n == cols ? gfx_text_width(f, r[i].c[c]) : 0;
+                int tw = !r[i].own ? gfx_text_width(f, r[i].c[c]) : 0;
                 if (tw > w[c]) w[c] = tw;
             }
             sum += w[c];
@@ -993,7 +1035,7 @@ void ui_show_table(const char *title, const char *head, const char **rows, int n
         if (r[i].mark) gfx_fill_rect(0, y, GFX_W, f->height, BLACK);
         int x = TBL_X;
         for (int k = 0; k < r[i].n; k++) {
-            bool part = r[i].n < cols, last = k == r[i].n - 1;
+            bool part = r[i].own, last = k == r[i].n - 1;
             int cw = w[k];
             if (part && last) {
                 // letzte Zelle rechts, eine einzelne ueber die ganze Breite

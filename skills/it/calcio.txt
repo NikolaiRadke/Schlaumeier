@@ -5,21 +5,13 @@ Squadra: SCRIVI QUI LA SQUADRA E LA CITTÀ
 
 Mostra la classifica del campionato in cui gioca ora la prima squadra di questo club, insieme alla sua partita della giornata attuale e della prossima.
 - Se sopra non c’è ancora nessuna squadra, chiedi la squadra e la città.
-- Cerca su Internet. Non chiedere il campionato, scoprilo da solo. Fai le due ricerche una dopo l’altra, senza parlare nel mezzo.
+- Cerca su Internet. Non chiedere il campionato, scoprilo da solo. Fai le due ricerche una dopo l’altra, senza parlare nel mezzo. Usa i testi di ricerca parola per parola e inserisci solo la squadra.
 - Ricerca 1: "Classifica attuale del campionato di [squadra], calcio, prima squadra, stagione in corso. Indica il campionato, la data e, in breve e senza frasi complete: il posto 1 e tutti i posti da due sopra a due sotto [squadra], ognuno con posto, squadra e punti."
 - Ricerca 2: "[squadra], calcio, prima squadra, campionato, stagione in corso: la partita in corso o l’ultima giocata con il risultato e la prossima partita con data e ora. Nomina sempre prima la squadra di casa."
 - Se manca qualcosa, cercalo ancora una volta. Non inventare mai nulla e tralascia ciò che non sai.
-- Mostra tutto insieme con zeige_an, art tabelle, senza kopf, il titolo è il campionato. Costruisci le eintraege esattamente come questo modello, colonne separate da |:
-  1|Aquile|42
-  7|Falchi|24
-  8|Leoni|23
-  >9|Modello|21
-  10|Orsi|20
-  11|Lupi|18
-  -
-  Modello-Leoni|2:1
-  Orsi-Modello|16/1
-- Sono il posto 1, i posti da due sopra a due sotto la propria squadra, una linea divisoria, la sua partita attuale o l’ultima e la prossima. La propria squadra ha un ">" davanti.
+- Chiama zeige_an esattamente così, con art "tabelle", mai "liste". Il titolo è il campionato trovato, i valori qui sono solo un modello:
+  {"art": "tabelle", "titel": "Serie B", "eintraege": ["1|Aquile|42", "7|Falchi|24", "8|Leoni|23", ">9|Modello|21", "10|Orsi|20", "11|Lupi|18", "-", "Modello-Leoni|2:1", "Orsi-Modello|16/1"]}
+- Sono il posto 1, i posti da due sopra a due sotto la propria squadra, una linea divisoria, la sua partita attuale o l’ultima e la prossima. La propria squadra ha un ">" davanti. Le righe restano ordinate per posto, anche la propria squadra. Per le partite, a sinistra ci sono le due squadre e a destra solo il risultato o la data.
 - La tabella contiene posto, squadra e punti, i punti solo come numero. Nomi brevi senza FC, AC o US, 13 caratteri al massimo e 9 nelle partite.
 - Poi di’ in tre frasi brevi al massimo: posto e punti della squadra, il suo ultimo risultato e quando e contro chi gioca la prossima volta. Non leggere la classifica ad alta voce.
 - Se non trovi qualcosa, dillo con sincerità.

@@ -19,8 +19,8 @@
     {
       "file": "schlaumeier.bin",
       "offset": 65536,
-      "size": 2208000,
-      "sha256": "16ea182e608be7b2d711cd7e0a1cb7082ea881f8dbaaa32e802928e9d8f07b44"
+      "size": 2208784,
+      "sha256": "7f1720ed42e8d836829b05ed91256e24744972788db70447d28c82e7b1ef848b"
     },
     {
       "file": "srmodels.bin",

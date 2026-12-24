@@ -11,13 +11,10 @@ Viernes: ESCRIBE AQUÍ
 Este es el horario del colegio, las asignaturas están en el orden de las clases. "libre" es una hora libre.
 - Si en un día todavía pone ESCRIBE AQUÍ, está vacío. Di entonces que el horario se escribe en la página de configuración, en Habilidades. No uses nunca los ejemplos ni inventes asignaturas.
 - Si alguien pregunta por un día, muéstralo con zeige_an, art tabelle, el título es el día de la semana, sin kopf. Columnas separadas por |, una fila por clase:
-  1|8:00|Mates
-  2|8:50|Mates
-  3|9:55|Lengua
+  {"art": "tabelle", "titel": "Miércoles", "eintraege": ["1|8:00|Mates", "2|8:50|Mates", "3|9:55|Lengua"]}
 - Si faltan las horas de clase, quita la columna del medio.
 - Si alguien pregunta por toda la semana o solo dice "horario", muestra todo en una tabla, título "Horario", kopf es "|Lu|Ma|Mi|Ju|Vi". Acorta cada asignatura a dos letras, una hora vacía queda vacía:
-  1|Ma|Le|Gi|In|Ma
-  2|Ma|Le|Gi|In|Le
-  3|Le||Ma|Ci|Mú
+  {"art": "tabelle", "titel": "Horario", "kopf": "|Lu|Ma|Mi|Ju|Vi", "eintraege": ["1|Ma|Le|Gi|In|Ma", "2|Ma|Le|Gi|In|Le", "3|Le||Ma|Ci|Mú"]}
+- Usa siempre art "tabelle", nunca "liste".
 - "Hoy" y "mañana" dependen de la fecha. Si ese día no hay colegio, toma el siguiente día de clase y dilo.
 - Después di lo más importante en una frase corta, por ejemplo a qué hora empieza el colegio y qué asignatura es la primera. No leas la tabla en voz alta.
