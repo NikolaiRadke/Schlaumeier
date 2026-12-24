@@ -887,7 +887,6 @@ void ui_show_list(const char *title, const char **items, int n)
     end();
 }
 
-// ---- Abfahrten ----------------------------------------------------------------
 // UTF-8-Text so kuerzen, dass er in maxw Pixel passt (endet dann mit ".")
 static void fit_text(const font_t *f, const char *in, int maxw, char *out, int cap)
 {
@@ -902,6 +901,176 @@ static void fit_text(const font_t *f, const char *in, int maxw, char *out, int c
     }
 }
 
+// ---- Tabelle ------------------------------------------------------------------
+#define TBL_COLS 7
+#define TBL_X    4
+#define TBL_W    (GFX_W - 2 * TBL_X)
+typedef struct { char c[TBL_COLS][40]; int n; bool mark, rule, head, own; } tbl_row_t;   // own: eigene Aufteilung
+
+static void tbl_split(const char *in, tbl_row_t *r)
+{
+    while (*in == ' ') in++;
+    if (*in == '>') { r->mark = true; in++; }
+    if (!strcmp(in, "-") || !strcmp(in, "---")) { r->rule = true; return; }
+    for (;;) {
+        size_t len = strcspn(in, "|");
+        const char *a = in, *b = in + len;
+        while (a < b && *a == ' ') a++;
+        while (b > a && b[-1] == ' ') b--;
+        size_t l = b - a;
+        if (l > sizeof(r->c[0]) - 1) {
+            l = sizeof(r->c[0]) - 1;
+            while (l && ((unsigned char)a[l] & 0xC0) == 0x80) l--;   // UTF-8-Grenze
+        }
+        memcpy(r->c[r->n], a, l);
+        r->c[r->n++][l] = 0;
+        if (!in[len] || r->n == TBL_COLS) return;
+        in += len + 1;
+    }
+}
+
+static bool tbl_numeric(const char *t)
+{
+    return strspn(t, "0123456789.,:+-% ") == strlen(t);
+}
+
+// Die KI schiebt die hervorgehobene Zeile gern nach vorn. Sind die uebrigen Nummern in der
+// ersten Spalte aufsteigend, kommt sie zurueck an ihren Platz.
+static void tbl_sort_mark(tbl_row_t *r, int from, int nr)
+{
+    int to = from, m = -1, last = -1, at = -1;
+    while (to < nr && !r[to].rule && r[to].c[0][0] && strspn(r[to].c[0], "0123456789.") == strlen(r[to].c[0])) to++;
+    for (int i = from; i < to; i++) if (r[i].mark) { if (m >= 0) return; m = i; }
+    if (m < 0) return;
+    for (int i = from; i < to; i++) {
+        if (i == m) continue;
+        int v = atoi(r[i].c[0]);
+        if (v <= last) return;
+        last = v;
+        if (at < 0 && v > atoi(r[m].c[0])) at = i;
+    }
+    if (at < 0) at = to;
+    if (at > m) at--;
+    tbl_row_t *t = heap_caps_malloc(sizeof(*t), MALLOC_CAP_SPIRAM);
+    if (!t) return;
+    *t = r[m];
+    if (at > m) memmove(&r[m], &r[m + 1], (at - m) * sizeof(*r));
+    else memmove(&r[at + 1], &r[at], (m - at) * sizeof(*r));
+    r[at] = *t;
+    free(t);
+}
+
+// Zusatzzeile: die letzte Zelle steht rechts, alles davor zusammen links ("Kiel - Bremen   2:3").
+// Passt das nicht, wird nur diese Zeile kleiner, erst danach wird gekuerzt.
+static void tbl_own_row(const font_t *f, const tbl_row_t *r, int y, int col)
+{
+    char left[180] = "", out[180];
+    const char *right = r->n > 1 ? r->c[r->n - 1] : "";
+    for (int k = 0, n = 0; k < r->n - (r->n > 1); k++)
+        if (r->c[k][0]) n += snprintf(left + n, sizeof(left) - n, "%s%s", n ? " - " : "", r->c[k]);
+    int dy = 0, rw = right[0] ? gfx_text_width(f, right) + 8 : 0;
+    if (f != &font_small && gfx_text_width(f, left) + rw > TBL_W) {
+        dy = f->height - font_small.height;
+        f = &font_small;
+        rw = right[0] ? gfx_text_width(f, right) + 8 : 0;
+    }
+    int max = TBL_W - rw < 40 ? 40 : TBL_W - rw;
+    fit_text(f, left, max, out, sizeof(out));
+    gfx_text(f, TBL_X, y + dy / 2, out, col);
+    fit_text(f, right, TBL_W - 40, out, sizeof(out));
+    gfx_text(f, TBL_X + TBL_W - gfx_text_width(f, out), y + dy / 2, out, col);
+}
+
+void ui_show_table(const char *title, const char *head, const char **rows, int n)
+{
+    tbl_row_t *r = heap_caps_calloc(TABLE_ROWS, sizeof(tbl_row_t), MALLOC_CAP_SPIRAM);
+    if (!r) return;
+    int nr = 0, cols = 1, rules = 0;
+    if (head && head[0]) { tbl_split(head, &r[0]); r[0].head = true; r[0].mark = false; nr = 1; }
+    for (int i = 0; i < n && nr < TABLE_ROWS; i++) tbl_split(rows[i], &r[nr++]);
+    for (int i = 0; i < nr; i++) {
+        if (r[i].n > cols) cols = r[i].n;
+        rules += r[i].rule;
+    }
+    tbl_sort_mark(r, nr && r[0].head ? 1 : 0, nr);
+    // Stehen vorn sonst Nummern, ist eine Zeile mit Text am Anfang keine Tabellenzeile, sondern
+    // eine Zusatzzeile ("Letztes Spiel|Kiel|2:3"): sie bekommt eine eigene Aufteilung.
+    int nums = 0, words = 0;
+    for (int i = 0; i < nr; i++)
+        if (!r[i].head && r[i].n == cols && r[i].c[0][0]) tbl_numeric(r[i].c[0]) ? nums++ : words++;
+    for (int i = 0; i < nr; i++)
+        r[i].own = r[i].n < cols || (cols > 1 && !r[i].head && nums > words && r[i].c[0][0] && !tbl_numeric(r[i].c[0]));
+    // Fehlt davor der Trennstrich, kommt er dazu
+    for (int i = 1; i < nr && nums > words && nr < TABLE_ROWS && !rules; i++) {
+        if (!r[i].own || r[i].n < 2 || r[i - 1].own || r[i - 1].head) continue;
+        memmove(&r[i + 1], &r[i], (nr - i) * sizeof(*r));
+        memset(&r[i], 0, sizeof(*r));
+        r[i].rule = true;
+        nr++; rules++;
+    }
+    bool num[TBL_COLS];
+    int texts = 0;
+    for (int c = 0; c < cols; c++) {
+        bool all = true, any = false;
+        for (int i = 0; i < nr; i++) {
+            if (r[i].head || r[i].own || !r[i].c[c][0]) continue;
+            any = true;
+            if (!tbl_numeric(r[i].c[c])) all = false;
+        }
+        num[c] = any && all;
+        texts += !num[c];
+    }
+    // Grosse Schrift, wenn alles hineinpasst, sonst kleine, sonst die breiteste Spalte kuerzen
+    const font_t *f = &font_text;
+    const int gap = cols > 4 ? 5 : 8;
+    int w[TBL_COLS], sum;
+    for (;;) {
+        sum = gap * (cols - 1);
+        for (int c = 0; c < cols; c++) {
+            w[c] = 0;
+            for (int i = 0; i < nr; i++) {
+                int tw = !r[i].own ? gfx_text_width(f, r[i].c[c]) : 0;
+                if (tw > w[c]) w[c] = tw;
+            }
+            sum += w[c];
+        }
+        int h = 32 + (nr - rules) * f->height + rules * 5 + (r[0].head ? 3 : 0);
+        if (f == &font_small || (sum <= TBL_W && h <= GFX_H)) break;
+        f = &font_small;
+    }
+    while (sum > TBL_W) {
+        int wide = 0;
+        for (int c = 1; c < cols; c++) if (w[c] > w[wide]) wide = c;
+        w[wide]--; sum--;
+    }
+    // Restlichen Platz an die Textspalten, damit die Zahlen rechts buendig stehen
+    for (int c = 0, left = TBL_W - sum, t = texts; c < cols && t; c++)
+        if (!num[c]) { int add = left / t--; w[c] += add; left -= add; }
+
+    begin();
+    title_bar(title && title[0] ? title : T("Tabelle", "Table", "Tabla", "Tableau", "Tabella"));
+    int y = 32;
+    for (int i = 0; i < nr && y + (r[i].rule ? 5 : f->height) <= GFX_H; i++) {
+        if (r[i].rule) { gfx_hline(TBL_X, y + 2, TBL_W, BLACK); y += 5; continue; }
+        int col = r[i].mark ? WHITE : BLACK;
+        if (r[i].mark) gfx_fill_rect(0, y, GFX_W, f->height, BLACK);
+        char out[180];
+        if (r[i].own) {
+            tbl_own_row(f, &r[i], y, col);
+        } else for (int k = 0, x = TBL_X; k < cols; x += w[k++] + gap) {
+            fit_text(f, r[i].c[k], w[k], out, sizeof(out));
+            gfx_text(f, num[k] ? x + w[k] - gfx_text_width(f, out) : x, y, out, col);
+        }
+        y += f->height;
+        if (r[i].head) { gfx_hline(TBL_X, y, TBL_W, BLACK); y += 3; }
+    }
+    free(r);
+    s_widget = true;
+    remember(REPLAY_FRAME, false);
+    end();
+}
+
+// ---- Abfahrten ----------------------------------------------------------------
 // Breite der Linienkaestchen: fuer alle Zeilen gleich, damit die Ziele buendig stehen
 static int dep_box_w(const dep_board_t *b, int rows)
 {

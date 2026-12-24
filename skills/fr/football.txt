@@ -1,14 +1,26 @@
 Name: Football
-When: Quand quelqu’un veut connaître le classement de football ou la place de son propre club.
+When: Quand quelqu’un veut connaître le classement de football, la place ou le dernier ou prochain match de son propre club.
 ---
+#websuche
 Club : INDIQUE ICI LE CLUB ET LA VILLE
 
-Affiche le classement actuel du championnat dans lequel joue l’équipe première de ce club.
-- Si aucun club n’est indiqué ci-dessus, demande le club et la ville.
-- Cherche sur Internet. Ne demande pas le championnat, trouve-le toi-même.
-- Recherche : « Classement actuel du championnat de [club], football, équipe première, saison en cours. Donne le championnat, la date et, en bref, sans phrases complètes : les places 1 à 3 et toutes les places de trois avant à trois après [club], avec à chaque fois la place, le club et les points. »
-- S’il manque des places ou des points, cherche encore une fois « classement [championnat] ». N’invente jamais rien et laisse de côté ce que tu ne sais pas.
-- Affiche le résultat avec zeige_an, art liste, le titre est le championnat. Au maximum 9 lignes, triées par place, par exemple « 4. FC Exemple 27 ».
-- Raccourcis les noms des clubs à 14 caractères au maximum. Mets un « > » devant le club de l’utilisateur.
-- Dis ensuite une seule phrase : championnat, place et points du club. Ne lis pas le classement à voix haute.
-- Si tu ne trouves pas de classement, dis-le honnêtement.
+Affiche le classement du championnat de football dans lequel joue l’équipe première de ce club et, en dessous, deux matchs du club. Trouve toi-même le championnat. Cherche le classement et le calendrier séparément et prends les données les plus récentes.
+
+Modèle :
+Titel: Ligue 2
+1|Aigles|42
+7|Faucons|24
+8|Lions|23
+>9|Modèle|21
+10|Ours|20
+11|Loups|18
+-
+Modèle-Lions|2:1
+Ours-Modèle|16/1
+
+- Le titre est le nom du championnat.
+- D’abord la place 1, puis toutes les places de deux avant à deux après le club, triées par place : place, club, points. Si le club est tout en haut ou tout en bas, prends les six places les plus proches.
+- Seul le club de l’utilisateur a un ">" devant.
+- Après le trait, d’abord le match de championnat en cours ou le dernier joué avec le résultat, puis le prochain match de championnat avec la date. Nomme toujours les deux équipes, l’équipe à domicile d’abord, avec le résultat dans le même ordre.
+- Les clubs seulement avec un nom court, de préférence la ville : 13 caractères au maximum, sans FC, AS ou OGC.
+- Si aucun club n’est indiqué ci-dessus, réponds seulement qu’on l’indique dans la compétence, sur la page de configuration.

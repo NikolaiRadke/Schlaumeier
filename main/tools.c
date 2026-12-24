@@ -13,6 +13,8 @@
 #include "audio.h"
 #include "weather.h"
 #include "search.h"
+#include "table.h"
+#include "esp_timer.h"
 #include "image.h"
 #include "transit.h"
 #include "battery.h"
@@ -36,12 +38,13 @@ static const char *TOOLS_JSON_DE =
 "{\"type\":\"function\",\"name\":\"zeige_an\","
  "\"description\":\"Zeigt etwas auf dem kleinen Schwarz-Weiss-Display an (200x200 Pixel). Nutze es, wenn eine Anzeige beim Zuhoeren hilft.\","
  "\"parameters\":{\"type\":\"object\",\"properties\":{"
-  "\"art\":{\"type\":\"string\",\"enum\":[\"text\",\"zahl\",\"liste\",\"balken\",\"qr\"],\"description\":\"text: kurzer Text; zahl: eine grosse Zahl mit Einheit; liste: Stichpunkte; balken: kleines Balkendiagramm; qr: QR-Code fuer einen Link\"},"
+  "\"art\":{\"type\":\"string\",\"enum\":[\"text\",\"zahl\",\"liste\",\"tabelle\",\"balken\",\"qr\"],\"description\":\"text: kurzer Text; zahl: eine grosse Zahl mit Einheit; liste: Stichpunkte; tabelle: Zeilen mit Spalten; balken: kleines Balkendiagramm; qr: QR-Code fuer einen Link\"},"
   "\"titel\":{\"type\":\"string\",\"description\":\"Kurze Ueberschrift, hoechstens 16 Zeichen\"},"
   "\"text\":{\"type\":\"string\",\"description\":\"Text (bei text, zahl als Unterzeile) oder Inhalt des QR-Codes\"},"
   "\"zahl\":{\"type\":\"string\",\"description\":\"Die Zahl als Text, z. B. '42' oder '3,14'\"},"
   "\"einheit\":{\"type\":\"string\"},"
-  "\"eintraege\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Stichpunkte oder Beschriftungen der Balken\"},"
+  "\"eintraege\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Stichpunkte, Beschriftungen der Balken oder Tabellenzeilen. Tabellenzeile: Spalten mit | getrennt, z. B. '1|Hertha|42', hoechstens 7 Spalten und 10 Zeilen, kurze Texte. > am Anfang hebt die Zeile hervor, - allein ist ein Trennstrich\"},"
+  "\"kopf\":{\"type\":\"string\",\"description\":\"Nur tabelle: Kopfzeile, Spalten mit | getrennt, darf fehlen\"},"
   "\"werte\":{\"type\":\"array\",\"items\":{\"type\":\"number\"},\"description\":\"Werte der Balken\"}"
  "},\"required\":[\"art\"]}},"
 "{\"type\":\"function\",\"name\":\"bild\","
@@ -107,12 +110,13 @@ static const char *TOOLS_JSON_EN =
 "{\"type\":\"function\",\"name\":\"zeige_an\","
  "\"description\":\"Shows something on the small black-and-white display (200x200 pixels). Use it when a display helps while listening.\","
  "\"parameters\":{\"type\":\"object\",\"properties\":{"
-  "\"art\":{\"type\":\"string\",\"enum\":[\"text\",\"zahl\",\"liste\",\"balken\",\"qr\"],\"description\":\"text: short text; zahl: one big number with unit; liste: bullet points; balken: small bar chart; qr: QR code for a link\"},"
+  "\"art\":{\"type\":\"string\",\"enum\":[\"text\",\"zahl\",\"liste\",\"tabelle\",\"balken\",\"qr\"],\"description\":\"text: short text; zahl: one big number with unit; liste: bullet points; tabelle: rows with columns; balken: small bar chart; qr: QR code for a link\"},"
   "\"titel\":{\"type\":\"string\",\"description\":\"Short heading, at most 16 characters\"},"
   "\"text\":{\"type\":\"string\",\"description\":\"Text (for text, for zahl as a subtitle) or content of the QR code\"},"
   "\"zahl\":{\"type\":\"string\",\"description\":\"The number as text, e.g. '42' or '3.14'\"},"
   "\"einheit\":{\"type\":\"string\"},"
-  "\"eintraege\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Bullet points or bar labels\"},"
+  "\"eintraege\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Bullet points, bar labels or table rows. Table row: columns separated by |, e.g. '1|Hertha|42', at most 7 columns and 10 rows, short texts. > at the start highlights the row, - alone is a divider\"},"
+  "\"kopf\":{\"type\":\"string\",\"description\":\"tabelle only: header row, columns separated by |, optional\"},"
   "\"werte\":{\"type\":\"array\",\"items\":{\"type\":\"number\"},\"description\":\"Bar values\"}"
  "},\"required\":[\"art\"]}},"
 "{\"type\":\"function\",\"name\":\"bild\","
@@ -396,15 +400,60 @@ bool tools_tick(bool session_active)
 }
 
 // ---- Ausfuehrung ------------------------------------------------------------
+// Skill mit Suchauftrag: suchen und das Ergebnis direkt als Tabelle zeigen. Die Sprach-KI
+// bekommt die Zeilen nur noch zum Vorlesen, sie kann an der Anzeige nichts mehr verdrehen.
+static int64_t s_table_shown;
+
+static char *t_skill_search(const char *order, bool *widget)
+{
+    if (!strcasecmp(config_search_mode(), "aus"))
+        return strdup(M("{\"ok\":false,\"fehler\":\"Dieser Skill braucht die Websuche, und die ist ausgeschaltet.\"}",
+                        "{\"ok\":false,\"error\":\"This skill needs web search, and it is switched off.\"}"));
+    static EXT_RAM_BSS_ATTR char answer[3000];
+    static EXT_RAM_BSS_ATTR table_t t;
+    static EXT_RAM_BSS_ATTR char hint[200];
+    ui_face(FACE_THINKING, T("Ich schaue nach…", "Let me check…", "Voy a mirar…", "Je regarde…", "Controllo…"));
+    bool ok = search_table(order, answer, sizeof(answer));
+    size_t l = strcspn(order, "\r\n");
+    snprintf(hint, sizeof(hint), "%.*s", (int)(l < sizeof(hint) ? l : sizeof(hint) - 1), order);
+    cJSON *o = cJSON_CreateObject();
+    cJSON_AddBoolToObject(o, "ok", ok);
+    if (!ok) {
+        cJSON_AddStringToObject(o, M("fehler", "error"), answer);
+    } else if (table_parse(answer, hint, &t)) {
+        const char *rows[TABLE_ROWS];
+        for (int i = 0; i < t.n; i++) rows[i] = t.row[i];
+        ui_show_table(t.title, t.head, rows, t.n);
+        *widget = true;
+        s_table_shown = esp_timer_get_time();
+        cJSON *arr = cJSON_AddArrayToObject(o, M("tabelle", "table"));
+        for (int i = 0; i < t.n; i++) cJSON_AddItemToArray(arr, cJSON_CreateString(t.row[i]));
+        cJSON_AddStringToObject(o, M("hinweis", "note"), M(
+            "Die Tabelle steht schon auf dem Display. Ruf weder zeige_an noch suche auf. Sag nur in hoechstens zwei kurzen Saetzen "
+            "das Wichtigste, vor allem zur Zeile mit > und zu den Zeilen nach dem Strich. Lies die Tabelle nicht vor.",
+            "The table is already on the display. Call neither zeige_an nor suche. Only say the essentials in at most two short sentences, "
+            "above all about the row with > and the rows after the divider. Don't read the table aloud."));
+    } else {
+        cJSON_AddStringToObject(o, M("ergebnis", "result"), answer);
+    }
+    char *out = cJSON_PrintUnformatted(o);
+    cJSON_Delete(o);
+    return out;
+}
+
 static char *t_zeige_an(const cJSON *a, bool *widget)
 {
+    if (s_table_shown && esp_timer_get_time() - s_table_shown < 10 * 1000000LL) {
+        *widget = true;
+        return strdup(M("{\"ok\":true,\"hinweis\":\"Die Tabelle steht schon da.\"}", "{\"ok\":true,\"note\":\"The table is already shown.\"}"));
+    }
     const char *art = str(a, "art"), *titel = str(a, "titel"), *text = str(a, "text");
     const cJSON *eintraege = cJSON_GetObjectItemCaseSensitive(a, "eintraege");
     const cJSON *werte = cJSON_GetObjectItemCaseSensitive(a, "werte");
     *widget = true;
     if (!strcmp(art, "zahl")) {
         ui_show_number(titel, str(a, "zahl"), str(a, "einheit"), text);
-    } else if (!strcmp(art, "liste") || !strcmp(art, "balken")) {
+    } else if (!strcmp(art, "liste") || !strcmp(art, "balken") || !strcmp(art, "tabelle")) {
         int n = cJSON_GetArraySize(eintraege);
         if (n > 12) n = 12;
         const char *items[12];
@@ -415,7 +464,12 @@ static char *t_zeige_an(const cJSON *a, bool *widget)
             const cJSON *v = cJSON_GetArrayItem(werte, i);
             vals[i] = cJSON_IsNumber(v) ? (float)v->valuedouble : 0;
         }
+        // Die KI sagt manchmal "liste", schickt aber Tabellenzeilen
+        int piped = 0;
+        for (int i = 0; i < n; i++) piped += strchr(items[i], '|') != NULL;
+        if (!strcmp(art, "liste") && piped >= 2) art = "tabelle";
         if (!strcmp(art, "liste")) ui_show_list(titel, items, n);
+        else if (!strcmp(art, "tabelle")) ui_show_table(titel, str(a, "kopf"), items, n);
         else ui_show_bars(titel, items, vals, n);
     } else if (!strcmp(art, "qr")) {
         ui_show_qr(titel, text);
@@ -770,7 +824,9 @@ char *tools_execute(const char *name, const char *args_json, bool *end_session, 
     } else if (!strcmp(name, "erinnere")) {
         out = t_erinnere(a);
     } else if (!strcmp(name, "skill")) {
-        out = skills_load(str(a, "name"));
+        char *order = skills_search_order(str(a, "name"));
+        out = order ? t_skill_search(order, widget) : skills_load(str(a, "name"));
+        free(order);
     } else if (!strcmp(name, "termine")) {
         out = cal_tool_run(a, widget);
     } else if (!strcmp(name, "eigenes_bild")) {
@@ -839,14 +895,19 @@ char *tools_execute(const char *name, const char *args_json, bool *end_session, 
         out = t_verbindung(a, widget);
     } else if (!strcmp(name, "suche")) {
         ui_face(FACE_THINKING, T("Ich schaue nach…", "Let me check…", "Voy a mirar…", "Je regarde…", "Controllo…"));
-        static EXT_RAM_BSS_ATTR char answer[1200];
+        static EXT_RAM_BSS_ATTR char answer[2400];
         char source[160];
         bool ok = search_web(str(a, "anfrage"), answer, sizeof(answer), source, sizeof(source));
         cJSON *o = cJSON_CreateObject();
         if (ok) {
             cJSON_AddStringToObject(o, "ergebnis", answer);
             if (source[0]) cJSON_AddStringToObject(o, "quelle", source);
-            cJSON_AddStringToObject(o, "hinweis", M("Fasse das in einem Satz zusammen, ohne Link.", "Sum this up in one sentence, without a link."));
+            int lines = 1;
+            for (const char *p = answer; *p; p++) lines += *p == '\n' && p[1] != '\n' && p[1];
+            cJSON_AddStringToObject(o, "hinweis", lines >= 3 ?
+                M("Zeig alle passenden Zeilen vollstaendig mit zeige_an, art tabelle. Sprich nur das Wichtigste, ohne Link.",
+                  "Show all matching lines completely with zeige_an, art tabelle. Only say the essentials, without a link.") :
+                M("Fasse das in einem Satz zusammen, ohne Link.", "Sum this up in one sentence, without a link."));
         } else {
             cJSON_AddStringToObject(o, "fehler", answer);
         }

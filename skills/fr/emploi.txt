@@ -1,0 +1,20 @@
+Name: Emploi du temps
+When: Quand quelqu’un demande l’emploi du temps de l’école, une matière ou l’heure du début ou de la fin des cours.
+---
+Heures des cours : À REMPLIR, par exemple 8:00, 8:50, 9:55, 10:45, 11:50, 12:40
+Lundi : À REMPLIR, par exemple Maths, Maths, Français, Sport
+Mardi : À REMPLIR
+Mercredi : À REMPLIR
+Jeudi : À REMPLIR
+Vendredi : À REMPLIR
+
+C’est l’emploi du temps de l’école, les matières sont dans l’ordre des cours. « libre » est une heure libre.
+- Si un jour contient encore À REMPLIR, il est vide. Dis alors que l’emploi du temps se remplit sur la page de configuration, sous Compétences. N’utilise jamais les exemples et n’invente jamais de matières.
+- Si quelqu’un demande un jour, affiche-le avec zeige_an, art tabelle, le titre est le jour de la semaine, sans kopf. Colonnes séparées par |, une ligne par cours :
+  {"art": "tabelle", "titel": "Mercredi", "eintraege": ["1|8:00|Maths", "2|8:50|Maths", "3|9:55|Français"]}
+- Si les heures des cours manquent, enlève la colonne du milieu.
+- Si quelqu’un demande toute la semaine ou dit seulement « emploi du temps », affiche tout dans un tableau, titre « Emploi du temps », kopf est « |Lu|Ma|Me|Je|Ve ». Raccourcis chaque matière à deux lettres, une heure vide reste vide :
+  {"art": "tabelle", "titel": "Emploi du temps", "kopf": "|Lu|Ma|Me|Je|Ve", "eintraege": ["1|Ma|Fr|Sp|An|Ma", "2|Ma|Fr|Sp|An|Fr", "3|Fr||Ma|Sc|Mu"]}
+- Utilise toujours art "tabelle", jamais "liste".
+- « Aujourd’hui » et « demain » dépendent de la date. S’il n’y a pas école ce jour-là, prends le prochain jour d’école et dis-le.
+- Dis ensuite l’essentiel en une phrase courte, par exemple à quelle heure l’école commence et quelle matière vient en premier. Ne lis pas le tableau à voix haute.

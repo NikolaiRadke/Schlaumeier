@@ -72,7 +72,7 @@ In den Anweisungen kannst du die eingebauten Werkzeuge beim Namen nennen:
 
 | Werkzeug | Wofür |
 |---|---|
-| `zeige_an` | Text, große Zahl, Stichpunkte, Balken oder QR-Code auf dem Display |
+| `zeige_an` | Text, große Zahl, Stichpunkte, Tabelle, Balken oder QR-Code auf dem Display |
 | `bild` | Foto aus der Wikipedia anzeigen |
 | `timer` | Timer stellen, zum Beispiel für Zähneputzen oder Kochen |
 | `erinnere` | Erinnerung zu einer Uhrzeit |
@@ -81,6 +81,10 @@ In den Anweisungen kannst du die eingebauten Werkzeuge beim Namen nennen:
 | `wetter`, `abfahrten` | Wetter oder Abfahrten von Bus und Bahn |
 | `verbindung` | Weg mit Bus und Bahn von Tür zu Tür |
 | `suche` | im Internet nachschlagen (wenn die Suche eingeschaltet ist) |
+
+Eine Tabelle verlangst du mit „zeige_an, art tabelle“. Gib am besten ein Muster vor, eine Zeile je Eintrag und die Spalten mit `|` getrennt, zum Beispiel `1|8:00|Mathe`. Ein `>` am Anfang hebt eine Zeile hervor, ein `-` allein ist ein Trennstrich. Es passen höchstens 7 Spalten und 10 Zeilen, viele Spalten brauchen kurze Texte. Der [Stundenplan](../skills/de/stundenplan.txt) zeigt beides. Dafür brauchst du Firmware 0.9.5 oder neuer.
+
+Am zuverlässigsten wird eine Tabelle aus dem Internet mit `#websuche`. Steht das in der ersten Zeile der Anweisungen, führt der Schlaumeier sie selbst als Suchauftrag aus und zeigt das Ergebnis direkt an. Schreib dazu, was gesucht wird, gib ein Muster mit `Titel:` und Zeilen mit `|` vor, und sag, welche Zeile ein `>` bekommt. So arbeitet der Skill [Fußball](../skills/de/fussball.txt).
 
 Beispiel: „Zeig jede Aufgabe mit zeige_an auf dem Display.“ oder „Stell am Ende mit timer einen Timer über zwei Minuten.“
 
@@ -116,4 +120,4 @@ Kartoffelsuppe: 1 kg Kartoffeln, ...
 
 ## Skills teilen
 
-Eine Skill-Datei ist reiner Text. Zum Einspielen kopierst du den Inhalt in den Skill-Editor der Einrichtungsseite.
+Eine Skill-Datei ist reiner Text. Zum Einspielen klickst du auf der Einrichtungsseite im Reiter **Skills** auf **Hochladen**. Eine einzelne Datei öffnet sich zum Anpassen, danach klickst du auf **Speichern**. Wählst du mehrere aus, werden sie gleich gespeichert.

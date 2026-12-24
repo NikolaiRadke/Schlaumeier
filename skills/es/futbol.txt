@@ -1,14 +1,26 @@
 Name: Fútbol
-When: Cuando alguien quiera saber la clasificación de fútbol o el puesto de su propio equipo.
+When: Cuando alguien quiera saber la clasificación de fútbol, el puesto o el último o próximo partido de su propio equipo.
 ---
+#websuche
 Equipo: ESCRIBE AQUÍ EL EQUIPO Y LA CIUDAD
 
-Muestra la clasificación actual de la liga en la que juega ahora el primer equipo de este club.
-- Si arriba todavía no hay ningún equipo, pregunta por el equipo y la ciudad.
-- Busca en internet. No preguntes por la liga, averíguala tú.
-- Búsqueda: "Clasificación actual de la liga de [equipo], fútbol, primer equipo, temporada en curso. Indica la liga, la fecha y, de forma breve y sin frases completas: los puestos 1 a 3 y todos los puestos desde tres por encima hasta tres por debajo de [equipo], cada uno con puesto, equipo y puntos."
-- Si faltan puestos o puntos, busca otra vez "clasificación [liga]". No inventes nunca nada y omite lo que no sepas.
-- Muestra el resultado con zeige_an, art liste, el título es la liga. Como máximo 9 entradas, ordenadas por puesto, por ejemplo "4. CD Ejemplo 27".
-- Acorta los nombres de los equipos a 14 caracteres como máximo. Pon un ">" delante del equipo propio.
-- Después di solo una frase: liga, puesto y puntos del equipo. No leas la clasificación en voz alta.
-- Si no encuentras ninguna clasificación, dilo con sinceridad.
+Muestra la clasificación de la liga de fútbol en la que juega ahora el primer equipo de este club y, debajo, dos partidos del equipo. Averigua tú la liga. Busca la clasificación y el calendario por separado y usa los datos más recientes.
+
+Modelo:
+Titel: Segunda
+1|Águilas|42
+7|Halcones|24
+8|Leones|23
+>9|Muestra|21
+10|Osos|20
+11|Lobos|18
+-
+Muestra-Leones|2:1
+Osos-Muestra|16/1
+
+- El título es el nombre de la liga.
+- Primero el puesto 1, después todos los puestos desde dos por encima hasta dos por debajo del equipo, ordenados por puesto: puesto, equipo, puntos. Si el equipo está arriba o abajo del todo, toma los seis puestos más cercanos.
+- Solo el equipo propio lleva ">" delante.
+- Después de la línea, primero el partido de liga en juego o el último jugado con el resultado, y luego el próximo partido de liga con la fecha. Nombra siempre a los dos equipos, primero el local, con el resultado en el mismo orden.
+- Equipos solo con un nombre corto, mejor la ciudad: 13 caracteres como máximo, sin FC, CF ni CD.
+- Si arriba no hay ningún equipo, responde solo que se escribe en la habilidad, en la página de configuración.
