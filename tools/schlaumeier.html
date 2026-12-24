@@ -420,7 +420,8 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
     <h2><span class="ico">🧩</span>Skills</h2>
     <div class="hint" style="margin-top:0">Ein Skill bringt dem Schlaumeier etwas Neues bei. Er kennt von jedem Skill nur Name und „Wann“ und holt sich die Anweisungen, sobald sie passen. Änderungen gelten ab dem nächsten Gespräch.</div>
     <label for="skillSel">Skill</label>
-    <div class="inline"><select id="skillSel"></select><button class="ghost" id="btnSkillNew">Neu</button></div>
+    <div class="inline"><select id="skillSel"></select><button class="ghost" id="btnSkillNew">Neu</button><button class="ghost" id="btnSkillUp">Hochladen</button><input type="file" id="skillFiles" accept=".txt,text/plain" multiple hidden></div>
+    <div class="hint">Fertige Skills (.txt) gibt es im <a href="https://github.com/NikolaiRadke/Schlaumeier/tree/main/skills" target="_blank" rel="noopener">Ordner skills auf GitHub</a>. Eine Datei öffnet sich zum Anpassen, mehrere werden gleich gespeichert.</div>
     <div class="row">
       <div><label for="skillName">Name</label><input type="text" id="skillName" placeholder="z. B. Gute-Nacht-Geschichte"></div>
       <div><label for="skillId">Dateiname</label><input type="text" id="skillId" placeholder="z. B. gutenacht" maxlength="24"></div>
@@ -678,6 +679,15 @@ const I18N = {
   "z. B. gutenacht": ["e.g. bedtime", "p. ej. cuento", "p. ex. histoire", "ad es. buonanotte"],
   "z. B. Wenn jemand eine Geschichte zum Einschlafen hören will.": ["e.g. When someone wants a story to fall asleep to.", "p. ej. Cuando alguien quiere un cuento para dormirse.", "p. ex. Quand quelqu’un veut une histoire pour s’endormir.", "ad es. Quando qualcuno vuole una storia per addormentarsi."],
   "Schreib die Anweisungen so, als würdest du sie einem Menschen erklären. Dateiname: nur a–z, 0–9, _ und -.": ["Write the instructions as if you were explaining them to a person. File name: only a–z, 0–9, _ and -.", "Escribe las instrucciones como si se las explicaras a una persona. Nombre de archivo: solo a–z, 0–9, _ y -.", "Écris les instructions comme si tu les expliquais à une personne. Nom du fichier : seulement a–z, 0–9, _ et -.", "Scrivi le istruzioni come se le spiegassi a una persona. Nome del file: solo a–z, 0–9, _ e -."],
+  "Fertige Skills (.txt) gibt es im": ["You can find ready-made skills (.txt) in the", "Encontrarás habilidades listas (.txt) en la", "Tu trouveras des compétences prêtes (.txt) dans le", "Trovi abilità già pronte (.txt) nella"],
+  "Ordner skills auf GitHub": ["skills folder on GitHub", "carpeta skills en GitHub", "dossier skills sur GitHub", "cartella skills su GitHub"],
+  ". Eine Datei öffnet sich zum Anpassen, mehrere werden gleich gespeichert.": [". One file opens for editing, several are saved right away.", ". Un archivo se abre para editarlo, varios se guardan directamente.", ". Un seul fichier s’ouvre pour être modifié, plusieurs sont enregistrés aussitôt.", ". Un solo file si apre per modificarlo, più file vengono salvati subito."],
+  "Die Datei ist zu groß, höchstens 8 KB.": ["The file is too large, 8 KB at most.", "El archivo es demasiado grande, como máximo 8 KB.", "Le fichier est trop grand, 8 Ko au plus.", "Il file è troppo grande, al massimo 8 KB."],
+  "Das ist keine Skill-Datei.": ["This is not a skill file.", "Esto no es un archivo de habilidad.", "Ce n’est pas un fichier de compétence.", "Questo non è un file di abilità."],
+  "Geladen. Passe den Skill an und klick auf „Speichern“.": ["Loaded. Adjust the skill and click “Save”.", "Cargado. Adapta la habilidad y haz clic en «Guardar».", "Chargé. Adapte la compétence et clique sur « Enregistrer ».", "Caricato. Adatta l’abilità e fai clic su «Salva»."],
+  "Diese Skills gibt es schon: {0}. Überschreiben?": ["These skills already exist: {0}. Overwrite?", "Estas habilidades ya existen: {0}. ¿Sobrescribir?", "Ces compétences existent déjà : {0}. Les remplacer ?", "Queste abilità esistono già: {0}. Sovrascriverle?"],
+  "Es passen höchstens 20 Skills.": ["There is room for 20 skills at most.", "Caben como máximo 20 habilidades.", "Il y a de la place pour 20 compétences au plus.", "C’è posto per 20 abilità al massimo."],
+  "{0} Skills gespeichert.": ["{0} skills saved.", "{0} habilidades guardadas.", "{0} compétences enregistrées.", "{0} abilità salvate."],
   "Beispiel einfügen": ["Insert example", "Insertar ejemplo", "Insérer un exemple", "Inserisci esempio"],
   "Löschen": ["Delete", "Borrar", "Supprimer", "Elimina"],
   "(neuer Skill)": ["(new skill)", "(habilidad nueva)", "(nouvelle compétence)", "(nuova abilità)"],
@@ -1668,6 +1678,55 @@ $("skillSel").onchange = async () => {
 $("btnSkillNew").onclick = () => {
   if (skillDirty() && !confirm(t("Der Skill „{0}“ hat ungespeicherte Änderungen. Verwerfen?", skillCur || $("skillName").value))) return;
   msg("skillMsg", ""); newSkill();
+};
+// Hochladen: eine Datei landet zum Anpassen im Editor (z. B. Verein eintragen), mehrere werden gleich gespeichert
+const SKILL_MAX = 20, SKILL_BYTES = 8 * 1024;   // wie in main/skills.h
+async function readSkillFile(file) {
+  if (file.size > SKILL_BYTES) throw new Error(t("Die Datei ist zu groß, höchstens 8 KB."));
+  const f = parseSkill(await file.text());
+  const base = file.name.replace(/\.txt$/i, "");
+  const id = SKILL_ID_RE.test(base) ? base : slug(base);
+  if (!f.name) f.name = base;
+  if (!id || !f.body || f.body.includes("\0") || f.body.includes("\uFFFD")) throw new Error(t("Das ist keine Skill-Datei."));
+  if (textBytes(buildSkill(f)).length > SKILL_BYTES) throw new Error(t("Die Datei ist zu groß, höchstens 8 KB."));
+  return { id, f };
+}
+async function uploadSkills(files) {
+  const found = new Map(), bad = [];
+  for (const file of files) {
+    try { const x = await readSkillFile(file); found.set(x.id, x.f); } catch (e) { bad.push(file.name + ": " + e.message); }
+  }
+  if (files.length === 1 && found.size) {
+    const [id, f] = [...found][0];
+    if (skillIds.includes(id)) { await loadSkill(id); skillFill(f, id, false); updateDirty(); } else newSkill(f, id);
+    msg("skillMsg", t("Geladen. Passe den Skill an und klick auf „Speichern“."));
+    return;
+  }
+  const double = [...found.keys()].filter(id => skillIds.includes(id));
+  if (double.length && !confirm(t("Diese Skills gibt es schon: {0}. Überschreiben?", double.join(", ")))) double.forEach(id => found.delete(id));
+  let n = 0, last = null;
+  for (const [id, f] of found) {
+    if (!skillIds.includes(id) && skillIds.length >= SKILL_MAX) { bad.push(id + ": " + t("Es passen höchstens 20 Skills.")); continue; }
+    try {
+      await writeFile(`skills/${id}.txt`, textBytes(buildSkill(f)));
+      if (!skillIds.includes(id)) skillIds.push(id);
+      n++; last = id;
+    } catch (e) { bad.push(id + ": " + e.message); }
+  }
+  if (n) await loadSkills(last);
+  msg("skillMsg", [t("{0} Skills gespeichert.", n), ...bad].join(" "), !bad.length);
+}
+$("btnSkillUp").onclick = () => {
+  if (skillDirty() && !confirm(t("Der Skill „{0}“ hat ungespeicherte Änderungen. Verwerfen?", skillCur || $("skillName").value))) return;
+  $("skillFiles").value = "";   // sonst meldet dieselbe Datei beim zweiten Mal nichts
+  $("skillFiles").click();
+};
+$("skillFiles").onchange = async () => {
+  const files = [...$("skillFiles").files];
+  if (!files.length) return;
+  msg("skillMsg", ""); $("btnSkillUp").disabled = true;
+  try { await uploadSkills(files); } catch (e) { msg("skillMsg", e.message, false); }
+  $("btnSkillUp").disabled = false;
 };
 $("btnSkillEx").onclick = () => {
   if (skillDirty() && !confirm(t("Der Skill „{0}“ hat ungespeicherte Änderungen. Verwerfen?", skillCur || $("skillName").value))) return;

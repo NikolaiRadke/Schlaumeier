@@ -116,4 +116,4 @@ Kartoffelsuppe: 1 kg Kartoffeln, ...
 
 ## Skills teilen
 
-Eine Skill-Datei ist reiner Text. Zum Einspielen kopierst du den Inhalt in den Skill-Editor der Einrichtungsseite.
+Eine Skill-Datei ist reiner Text. Zum Einspielen klickst du auf der Einrichtungsseite im Reiter **Skills** auf **Hochladen**. Eine einzelne Datei öffnet sich zum Anpassen, danach klickst du auf **Speichern**. Wählst du mehrere aus, werden sie gleich gespeichert.
