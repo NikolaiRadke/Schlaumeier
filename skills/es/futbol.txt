@@ -9,16 +9,17 @@ Muestra la clasificación de la liga en la que juega ahora el primer equipo de e
 - Búsqueda 1: "Clasificación actual de la liga de [equipo], fútbol, primer equipo, temporada en curso. Indica la liga, la fecha y, de forma breve y sin frases completas: el puesto 1 y todos los puestos desde dos por encima hasta dos por debajo de [equipo], cada uno con puesto, equipo y puntos."
 - Búsqueda 2: "[equipo], fútbol, primer equipo, liga, temporada en curso: el partido en juego o el último jugado con resultado y el próximo partido con fecha y hora. Nombra siempre primero al equipo local."
 - Si falta algo, búscalo una vez más. No inventes nunca nada y omite lo que no sepas.
-- Muestra todo en una sola lista con zeige_an, art liste, el título es la liga. Sigue exactamente este modelo, una entrada por línea, como máximo 8:
-  1. Águilas 42
-  7. Halcones 24
-  8. Leones 23
-  > 9. Muestra 21
-  10. Osos 20
-  11. Lobos 18
-  Muestra-Leones 2:1
-  16/1 Osos-Muestra
-- Son el puesto 1, los puestos desde dos por encima hasta dos por debajo del equipo propio, su partido actual o el último y el próximo. El equipo propio lleva ">" delante.
-- Las líneas deben ser muy cortas: solo el número, nunca la palabra "puntos", sin guion antes del número. Nombres cortos sin FC, CF ni CD, de 10 caracteres como máximo y de 7 en los partidos.
+- Muestra todo junto con zeige_an, art tabelle, sin kopf, el título es la liga. Construye las eintraege exactamente como este modelo, con las columnas separadas por |:
+  1|Águilas|42
+  7|Halcones|24
+  8|Leones|23
+  >9|Muestra|21
+  10|Osos|20
+  11|Lobos|18
+  -
+  Muestra-Leones|2:1
+  Osos-Muestra|16/1
+- Son el puesto 1, los puestos desde dos por encima hasta dos por debajo del equipo propio, una línea divisoria, su partido actual o el último y el próximo. El equipo propio lleva ">" delante.
+- La tabla contiene puesto, equipo y puntos, los puntos solo como número. Nombres cortos sin FC, CF ni CD, de 13 caracteres como máximo y de 9 en los partidos.
 - Después di en tres frases cortas como máximo: puesto y puntos del equipo, su último resultado y cuándo y contra quién juega el próximo partido. No leas la clasificación en voz alta.
 - Si no encuentras algo, dilo con sinceridad.

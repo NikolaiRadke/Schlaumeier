@@ -9,16 +9,17 @@ Zeig die Tabelle der Liga, in der die erste Mannschaft dieses Vereins gerade spi
 - Suche 1: "Aktuelle Ligatabelle von [Verein], erste Mannschaft, laufende Saison. Nenne Liga, Stand und in Kurzform ohne ganze Sätze: Platz 1 und alle Plätze von zwei vor bis zwei nach [Verein], jeweils Platz, Verein, Punkte."
 - Suche 2: "[Verein], erste Mannschaft, Liga, laufende Saison: das laufende oder zuletzt gespielte Spiel mit Ergebnis und das nächste Spiel mit Datum und Uhrzeit. Heimverein immer zuerst."
 - Fehlt etwas, such genau danach noch einmal. Erfinde nie etwas, lass Unbekanntes weg.
-- Zeig alles zusammen in einer Liste mit zeige_an, art liste, Titel ist die Liga. Halte dich genau an dieses Muster, ein Eintrag je Zeile, höchstens 8:
-  1. Adler 42
-  7. Falken 24
-  8. Löwen 23
-  > 9. Muster 21
-  10. Bären 20
-  11. Wölfe 18
-  Muster-Löwen 2:1
-  16.1. Bären-Muster
-- Das sind Platz 1, die Plätze von zwei vor bis zwei nach dem eigenen Verein, sein aktuelles oder letztes Spiel und sein nächstes. Vor dem eigenen Verein steht ">".
-- Die Zeilen müssen sehr kurz sein: nur die Zahl, nie das Wort "Punkte", kein Strich vor der Zahl. Vereine nur mit Kurznamen ohne FC, SV oder BSC, zum Beispiel "Hertha" statt "Hertha BSC", höchstens 10 Zeichen, bei den Spielen höchstens 7.
+- Zeig alles zusammen mit zeige_an, art tabelle, ohne kopf, Titel ist die Liga. Die eintraege sind genau nach diesem Muster gebaut, Spalten mit | getrennt:
+  1|Adler|42
+  7|Falken|24
+  8|Löwen|23
+  >9|Muster|21
+  10|Bären|20
+  11|Wölfe|18
+  -
+  Muster-Löwen|2:1
+  Bären-Muster|16.1.
+- Das sind Platz 1, die Plätze von zwei vor bis zwei nach dem eigenen Verein, ein Trennstrich, sein aktuelles oder letztes Spiel und sein nächstes. Vor dem eigenen Verein steht ">".
+- In der Tabelle stehen Platz, Verein und Punkte, die Punkte nur als Zahl. Vereine nur mit Kurznamen ohne FC, SV oder BSC, zum Beispiel "Hertha" statt "Hertha BSC", höchstens 13 Zeichen, bei den Spielen höchstens 9.
 - Sag danach in höchstens drei kurzen Sätzen: Platz und Punkte des Vereins, sein letztes Ergebnis und wann er gegen wen als Nächstes spielt. Lies die Tabelle nicht vor.
 - Findest du etwas nicht, sag das ehrlich.

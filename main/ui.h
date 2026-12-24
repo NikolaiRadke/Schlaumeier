@@ -105,6 +105,11 @@ void ui_show_picture(const uint8_t *frame, bool idle);   // fertiges Bild (EPD_B
 bool ui_frame_active(void);      // der Bilderrahmen zeigt gerade ein Bild
 void ui_show_number(const char *title, const char *number, const char *unit, const char *text);
 void ui_show_list(const char *title, const char **items, int n);
+#define TABLE_ROWS 13          // samt Kopfzeile; was nicht mehr aufs Display passt, faellt unten weg
+// Tabelle: je Zeile ein Text, Spalten mit | getrennt. head (oder NULL) ist die Kopfzeile.
+// ">" am Anfang hebt eine Zeile hervor, "-" allein ist ein Trennstrich. Hat eine Zeile weniger
+// Spalten als die Tabelle, reicht ihre erste ueber die freien und die letzte steht rechts.
+void ui_show_table(const char *title, const char *head, const char **rows, int n);
 void ui_show_bars(const char *title, const char **labels, const float *values, int n);
 void ui_show_qr(const char *title, const char *content);
 void ui_show_weather(const wx_t *w);
