@@ -10,9 +10,16 @@ Show the table of the league in which this club's first team is playing, togethe
 - Search 1: "Current league table for [club], football, first team, current season. Give the league, the date and, in short form without full sentences: place 1 and all places from two above to two below [club], each with place, club, points."
 - Search 2: "[club], football, first team, league, current season: the match in progress or last played with its result, and the next match with date and time. Always name the home team first."
 - If something is missing, search for exactly that once more. Never make anything up, leave out what you don't know.
-- Show everything in one list with zeige_an, art liste, the title is the league. At most 8 entries in this order:
-  1. The table sorted by place, for example "4. Sample FC 27". Club names at most 10 characters, a ">" in front of the user's own club.
-  2. The current or last match, for example "Sample-Example 2:1".
-  3. The next match, for example "16/1 Example-Sample". Club names in matches at most 7 characters.
+- Show everything in one list with zeige_an, art liste, the title is the league. Follow this pattern exactly, one entry per line, at most 8:
+  1. Eagles 42
+  7. Falcons 24
+  8. Lions 23
+  > 9. Sample 21
+  10. Bears 20
+  11. Wolves 18
+  Sample-Lions 2:1
+  16/1 Bears-Sample
+- These are place 1, the places from two above to two below the user's own club, its current or last match and its next one. The user's own club gets a ">" in front.
+- The lines must be very short: only the number, never the word "points", no dash before the number. Use short club names without FC, AFC or United, at most 10 characters, in matches at most 7.
 - Then say in at most three short sentences: the club's place and points, its last result, and when and against whom it plays next. Don't read the table aloud.
 - If you can't find something, say so honestly.

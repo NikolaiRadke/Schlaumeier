@@ -9,9 +9,16 @@ Mostra la classifica del campionato in cui gioca ora la prima squadra di questo 
 - Ricerca 1: "Classifica attuale del campionato di [squadra], calcio, prima squadra, stagione in corso. Indica il campionato, la data e, in breve e senza frasi complete: il posto 1 e tutti i posti da due sopra a due sotto [squadra], ognuno con posto, squadra e punti."
 - Ricerca 2: "[squadra], calcio, prima squadra, campionato, stagione in corso: la partita in corso o l’ultima giocata con il risultato e la prossima partita con data e ora. Nomina sempre prima la squadra di casa."
 - Se manca qualcosa, cercalo ancora una volta. Non inventare mai nulla e tralascia ciò che non sai.
-- Mostra tutto in una sola lista con zeige_an, art liste, il titolo è il campionato. Al massimo 8 righe in quest’ordine:
-  1. La classifica ordinata per posto, per esempio "4. AC Esempio 27". Nomi di 10 caratteri al massimo e un ">" davanti alla propria squadra.
-  2. La partita attuale o l’ultima, per esempio "Esempio-Modello 2:1".
-  3. La prossima partita, per esempio "16/1 Modello-Esempio". Nelle partite, nomi di 7 caratteri al massimo.
+- Mostra tutto in una sola lista con zeige_an, art liste, il titolo è il campionato. Segui esattamente questo modello, una voce per riga, al massimo 8:
+  1. Aquile 42
+  7. Falchi 24
+  8. Leoni 23
+  > 9. Modello 21
+  10. Orsi 20
+  11. Lupi 18
+  Modello-Leoni 2:1
+  16/1 Orsi-Modello
+- Sono il posto 1, i posti da due sopra a due sotto la propria squadra, la sua partita attuale o l’ultima e la prossima. La propria squadra ha un ">" davanti.
+- Le righe devono essere cortissime: solo il numero, mai la parola "punti", nessun trattino prima del numero. Nomi brevi senza FC, AC o US, 10 caratteri al massimo e 7 nelle partite.
 - Poi di’ in tre frasi brevi al massimo: posto e punti della squadra, il suo ultimo risultato e quando e contro chi gioca la prossima volta. Non leggere la classifica ad alta voce.
 - Se non trovi qualcosa, dillo con sincerità.

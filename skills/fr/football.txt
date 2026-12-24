@@ -9,9 +9,16 @@ Affiche le classement du championnat dans lequel joue l’équipe première de c
 - Recherche 1 : « Classement actuel du championnat de [club], football, équipe première, saison en cours. Donne le championnat, la date et, en bref, sans phrases complètes : la place 1 et toutes les places de deux avant à deux après [club], avec à chaque fois la place, le club et les points. »
 - Recherche 2 : « [club], football, équipe première, championnat, saison en cours : le match en cours ou le dernier joué avec le résultat, et le prochain match avec la date et l’heure. Nomme toujours d’abord l’équipe à domicile. »
 - S’il manque quelque chose, cherche-le encore une fois. N’invente jamais rien et laisse de côté ce que tu ne sais pas.
-- Affiche tout dans une seule liste avec zeige_an, art liste, le titre est le championnat. Au maximum 8 lignes dans cet ordre :
-  1. Le classement trié par place, par exemple « 4. FC Exemple 27 ». Noms de 10 caractères au maximum, un « > » devant le club de l’utilisateur.
-  2. Le match actuel ou le dernier, par exemple « Exemple-Modèle 2:1 ».
-  3. Le prochain match, par exemple « 16/1 Modèle-Exemple ». Dans les matchs, noms de 7 caractères au maximum.
+- Affiche tout dans une seule liste avec zeige_an, art liste, le titre est le championnat. Suis exactement ce modèle, une entrée par ligne, 8 au maximum :
+  1. Aigles 42
+  7. Faucons 24
+  8. Lions 23
+  > 9. Modèle 21
+  10. Ours 20
+  11. Loups 18
+  Modèle-Lions 2:1
+  16/1 Ours-Modèle
+- Ce sont la place 1, les places de deux avant à deux après le club de l’utilisateur, son match actuel ou le dernier et le prochain. Le club de l’utilisateur a un « > » devant.
+- Les lignes doivent être très courtes : seulement le nombre, jamais le mot « points », pas de tiret avant le nombre. Noms courts sans FC, AS ou OGC, 10 caractères au maximum et 7 dans les matchs.
 - Dis ensuite en trois phrases courtes au maximum : la place et les points du club, son dernier résultat, et quand et contre qui il joue la prochaine fois. Ne lis pas le classement à voix haute.
 - Si tu ne trouves pas quelque chose, dis-le honnêtement.
