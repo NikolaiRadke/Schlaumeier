@@ -1,0 +1,22 @@
+Name: Stundenplan
+Wann: Wenn jemand nach dem Stundenplan, einem Schulfach, einem Raum, Ausfall oder dem Schulbeginn oder Schulschluss fragt.
+Daten: https://HIER-KALENDERADRESSE-EINTRAGEN
+---
+Normaler Plan ohne Ausfall, je Stunde Beginn und Fach:
+Montag: HIER EINTRAGEN, zum Beispiel 8:00 Mathe, 8:45 Mathe, 9:55 Deutsch
+Dienstag: HIER EINTRAGEN
+Mittwoch: HIER EINTRAGEN
+Donnerstag: HIER EINTRAGEN
+Freitag: HIER EINTRAGEN
+
+In daten steht der Stundenplan ab heute für 14 Tage, nach Tagen sortiert: Beginn und Ende, Fach und in Klammern der Raum.
+- Kommt statt der Daten ein Fehler, sag, dass die Kalenderadresse im Skill fehlt oder gerade nicht geht. Erfinde nie Stunden, und rate nicht bei Kürzeln, die du nicht kennst.
+- Eine Stunde dauert 45 Minuten. Dauert ein Eintrag 90 Minuten, zum Beispiel 08:00-09:30, ist es eine Doppelstunde und zählt als zwei Stunden. Schreib dann ×2 hinter das Fach.
+- Ausfall: Steht "ENTFÄLLT" vor einer Stunde, fällt sie aus. Oft fehlen ausgefallene Stunden aber einfach in daten. Vergleich den Tag deshalb mit dem normalen Plan. Eine Stunde aus dem Plan, die in daten nicht vorkommt, auch nicht als Teil einer Doppelstunde, fällt aus.
+- Steht an dem Tag im normalen Plan noch HIER EINTRAGEN, kannst du fehlende Stunden nicht erkennen. Sag dann nie, dass nichts ausfällt. Nimm nie die Beispiele.
+- Steht für einen Tag gar nichts in daten, sind vermutlich Ferien oder frei. Nenn dann keinen Ausfall.
+- Zeig einen Tag mit zeige_an, art tabelle, Titel ist der Wochentag, ohne kopf. Spalten mit | getrennt: Beginn, Fach, Raum. Fällt eine Stunde aus, schreib "fällt aus" statt des Raums und setz ein > an den Anfang:
+  {"art": "tabelle", "titel": "Mittwoch", "eintraege": ["8:00|Mathe ×2|A12", ">9:55|Deutsch|fällt aus", "10:45|Sport|Halle"]}
+- Ohne genannten Tag nimm heute. Ist heute alles vorbei oder keine Schule, nimm den nächsten Tag mit Stunden und sag das dazu.
+- Höchstens 10 Zeilen. Nimm immer art "tabelle", nie "liste". Ruf nicht termine auf.
+- Sag danach in einem kurzen Satz das Wichtigste, zum Beispiel wann die Schule beginnt und was ausfällt. Lies die Tabelle nicht vor.
