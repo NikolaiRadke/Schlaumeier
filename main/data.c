@@ -25,8 +25,14 @@ bool data_needs_value(const char *tpl)
 
 bool data_url(const char *tpl, const char *value, time_t now, char *out, size_t cap)
 {
-    if (strncasecmp(tpl, "http://", 7) && strncasecmp(tpl, "https://", 8)) return false;
     size_t n = 0;
+    if (!strncasecmp(tpl, "webcal", 6)) {           // nur ein anderer Name fuer https://
+        const char *rest = tpl + 6 + (tolower((unsigned char)tpl[6]) == 's');
+        if (strncmp(rest, "://", 3) || cap < 9) return false;
+        memcpy(out, "https://", 8);
+        n = 8;
+        tpl = rest + 3;
+    } else if (strncasecmp(tpl, "http://", 7) && strncasecmp(tpl, "https://", 8)) return false;
     for (const char *p = tpl; *p; p++) {
         char add[DATA_URL_MAX] = "";
         if (*p != '{') {
@@ -105,6 +111,61 @@ void data_pick(cJSON *j, const char *fields)
     if (j && fields[strspn(fields, ", \t")]) pick(j, fields, 0);
 }
 
+// ---- Kalender -----------------------------------------------------------------------
+bool data_is_ical(const char *b, size_t n)
+{
+    static const char K[] = "BEGIN:VCALENDAR";
+    if (n >= 3 && !memcmp(b, "\xEF\xBB\xBF", 3)) { b += 3; n -= 3; }
+    while (n && isspace((unsigned char)*b)) { b++; n--; }
+    return n >= sizeof(K) - 1 && !strncasecmp(b, K, sizeof(K) - 1);
+}
+
+static int by_start(const void *a, const void *b)
+{
+    const cal_event_t *x = a, *y = b;
+    if (x->start != y->start) return x->start < y->start ? -1 : 1;
+    return y->allday - x->allday;                   // ganztaegig zuerst
+}
+
+bool data_events(cal_event_t *ev, int n, bool de, char *out, size_t cap)
+{
+    static const char *const WD[2][7] = {
+        { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" },
+        { "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag" } };
+    qsort(ev, n, sizeof(*ev), by_start);
+    size_t o = 0;
+    int day = -1;
+    out[0] = 0;
+    for (int i = 0; i < n; i++) {
+        time_t a = (time_t)ev[i].start, b = (time_t)ev[i].end - (ev[i].allday ? 1 : 0);
+        struct tm s, e;
+        localtime_r(&a, &s);
+        localtime_r(&b, &e);
+        char line[200], until[24] = "";
+        size_t l = 0;
+        int key = s.tm_year * 366 + s.tm_yday;
+        if (key != day) {
+            l = snprintf(line, sizeof(line), "%s%s ", o ? "\n" : "", WD[de][s.tm_wday]);
+            l += strftime(line + l, sizeof(line) - l, "%Y-%m-%d\n", &s);
+        }
+        if (key != e.tm_year * 366 + e.tm_yday)     // geht ueber Mitternacht
+            strftime(until, sizeof(until), ev[i].allday ? "%Y-%m-%d" : "%Y-%m-%d %H:%M", &e);
+        else if (!ev[i].allday && b > a + 1) strftime(until, sizeof(until), "%H:%M", &e);
+        if (ev[i].allday)
+            l += snprintf(line + l, sizeof(line) - l, "%s%s%s", de ? "ganztägig" : "all day", until[0] ? (de ? " bis " : " until ") : "", until);
+        else {
+            l += strftime(line + l, sizeof(line) - l, "%H:%M", &s);
+            if (until[0]) l += snprintf(line + l, sizeof(line) - l, "-%s", until);
+        }
+        l += snprintf(line + l, sizeof(line) - l, " %s\n", ev[i].title);
+        if (o + l >= cap) return false;
+        memcpy(out + o, line, l + 1);
+        o += l;
+        day = key;
+    }
+    return true;
+}
+
 #ifndef HOST_TEST
 // ---- Laden --------------------------------------------------------------------------
 #include "esp_crt_bundle.h"
@@ -117,9 +178,45 @@ void data_pick(cJSON *j, const char *fields)
 
 static const char *TAG = "daten";
 #define BODY_MAX (128 * 1024)      // PSRAM
+#define CAL_BYTES_MAX (4 * 1024 * 1024)     // wird beim Laden gelesen, nicht gespeichert
+#define EVENTS_MAX 200
+
+// Liest einen Kalender zu Ende, buf enthaelt schon die ersten got Bytes. NULL bei einem Fehler
+static char *read_ical(esp_http_client_handle_t h, char *buf, int got, bool *cut)
+{
+    time_t now = time(NULL);
+    struct tm t;
+    localtime_r(&now, &t);
+    t.tm_hour = t.tm_min = t.tm_sec = 0;
+    t.tm_isdst = -1;
+    time_t from = mktime(&t);
+    t.tm_mday += DATA_CAL_DAYS;
+    t.tm_isdst = -1;
+    time_t to = mktime(&t);
+    char *txt = heap_caps_malloc(DATA_TEXT_MAX + 1, MALLOC_CAP_SPIRAM);
+    cal_event_t *ev = heap_caps_calloc(EVENTS_MAX, sizeof(cal_event_t), MALLOC_CAP_SPIRAM);
+    ical_t *p = txt && ev ? ical_new(0, from, to, ev, EVENTS_MAX) : NULL;
+    if (!p) { free(txt); free(ev); return NULL; }
+    ical_details(p, M("ENTFÄLLT", "CANCELLED"));
+    int total = 0, r = got;
+    while (r > 0) {
+        ical_feed(p, buf, r);
+        total += r;
+        if (total >= CAL_BYTES_MAX) { ESP_LOGW(TAG, "Kalender zu gross, Rest ignoriert"); *cut = true; break; }
+        r = esp_http_client_read(h, buf, BODY_MAX - 1);
+    }
+    int n = ical_finish(p);
+    if (r < 0) { free(txt); free(ev); return NULL; }
+    if (!data_events(ev, n, lang() == LANG_DE, txt, DATA_TEXT_MAX + 1)) *cut = true;
+    ESP_LOGI(TAG, "Kalender: %d Termine in %d Tagen aus %d KB", n, DATA_CAL_DAYS, total / 1024);
+    if (!n) strcpy(txt, M("Keine Termine in den nächsten 14 Tagen.", "No appointments in the next 14 days."));
+    free(ev);
+    return txt;
+}
 
 // Die Adresse kommt nicht ins Log, sie kann einen Schluessel enthalten
-static char *get(const char *url, int *status)
+// ical: der Text ist schon die fertige Terminliste. cut: es fehlt etwas
+static char *get(const char *url, int *status, bool *ical, bool *cut)
 {
     esp_http_client_config_t c = {
         .url = url,
@@ -146,7 +243,16 @@ static char *get(const char *url, int *status)
     if (*status != 200) goto out;
     body = heap_caps_malloc(BODY_MAX, MALLOC_CAP_SPIRAM);
     int got = 0, r = 0;
-    while (body && got < BODY_MAX - 1 && (r = esp_http_client_read(h, body + got, BODY_MAX - 1 - got)) > 0) got += r;
+    while (body && got < BODY_MAX - 1 && (r = esp_http_client_read(h, body + got, BODY_MAX - 1 - got)) > 0) {
+        got += r;
+        if (got == r && data_is_ical(body, got)) {
+            char *txt = read_ical(h, body, got, cut);
+            free(body);
+            body = txt;
+            *ical = true;
+            goto out;
+        }
+    }
     if (body) body[got] = 0;
     if (r < 0) { free(body); body = NULL; }
 out:
@@ -157,12 +263,19 @@ out:
 void data_fetch(const char *url, const char *fields, cJSON *o)
 {
     int status;
-    char *body = get(url, &status), *txt = NULL;
+    bool ical = false, cut = false;
+    char *body = get(url, &status, &ical, &cut), *txt = NULL;
     if (!body) {
         ESP_LOGW(TAG, "nicht geladen (HTTP %d)", status);
         cJSON_AddStringToObject(o, M("fehler", "error"), status == 404 ?
             M("Dazu gibt es dort keine Daten.", "There is no data for this.") :
             M("Die Daten sind gerade nicht erreichbar.", "The data is unavailable right now."));
+        return;
+    }
+    if (ical) {
+        if (cut) cJSON_AddBoolToObject(o, M("gekuerzt", "truncated"), true);
+        cJSON_AddStringToObject(o, M("daten", "data"), body);
+        free(body);
         return;
     }
     size_t raw = strlen(body);

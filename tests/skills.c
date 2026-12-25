@@ -1,4 +1,4 @@
-// Prueft main/plan.c (Zeit:) und main/data.c (Daten:, Felder:)
+// Prueft main/plan.c (Zeit:) und main/data.c (Daten:, Felder:, Kalender)
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -45,6 +45,21 @@ static void pick(const char *json, const char *fields, const char *want)
     free(out);
     cJSON_Delete(j);
 }
+
+// Ein Kalender in kleinen Stuecken, Fenster 25.12. bis 8.1., mit Ort und Absagen
+static void cal(const char *body, bool details, size_t cap, bool fits, const char *want)
+{
+    cal_event_t ev[8];
+    char ics[2000], out[1000];
+    snprintf(ics, sizeof(ics), "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n%sEND:VCALENDAR\r\n", body);
+    CHECK(data_is_ical(ics, strlen(ics)));
+    ical_t *p = ical_new(0, at(25, 0, 0, 0), at(39, 0, 0, 0), ev, 8);
+    if (details) ical_details(p, "ENTFÄLLT");
+    for (size_t i = 0, n = strlen(ics); i < n; i += 7) ical_feed(p, ics + i, n - i < 7 ? n - i : 7);
+    int n = ical_finish(p);
+    if (data_events(ev, n, true, out, cap) != fits || strcmp(out, want)) { printf("Kalender:\n%s---- statt\n%s----\n", out, want); s_bad++; }
+}
+#define EV(x) "BEGIN:VEVENT\r\n" x "END:VEVENT\r\n"
 
 int main(void)
 {
@@ -98,6 +113,10 @@ int main(void)
     url("https://a.example/a b", NULL, NULL);
     url("file:///etc/passwd", NULL, NULL);
     url("", NULL, NULL);
+    url("webcal://a.example/x.ics", NULL, "https://a.example/x.ics");
+    url("WEBCALS://a.example/{jahr}", NULL, "https://a.example/2026");
+    url("webcal:a", NULL, NULL);
+    url("webcalx://a", NULL, NULL);
     char longv[400];
     memset(longv, 'a', sizeof(longv) - 1);
     longv[sizeof(longv) - 1] = 0;
@@ -121,6 +140,33 @@ int main(void)
     memset(deep + 900, ']', 900);
     deep[1800] = 0;
     pick(deep, "b", "[]");
+
+    CHECK(data_is_ical("\xEF\xBB\xBF\r\nbegin:vcalendar\r\n", 22));
+    CHECK(!data_is_ical("<html>BEGIN:VCALENDAR", 21));
+    CHECK(!data_is_ical("BEGIN:VCAL", 10));
+    const char *school =
+        EV("DTSTART;TZID=Europe/Berlin:20270104T085000\r\nDTEND;TZID=Europe/Berlin:20270104T093500\r\nSUMMARY:Deutsch\r\nLOCATION:R\\, 12\r\nSTATUS:CANCELLED\r\n")
+        EV("DTSTART:20270104T070000Z\r\nDTEND:20270104T074500Z\r\nSUMMARY:Ma\r\n the\r\nLOCATION:A1\r\n")
+        EV("DTSTART:20261224T080000\r\nSUMMARY:Gestern\r\n")
+        EV("DTSTART;VALUE=DATE:20261223\r\nDTEND;VALUE=DATE:20270103\r\nSUMMARY:Ferien\r\n")
+        EV("DTSTART:20261231T200000\r\nDTEND:20270101T020000\r\nSUMMARY:Silvester\r\n")
+        EV("DTSTART;VALUE=DATE:20270105\r\nSUMMARY:Papiertonne\r\n");
+    const char *list = "Mittwoch 2026-12-23\nganztägig bis 2027-01-02 Ferien\n"
+        "\nDonnerstag 2026-12-31\n20:00-2027-01-01 02:00 Silvester\n"
+        "\nMontag 2027-01-04\n08:00-08:45 Mathe (A1)\n08:50-09:35 ENTFÄLLT: Deutsch (R, 12)\n"
+        "\nDienstag 2027-01-05\nganztägig Papiertonne\n";
+    cal(school, true, 1000, true, list);
+    cal(school, true, 80, false, "Mittwoch 2026-12-23\nganztägig bis 2027-01-02 Ferien\n");
+    cal("", true, 100, true, "");
+    // Serie mit einer Absage: im Kalender faellt das Vorkommen weg, fuer Skills steht es dabei
+    const char *series =
+        EV("UID:a\r\nDTSTART:20261228T100000\r\nDTEND:20261228T110000\r\nRRULE:FREQ=WEEKLY\r\nSUMMARY:Chor\r\n")
+        EV("UID:a\r\nRECURRENCE-ID:20270104T100000\r\nDTSTART:20270104T100000\r\nDTEND:20270104T110000\r\nSUMMARY:Chor\r\nSTATUS:CANCELLED\r\n");
+    cal(series, false, 1000, true, "Montag 2026-12-28\n10:00-11:00 Chor\n");
+    cal(series, true, 1000, true, "Montag 2026-12-28\n10:00-11:00 Chor\n\nMontag 2027-01-04\n10:00-11:00 ENTFÄLLT: Chor\n");
+    // Langer Titel: kein halbes Zeichen
+    cal(EV("DTSTART:20261228T100000\r\nSUMMARY:aäääääääääääääääääääääääääääääääääääääää\r\nLOCATION:Raum\r\n"), true, 1000, true,
+        "Montag 2026-12-28\n10:00 aäääääääääääääääääääääääääääää\n");
 
     puts(s_bad ? "FEHLER" : "Skills: alles richtig");
     return s_bad != 0;
