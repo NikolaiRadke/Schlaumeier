@@ -63,7 +63,8 @@ void memory_add(char role, const char *text)
     for (const char *p = text; *p && o < HIST_TEXT - 1; p++) s_hist[s_count].text[o++] = (*p == '\n' || *p == '\r') ? ' ' : *p;
     s_hist[s_count].text[o] = 0;
     s_count++;
-    save();
+    // Eine Frage kommt mit ihrer Antwort in den Flash: Schreiben haelt sonst die Antwort auf
+    if (role != 'U') save();
 }
 
 void memory_history_events(cJSON *events)
@@ -170,7 +171,7 @@ static int rules_en(char *b, size_t cap, const char *pers)
         pers, L, L);
 }
 
-// Kindersicherung: steht ganz am Ende der Anweisungen, damit weder Persoenlichkeit
+// Kindersicherung: steht am Ende der Anweisungen (nur die Uhrzeit kommt danach), damit weder Persoenlichkeit
 // noch Skills oder Notizen sie ueberschreiben
 static int rules_kids(char *b, size_t cap)
 {
@@ -203,6 +204,7 @@ static int rules_kids(char *b, size_t cap)
 }
 
 #define KIDS_ROOM 2400     // Platz fuer rules_kids am Ende
+#define NOW_ROOM  300      // und fuer now_text
 
 // Was sich staendig aendert: Uhrzeit und letzte Frage
 static int now_text(char *b, size_t cap)
@@ -236,7 +238,7 @@ char *memory_now(void)
 char *memory_build_instructions(bool with_now)
 {
     size_t cap = 8000;
-    char *b = malloc(cap + KIDS_ROOM);
+    char *b = malloc(cap + KIDS_ROOM + NOW_ROOM);
     if (!b) return NULL;
     int n = 0;
     const char *pers = g_cfg.persoenlichkeit[0] ? g_cfg.persoenlichkeit :
@@ -262,7 +264,6 @@ char *memory_build_instructions(bool with_now)
               "- If you need current or very specific information, briefly say that you'll check (in the user's language) and call suche. "
               "Don't guess and don't refer to websites.\n"));
     n += snprintf(b + n, cap - n, M("Standort: %s.\n", "Location: %s.\n"), g_cfg.ort_name);
-    if (with_now) n += now_text(b + n, cap - n);
     if (cal_configured())
         n += snprintf(b + n, cap - n, "%s", M(
             "- Fragen nach Terminen, Kalender, Geburtstagen oder Müllabfuhr (\"Was steht heute an?\", \"Wann kommt die gelbe Tonne?\") "
@@ -298,6 +299,11 @@ char *memory_build_instructions(bool with_now)
         b[n] = 0;
     }
     free(notes);
-    if (g_cfg.kinder) rules_kids(b + n, KIDS_ROOM);
+    if (g_cfg.kinder) n += rules_kids(b + n, KIDS_ROOM);
+    // Ganz zuletzt, was sich aendert: so bleibt der Anfang gleich, und der Anbieter kann ihn guenstiger wiederverwenden
+    if (with_now) {
+        b[n++] = '\n';
+        now_text(b + n, NOW_ROOM - 1);
+    }
     return b;
 }

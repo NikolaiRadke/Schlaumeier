@@ -37,7 +37,7 @@ Home Assistant hört nur bei freigegebenen Geräten auf Sprache. Steckdosen, Lam
 3. In Home Assistant: **Einstellungen → Geräte & Dienste**. Meist ist es unter „Entdeckt“ schon da, sonst **Integration hinzufügen → TP-Link Smart Home** und die IP-Adresse eingeben.
 4. Melde dich mit E-Mail und Passwort deines TP-Link-Kontos an. Groß- und Kleinschreibung zählt auch bei der E-Mail.
 
-Meldet Home Assistant „Unsupported device“ mit `TPAP`, ist dieser Schalter aus. Ist sie schon an, hilft es manchen, ihn aus- und wieder einzuschalten.
+Meldet Home Assistant „Unsupported device“ mit `TPAP`, ist dieser Schalter aus. Ist er schon an, hilft es manchen, ihn aus- und wieder einzuschalten.
 
 ## In Skills
 

@@ -430,13 +430,22 @@ static char *t_skill_search(const char *order, bool *widget)
         ui_show_table(t.title, t.head, rows, t.n);
         *widget = true;
         s_table_shown = esp_timer_get_time();
+        cJSON_AddStringToObject(o, M("titel", "title"), t.title);
         cJSON *arr = cJSON_AddArrayToObject(o, M("tabelle", "table"));
         for (int i = 0; i < t.n; i++) cJSON_AddItemToArray(arr, cJSON_CreateString(t.row[i]));
-        cJSON_AddStringToObject(o, M("hinweis", "note"), M(
-            "Die Tabelle steht schon auf dem Display. Ruf weder zeige_an noch suche auf. Sag nur in hoechstens zwei kurzen Saetzen "
-            "das Wichtigste, vor allem zur Zeile mit > und zu den Zeilen nach dem Strich. Lies die Tabelle nicht vor.",
-            "The table is already on the display. Call neither zeige_an nor suche. Only say the essentials in at most two short sentences, "
-            "above all about the row with > and the rows after the divider. Don't read the table aloud."));
+        if (t.say[0]) cJSON_AddStringToObject(o, M("sagen", "say"), t.say);
+        char note[640];
+        snprintf(note, sizeof(note), "%s%s",
+            t.say[0] ? M("Sag jetzt genau den Text aus \"sagen\" und sonst nichts. ", "Now say exactly the text in \"say\" and nothing else. ")
+                     : M("Sag jetzt in höchstens zwei kurzen Sätzen das Wichtigste mit den Namen und Zahlen aus der Tabelle, vor allem aus der Zeile mit > "
+                         "und den Zeilen nach dem Strich. ",
+                         "Now say the essentials in at most two short sentences with the names and numbers from the table, above all from the row with > "
+                         "and the rows after the divider. "),
+            M("Die Tabelle steht schon auf dem Display: Beschreib sie nicht und ruf weder zeige_an noch suche auf. "
+              "Bittet später jemand darum, lies die Zeilen in kurzen Sätzen vor.",
+              "The table is already on the display: don't describe it and call neither zeige_an nor suche. "
+              "If someone asks for it later, read the rows aloud in short sentences."));
+        cJSON_AddStringToObject(o, M("hinweis", "note"), note);
     } else {
         cJSON_AddStringToObject(o, M("ergebnis", "result"), answer);
     }

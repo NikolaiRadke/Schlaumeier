@@ -87,7 +87,7 @@ bool table_parse(const char *txt, const char *hint, table_t *t)
     memset(t, 0, sizeof(*t));
     int piped = 0;
     bool marked = false;
-    char buf[400];
+    char buf[420];
     while (*txt) {
         size_t l = strcspn(txt, "\n"), c = l < sizeof(buf) - 1 ? l : sizeof(buf) - 1;
         memcpy(buf, txt, c);
@@ -98,6 +98,10 @@ bool table_parse(const char *txt, const char *hint, table_t *t)
         if (!*s) continue;
         if (!strncasecmp(s, "Titel:", 6) || !strncasecmp(s, "Title:", 6)) {
             snprintf(t->title, sizeof(t->title), "%s", trim(s + 6));
+            continue;
+        }
+        if (!strncasecmp(s, "Sagen:", 6) || !strncasecmp(s, "Say:", 4)) {
+            snprintf(t->say, sizeof(t->say), "%s", trim(strchr(s, ':') + 1));
             continue;
         }
         bool rule = strspn(s, "-:| ") == strlen(s) || !strcmp(s, "—") || !strcmp(s, "–");

@@ -80,7 +80,7 @@ void usage_add_response(const cJSON *u)
     s_u.cost_month += cost;
     s_u.last_cost += cost;
     s_u.tokens_month += geti(u, "total_tokens");
-    ESP_LOGI(TAG, "Antwort: %.4f $ (Audio %d/%d, Text %d/%d)", cost, a_in, a_out, t_in, t_out);
+    ESP_LOGI(TAG, "Antwort: %.4f $ (Audio %d/%d, Text %d/%d, wiederverwendet %d)", cost, a_in, a_out, t_in, t_out, a_c + t_c);
 }
 
 void usage_add_cost(float usd)
@@ -102,8 +102,7 @@ void usage_session_begin(void) { s_u.last_cost = 0; }
 void usage_count_question(void)
 {
     roll_over();
-    s_u.questions_today++;
-    usage_save();
+    s_u.questions_today++;      // gespeichert wird nach der Antwort: Schreiben in den Flash haelt sie sonst auf
 }
 
 int usage_questions_left(void)
