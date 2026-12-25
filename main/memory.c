@@ -202,7 +202,36 @@ static int rules_kids(char *b, size_t cap)
 
 #define KIDS_ROOM 2400     // Platz fuer rules_kids am Ende
 
-char *memory_build_instructions(void)
+// Was sich staendig aendert: Uhrzeit und letzte Frage
+static int now_text(char *b, size_t cap)
+{
+    int n = 0;
+    b[0] = 0;
+    time_t now = time(NULL);
+    if (now > 1735689600) {
+        struct tm t;
+        localtime_r(&now, &t);
+        if (lang() == LANG_DE)
+            n = snprintf(b, cap, "Jetzt ist %s, der %02d.%02d.%04d, %02d:%02d Uhr. ",
+                         WT[t.tm_wday], t.tm_mday, t.tm_mon + 1, t.tm_year + 1900, t.tm_hour, t.tm_min);
+        else
+            n = snprintf(b, cap, "It is now %s, %04d-%02d-%02d, %02d:%02d (24-hour clock). ",
+                         WT_EN[t.tm_wday], t.tm_year + 1900, t.tm_mon + 1, t.tm_mday, t.tm_hour, t.tm_min);
+    }
+    if (usage_questions_left() <= 1)
+        n += snprintf(b + n, cap - n, "%s", M("Das ist die letzte Frage für heute. Sag am Ende kurz, dass für heute Schluss ist.\n",
+                                              "This is the last question for today. At the end, briefly say that that's it for today.\n"));
+    return n;
+}
+
+char *memory_now(void)
+{
+    char *b = malloc(300);
+    if (b) now_text(b, 300);
+    return b;
+}
+
+char *memory_build_instructions(bool with_now)
 {
     size_t cap = 8000;
     char *b = malloc(cap + KIDS_ROOM);
@@ -230,22 +259,8 @@ char *memory_build_instructions(void)
               "Rate nicht und verweise nicht auf Webseiten.\n",
               "- If you need current or very specific information, briefly say that you'll check (in the user's language) and call suche. "
               "Don't guess and don't refer to websites.\n"));
-    time_t now = time(NULL);
-    if (now > 1735689600) {
-        struct tm t;
-        localtime_r(&now, &t);
-        if (lang() == LANG_DE)
-            n += snprintf(b + n, cap - n, "Jetzt ist %s, der %02d.%02d.%04d, %02d:%02d Uhr. ",
-                          WT[t.tm_wday], t.tm_mday, t.tm_mon + 1, t.tm_year + 1900, t.tm_hour, t.tm_min);
-        else
-            n += snprintf(b + n, cap - n, "It is now %s, %04d-%02d-%02d, %02d:%02d (24-hour clock). ",
-                          WT_EN[t.tm_wday], t.tm_year + 1900, t.tm_mon + 1, t.tm_mday, t.tm_hour, t.tm_min);
-    }
     n += snprintf(b + n, cap - n, M("Standort: %s.\n", "Location: %s.\n"), g_cfg.ort_name);
-    int left = usage_questions_left();
-    if (left <= 1)
-        n += snprintf(b + n, cap - n, "%s", M("Das ist die letzte Frage für heute. Sag am Ende kurz, dass für heute Schluss ist.\n",
-                                              "This is the last question for today. At the end, briefly say that that's it for today.\n"));
+    if (with_now) n += now_text(b + n, cap - n);
     if (cal_configured())
         n += snprintf(b + n, cap - n, "%s", M(
             "- Fragen nach Terminen, Kalender, Geburtstagen oder Müllabfuhr (\"Was steht heute an?\", \"Wann kommt die gelbe Tonne?\") "

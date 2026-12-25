@@ -255,7 +255,7 @@ bool model_error(int status, const char *text)
 
 void model_gone(char *out, size_t len)
 {
-    static const model_role_t CHOICE[] = { MODEL_OPENAI_VOICE, MODEL_GEMINI_VOICE, MODEL_MISTRAL_CHAT };   // wie provider_t
+    static const model_role_t CHOICE[] = { MODEL_OPENAI_VOICE, MODEL_GEMINI_VOICE, MODEL_MISTRAL_CHAT };   // wie provider_t, ohne den eigenen Anbieter
     const char *pn = config_provider_name();
     models_refresh();
     if (user_choice(CHOICE[config_provider()])[0])      // selbst eingetragen: da hilft die Liste nicht

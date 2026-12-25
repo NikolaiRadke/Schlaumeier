@@ -44,7 +44,7 @@ test('Abschaltung noch weit weg: bleibt', () => {
     assert.equal(r.log.length, 1);
 });
 
-test('zu teurer, preisloser, fehlender Nachfolger oder unbekanntes Modell: Mensch', () => {
+test('zu teurer, preisloser, fehlender Nachfolger oder unbekanntes Modell: bleibt', () => {
     const dying = voice({ deprecation_date: '2027-01-20' });
     for (const source of [
         { 'gpt-realtime-2.1-mini': dying, 'gpt-realtime-3-mini': voice({ output_cost_per_audio_token: 5e-5 }) },
@@ -56,6 +56,29 @@ test('zu teurer, preisloser, fehlender Nachfolger oder unbekanntes Modell: Mensc
         assert.equal(r.changed, false);
         assert.equal(r.problems.length, 1);
     }
+});
+
+test('neuester zu teuer: der naechste, der passt', () => {
+    const r = run({
+        'gpt-realtime-2.1-mini': voice({ deprecation_date: '2027-01-20' }),
+        'gpt-realtime-3-mini': voice(), 'gpt-realtime-4-mini': voice({ output_cost_per_audio_token: 9e-5 })
+    });
+    assert.equal(first(r).modell, 'gpt-realtime-3-mini');
+});
+
+test('kurz vor der Abschaltung: der guenstigste, hoechstens fuenfmal so teuer', () => {
+    const dying = voice({ deprecation_date: '2027-01-02' });
+    const r = run({
+        'gpt-realtime-2.1-mini': dying,
+        'gpt-realtime-3-mini': voice({ output_cost_per_audio_token: 5e-5 }),
+        'gpt-realtime-4-mini': voice({ output_cost_per_audio_token: 9e-5 }), 'gpt-realtime-5-mini': { mode: 'realtime' }
+    });
+    assert.equal(first(r).modell, 'gpt-realtime-3-mini');
+    assert.equal(first(r).ton_raus, 50);
+    assert.deepEqual(r.problems, []);
+    const tooMuch = run({ 'gpt-realtime-2.1-mini': dying, 'gpt-realtime-3-mini': voice({ output_cost_per_audio_token: 2e-4 }) });
+    assert.equal(tooMuch.changed, false);
+    assert.equal(tooMuch.problems.length, 1);
 });
 
 test('nie zurueck auf eine aeltere Version', () => {

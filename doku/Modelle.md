@@ -12,7 +12,8 @@ Die GitHub-Action [`Modelle`](../.github/workflows/modelle.yml) prüft die Liste
 
 - Geänderte Preise übernimmt sie.
 - 45 Tage vor der Abschaltung eines Modells wechselt sie auf den neuesten Nachfolger derselben Klasse, zum Beispiel von `gpt-realtime-2.1-mini` auf `gpt-realtime-3-mini`. Der darf höchstens doppelt so viel kosten.
-- Ist etwas unklar, ändert sie an dieser Stelle nichts und schlägt fehl. GitHub schickt dann eine Mail, und ein Mensch entscheidet.
+- Findet sich bis kurz vor der Abschaltung keiner, nimmt sie den günstigsten Nachfolger, auch wenn er bis zu fünfmal so viel kostet. Sonst würde der Schlaumeier verstummen.
+- Ist etwas unklar, lässt sie es, wie es ist, schreibt einen Hinweis in den Bericht und versucht es in der nächsten Woche wieder. Bestätigen muss niemand etwas.
 - Mindestens alle 30 Tage erneuert sie das Datum. Ohne Commits würde GitHub die Action nach 60 Tagen abschalten.
 
 Die Action probiert ein neues Modell nicht aus. Ändert ein Anbieter die Schnittstelle selbst, hilft oft die [Anbieter-Datei](Anbieter.md), sonst neue Firmware.

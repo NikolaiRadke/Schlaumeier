@@ -184,7 +184,7 @@ static void send_session_update(void)
     char model[MODEL_NAME_LEN];
     model_name(MODEL_OPENAI_VOICE, model);
     cJSON_AddStringToObject(s, "model", model);
-    char *instr = memory_build_instructions();
+    char *instr = memory_build_instructions(true);
     cJSON_AddStringToObject(s, "instructions", instr ? instr : "");
     free(instr);
     cJSON *mods = cJSON_AddArrayToObject(s, "output_modalities");
@@ -667,7 +667,7 @@ static void gm_send_setup(void)
     cJSON_AddStringToObject(pv, "voiceName", g_cfg.gemini_stimme);
 
     // Anweisungen plus bisheriger Verlauf (Gemini bekommt ihn als Text)
-    char *instr = memory_build_instructions();
+    char *instr = memory_build_instructions(true);
     char *hist = memory_history_text();
     size_t cap = (instr ? strlen(instr) : 0) + (hist ? strlen(hist) : 0) + 4;
     char *all = malloc(cap);
@@ -1053,12 +1053,12 @@ static void worker(void *arg)
     }
 }
 
-static bool s_mistral;    // Anbieter Mistral: alles laeuft ueber chain.c
+static bool s_chain;      // Mistral oder eigener Anbieter: alles laeuft ueber chain.c
 
 void rt_init(rt_state_cb_t cb)
 {
-    s_mistral = config_provider() == PROV_MISTRAL;
-    if (s_mistral) { chain_init(cb); return; }   // spart die Tasks der WebSocket-Sitzung
+    s_chain = config_provider() == PROV_MISTRAL || config_provider() == PROV_OWN;
+    if (s_chain) { chain_init(cb); return; }   // spart die Tasks der WebSocket-Sitzung
     s_cb = cb;
     s_q = xQueueCreate(32, sizeof(msg_t));
     // transport_ws schreibt bei Fehlern den ganzen Verbindungs-Header ins Log,
@@ -1074,7 +1074,7 @@ void rt_init(rt_state_cb_t cb)
 
 bool rt_start(void)
 {
-    if (s_mistral) return chain_start();
+    if (s_chain) return chain_start();
     if (s_active) return true;
     char uri[256], headers[300], model[MODEL_NAME_LEN];
     s_gemini = config_provider() == PROV_GEMINI;
@@ -1147,24 +1147,26 @@ bool rt_start(void)
     return true;
 }
 
-bool rt_user_ended(void) { return s_mistral ? chain_user_ended() : s_user_end; }
+void rt_warm(void) { if (s_chain) chain_warm(); }
+
+bool rt_user_ended(void) { return s_chain ? chain_user_ended() : s_user_end; }
 
 void rt_stop(void)
 {
-    if (s_mistral) { chain_stop(); return; }
+    if (s_chain) { chain_stop(); return; }
     s_user_end = true;
     msg_t m = { .kind = MSG_STOP };
     xQueueSend(s_q, &m, 0);
 }
 
-bool rt_active(void) { return s_mistral ? chain_active() : (s_active || s_ws != NULL); }
+bool rt_active(void) { return s_chain ? chain_active() : (s_active || s_ws != NULL); }
 
-const char *rt_last_answer(void) { return s_mistral ? chain_last_answer() : s_last_answer; }
-bool rt_widget_this_turn(void) { return s_mistral ? chain_widget_this_turn() : s_widget_this_turn; }
+const char *rt_last_answer(void) { return s_chain ? chain_last_answer() : s_last_answer; }
+bool rt_widget_this_turn(void) { return s_chain ? chain_widget_this_turn() : s_widget_this_turn; }
 
 void rt_push_audio(const int16_t *pcm, int samples)
 {
-    if (s_mistral) { chain_push_audio(pcm, samples); return; }
+    if (s_chain) { chain_push_audio(pcm, samples); return; }
     if (!s_active) return;
     if (xStreamBufferSpacesAvailable(s_up) < (size_t)samples * 2) return;   // Puffer voll: verwerfen
     xStreamBufferSend(s_up, pcm, samples * 2, 0);

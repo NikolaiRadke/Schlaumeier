@@ -19,6 +19,7 @@ bool skills_valid_id(const char *id);      // a-z, 0-9, _ und -, hoechstens SKIL
 bool skills_valid_path(const char *path);  // "skills/<id>.txt"
 int skills_names(char names[][64], int max);   // Namen zum Anzeigen; gibt zurueck, wie viele es insgesamt sind
 char *skills_summary(void);                // Liste fuer die Anweisungen ans Modell (NULL, wenn keine)
+bool skills_called(const char *transcript, char id[SKILL_ID_MAX + 1]);   // "Skill Fußball": welcher ist gemeint?
 cJSON *skills_tool(void);                  // Werkzeug "skill" (NULL, wenn keine Skills da sind)
 // Steht am Anfang der Anweisungen "#websuche", sind sie ein Suchauftrag, den die Firmware selbst
 // ausfuehrt: Sie zeigt das Ergebnis als Tabelle. Gibt den Auftrag zurueck (free), sonst NULL.

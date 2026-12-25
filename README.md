@@ -22,7 +22,7 @@ wake word, no audio leaves the device.
 |---|---|
 | **Talk** | Wake word on the chip, spoken answers, follow-up questions without the wake word |
 | **Shortcuts** | Say just "Shopping list", "Departures", "Weather" or "Status" and it shows it silently, without counting as a question |
-| **AI provider** | OpenAI, Google Gemini or Mistral, with your own API key |
+| **AI provider** | OpenAI, Google Gemini or Mistral, with your own API key. Or a [custom provider](doku/Eigener-Anbieter.md), even on your computer at home |
 | **Web search** | Looks things up when a question needs current information |
 | **Home screen** | Clock, date, appointments, shopping and to-do list, questions and cost |
 | **Calendar** | Reads up to five iCal addresses (Google, Nextcloud, iCloud, Outlook, waste collection) |
@@ -65,6 +65,7 @@ You also need an **API key** from one of these providers. Setting a spending lim
 | **OpenAI** (default) | Realtime API, speech to speech. The best tested option. |
 | **Google Gemini** | Live API, speech to speech. With a free key, Google may use your data for training. |
 | **Mistral** | Speech recognition, chat and speech output one after another, so answers take a little longer. |
+| **Custom** | Any server with an OpenAI-compatible interface, on the internet or at home (e.g. Ollama and Speaches), no key needed there. See the [guide](doku/Eigener-Anbieter.md) (in German). |
 
 ## Installing
 
@@ -194,6 +195,7 @@ These guides are in German:
 
 - [Skills](doku/Skills.md): teach Schlaumeier something new, with [ready-made skills](skills) in five languages
 - [AI models](doku/Modelle.md): how Schlaumeier keeps up when a provider replaces a model
+- [Custom provider](doku/Eigener-Anbieter.md): other services or models at home, for example with Ollama
 - [Provider file](doku/Anbieter.md): what to do when a provider changes its interface
 - [Calendar](doku/Kalender.md): where to find the iCal address
 - [Pictures](doku/Bilder.md): your own pictures and the picture frame
@@ -211,6 +213,7 @@ what counts.
 
 - The wake word is recognised on the chip. Audio is only sent after the wake word or a press of the button.
 - After that, your voice goes to the AI provider you chose, together with the last exchanges and your notes.
+  With a [custom provider](doku/Eigener-Anbieter.md) at home, both stay in your network.
 - Once a day it fetches the [model list](modelle.json) and the [provider file](anbieter.json) from GitHub and checks for a
   new version. Nothing about you is sent along.
 - Weather and place search use Open-Meteo, timetables Transitous, pictures Wikipedia.
@@ -232,7 +235,8 @@ ready-made firmware. How well it listens depends on the training.
 |---|---|
 | `main/main.c` | Start, main loop, buttons |
 | `main/realtime.c` | Conversation with OpenAI and Gemini over WebSocket |
-| `main/chain.c` | Conversation with Mistral: recognition, chat, speech output |
+| `main/chain.c` | Conversation with Mistral and custom providers: recognition, chat, speech output |
+| `main/own.c` | Custom provider: addresses, keys, cleaning up the answer |
 | `main/tools.c` | Tools for the model: timer, reminders, lists, quiet mode |
 | `main/shortcut.c`, `main/skills.c`, `main/table.c` | Shortcuts, skills, tables from the web search |
 | `main/wake.c`, `main/mww.cc`, `main/wakeword/` | Audio front end, wake words, built-in "Schlaumeier" model |

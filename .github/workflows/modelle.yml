@@ -1,6 +1,6 @@
 # Haelt modelle.json aktuell: Jeder Schlaumeier holt sich die Liste einmal am Tag und
 # kommt so ohne neue Firmware an die Nachfolger abgeschalteter Modelle.
-# Schlaegt ein Lauf fehl, muss ein Mensch entscheiden (siehe doku/Modelle.md).
+# Laeuft ganz von allein, niemand muss etwas bestaetigen (siehe doku/Modelle.md).
 name: Modelle
 
 on:
@@ -36,13 +36,10 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Liste aktualisieren
-        id: update
         run: node .github/scripts/update-models.js | tee "$RUNNER_TEMP/bericht.txt"
         shell: bash
 
-      # Auch wenn eine Aufgabe einen Menschen braucht: die anderen sind trotzdem fertig
       - name: Pruefen und speichern
-        if: success() || steps.update.conclusion == 'failure'
         run: |
           cat "$RUNNER_TEMP/bericht.txt" >> "$GITHUB_STEP_SUMMARY"
           git diff --quiet -- modelle.json && exit 0

@@ -8,9 +8,11 @@
  *
  * - Preise der benutzten Modelle uebernehmen
  * - Wird ein Modell bald abgeschaltet: auf den neuesten Nachfolger derselben Klasse
- *   wechseln, aber nur, wenn er hoechstens doppelt so viel kostet
- * - Alles Unklare aendert nichts und endet mit Fehler (Exit-Code 1), dann schickt
- *   GitHub eine Mail und ein Mensch entscheidet
+ *   wechseln, der hoechstens doppelt so viel kostet
+ * - Gibt es bis eine Woche vor der Abschaltung keinen: den guenstigsten nehmen, auch wenn er
+ *   bis zu fuenfmal so viel kostet. Sonst waere der Schlaumeier stumm.
+ * - Alles andere Unklare bleibt, wie es ist, steht als Hinweis im Bericht und wird in der
+ *   naechsten Woche wieder geprueft. Kein Mensch muss etwas bestaetigen.
  *
  * Aufruf: node .github/scripts/update-models.js [LiteLLM-Datei]
  */
@@ -24,7 +26,9 @@ const LIST_FILE = path.join(__dirname, '..', '..', 'modelle.json');
 const SOURCE_URL = 'https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json';
 const SWITCH_DAYS = 45;       // so lange vor der Abschaltung wird gewechselt
 const ALIVE_DAYS = 30;        // spaetestens dann ein neues Datum: ohne Commits schaltet GitHub die Action nach 60 Tagen ab
-const MAX_PRICE_FACTOR = 2;   // teurer darf ein Nachfolger nicht sein
+const MAX_PRICE_FACTOR = 2;   // teurer darf ein Nachfolger normalerweise nicht sein
+const LAST_DAYS = 10;         // so kurz vor dem Ende (der letzte oder vorletzte Lauf) darf er mehr kosten ...
+const LAST_PRICE_FACTOR = 5;  // ... aber hoechstens so viel
 const MAX_PRICE_JUMP = 5;     // groessere Spruenge beim selben Modell sind eher Tippfehler
 const DAY_MS = 24 * 3600 * 1000;
 
@@ -78,8 +82,8 @@ function compareVersions(a, b) {
     return 0;
 }
 
-/** Neuestes Modell derselben Klasse, das noch lange genug laeuft */
-function findSuccessor(role, current, source, today) {
+/** Modelle derselben Klasse, die noch lange genug laufen, das neueste zuerst */
+function findSuccessors(role, current, source, today) {
     const { prefix, mode, pattern } = ROLES[role];
     const oldest = current.match(pattern)?.[1] || '0';   // nie zurueck auf eine aeltere Version
     const found = [];
@@ -93,7 +97,18 @@ function findSuccessor(role, current, source, today) {
     }
     // Bei gleicher Version (3 und 3-0) der kuerzere Name: der wandert bei Korrekturen mit
     found.sort((a, b) => compareVersions(b.version, a.version) || a.name.length - b.name.length);
-    return found[0] || null;
+    return found;
+}
+
+/** Um wie viel teurer ist der Nachfolger? Zaehlt der Preis, der am meisten steigt; undefined wenn einer fehlt */
+function priceFactor(entry, model, keys) {
+    let factor = 0;
+    for (const key of keys) {
+        const price = sourcePrice(model, key);
+        if (price === undefined) return undefined;
+        factor = Math.max(factor, entry[key] > 0 ? price / entry[key] : price > 0 ? Infinity : 0);
+    }
+    return factor;
 }
 
 /** Einen Eintrag pruefen. Gibt den neuen Eintrag zurueck, Meldungen kommen in log und problems */
@@ -108,20 +123,18 @@ function updateEntry(role, entry, source, today, log, problems) {
     const left = daysLeft(model, today);
 
     if (left <= SWITCH_DAYS) {
-        const next = findSuccessor(role, entry.modell, source, today);
+        const all = findSuccessors(role, entry.modell, source, today)
+            .map(next => ({ ...next, factor: priceFactor(entry, next.model, keys) }));
+        let next = all.find(n => n.factor <= MAX_PRICE_FACTOR);
+        if (!next && left <= LAST_DAYS)
+            next = all.filter(n => n.factor <= LAST_PRICE_FACTOR).sort((a, b) => a.factor - b.factor)[0];
         if (!next) {
-            problems.push(`${role}: ${entry.modell} endet am ${model.deprecation_date}, kein passender Nachfolger`);
+            const seen = all.map(n => `${n.name} (${n.factor === undefined ? 'Preis fehlt' : n.factor.toFixed(1) + '-facher Preis'})`).join(', ');
+            problems.push(`${role}: ${entry.modell} endet am ${model.deprecation_date}, kein passender Nachfolger${seen && ': ' + seen}`);
             return entry;
         }
         const result = { ...entry, modell: next.name };
-        for (const key of keys) {
-            const price = sourcePrice(next.model, key);
-            if (price === undefined || price > entry[key] * MAX_PRICE_FACTOR) {
-                problems.push(`${role}: ${entry.modell} endet am ${model.deprecation_date}, Nachfolger ${next.name}: ${key} ${price ?? 'fehlt'} statt ${entry[key]}`);
-                return entry;
-            }
-            result[key] = price;
-        }
+        for (const key of keys) result[key] = sourcePrice(next.model, key);
         log.push(`${role}: ${next.name} statt ${entry.modell} (endet am ${model.deprecation_date})`);
         return result;
     }
@@ -167,25 +180,37 @@ function format(list) {
     return `{\n  "format": ${list.format},\n  "stand": ${JSON.stringify(list.stand)},\n  "modelle": {\n${roles.join(',\n')}\n  }\n}\n`;
 }
 
+/** Quelle laden, bei einer Stoerung mehrmals versuchen */
+async function download() {
+    for (let i = 1; ; i++) {
+        try {
+            const response = await fetch(SOURCE_URL, { signal: AbortSignal.timeout(60000) });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return await response.json();
+        } catch (error) {
+            if (i === 3) throw new Error(`Quelle nicht erreichbar (${error.message}), naechster Versuch in einer Woche`);
+            await new Promise(resolve => setTimeout(resolve, i * 20000));
+        }
+    }
+}
+
 async function main() {
     const file = process.argv[2];
     let source;
     if (file) {
         source = JSON.parse(fs.readFileSync(file, 'utf8'));
     } else {
-        const response = await fetch(SOURCE_URL, { signal: AbortSignal.timeout(60000) });
-        if (!response.ok) throw new Error(`Quelle: HTTP ${response.status}`);
-        source = await response.json();
+        source = await download();
     }
     const list = JSON.parse(fs.readFileSync(LIST_FILE, 'utf8'));
     const result = update(list, source, new Date().toISOString().slice(0, 10));
     if (result.changed) fs.writeFileSync(LIST_FILE, format(result.list));
     result.log.forEach(line => console.log(`- ${line}`));
     if (!result.log.length && !result.problems.length) console.log('- Alles aktuell');
-    result.problems.forEach(line => console.log(`::error::${line}`));
-    process.exitCode = result.problems.length ? 1 : 0;
+    // Nur ein Hinweis im Bericht, kein Fehler: sonst schickt GitHub eine Mail
+    result.problems.forEach(line => console.log(`::warning::${line}`));
 }
 
-if (require.main === module) main().catch(error => { console.log(`::error::${error.message}`); process.exitCode = 1; });
+if (require.main === module) main().catch(error => console.log(`::warning::${error.message}`));
 
 module.exports = { update, format, ROLES };

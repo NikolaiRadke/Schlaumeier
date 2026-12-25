@@ -9,11 +9,23 @@ WLAN_PASSWORT=geheim
 # Sprache fuer Bildschirm, Gespraech und Konfigseite: de (Standard), en, es, fr oder it
 SPRACHE=de
 
-# KI-Anbieter: openai (Standard), gemini oder mistral. Es reicht der Key des gewaehlten Anbieters.
+# KI-Anbieter: openai (Standard), gemini, mistral oder eigen. Es reicht der Key des gewaehlten Anbieters.
 ANBIETER=openai
 OPENAI_KEY=sk-...
 # GEMINI_KEY=...          (aistudio.google.com, bezahlter Key empfohlen: beim kostenlosen trainiert Google mit den Daten)
 # MISTRAL_KEY=...         (console.mistral.ai; Antworten kommen etwas langsamer)
+# Eigener Anbieter, auch zu Hause: ANBIETER=eigen, siehe doku/Eigener-Anbieter.md
+# EIGEN_URL=http://192.168.1.20:11434/v1        (Sprachmodell, z. B. Ollama)
+# EIGEN_MODELL=ministral-3:3b
+# EIGEN_KEY=                                    (nur falls der Server einen verlangt)
+# EIGEN_STT_URL=http://192.168.1.20:8000/v1     (Spracherkennung, z. B. Speaches; leer = wie EIGEN_URL)
+# EIGEN_STT_MODELL=Systran/faster-whisper-small
+# EIGEN_STT_KEY=
+# EIGEN_TTS_URL=                                (Sprachausgabe; leer = wie EIGEN_STT_URL)
+# EIGEN_TTS_MODELL=speaches-ai/piper-de_DE-thorsten-medium
+# EIGEN_TTS_KEY=
+# EIGEN_STIMME=thorsten
+# EIGEN_PREIS=0.001                             (US-Dollar pro Frage, nur fuer die Anzeige)
 
 # Wetter: Ort und Koordinaten
 ORT=Hannover
