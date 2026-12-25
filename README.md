@@ -148,7 +148,7 @@ Skills teach Schlaumeier something new. Four ready-made ones in five languages a
 3. Click **Save**. The skill works from the next conversation on, without a restart.
 
 Say "Skills" to see the list, or "Skill timetable" to start one directly. How to write your own is described in
-[Skills.md](doku/Skills.md) (in German).
+[Skills.en.md](doku/Skills.en.md).
 
 ### Stories and music
 
@@ -193,9 +193,10 @@ The manual (PDF) is written so that children understand it too, with a page for 
 [Français](doku/Schlaumeier-Manuel-FR.pdf) ·
 [Italiano](doku/Schlaumeier-Manuale-IT.pdf)
 
+- [Skills](doku/Skills.en.md): teach Schlaumeier something new, with [ready-made skills](skills) in five languages
+
 These guides are in German:
 
-- [Skills](doku/Skills.md): teach Schlaumeier something new, with [ready-made skills](skills) in five languages
 - [AI models](doku/Modelle.md): how Schlaumeier keeps up when a provider replaces a model
 - [Custom provider](doku/Eigener-Anbieter.md): other services or models at home, for example with Ollama
 - [Provider file](doku/Anbieter.md): what to do when a provider changes its interface
