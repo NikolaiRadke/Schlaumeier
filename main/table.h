@@ -9,7 +9,7 @@ typedef struct {
     char head[160];
     char row[TABLE_ROWS][160];
     int n;
-    char say[400];             // "Sagen: ...": fertige Saetze zum Vorlesen, leer wenn sie fehlen
+    char say[800];             // "Sagen: ...": fertige Saetze zum Vorlesen, leer wenn sie fehlen
 } table_t;
 
 // hint: Text, in dem der gesuchte Eintrag vorkommt (z. B. der Verein). Hat das Modell keine

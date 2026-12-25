@@ -129,7 +129,7 @@ The AI gets the data, but not the address. Still, don't pass on a skill file if 
 
 ## Timetable with cancelled lessons
 
-If the first line of the instructions says `#timetable`, Schlaumeier itself compares your normal week with the calendar under `Data:`. It shows the day as a table and says what is cancelled and when lessons start and end. The AI only reads it out.
+If the first line of the instructions says `#timetable`, Schlaumeier itself compares your normal week with the calendar under `Data:`. It shows the day as a table and says what is cancelled, which lessons take place and when they end. The AI only reads it out.
 
 ```
 Name: Timetable

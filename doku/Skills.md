@@ -129,7 +129,7 @@ Die KI bekommt die Daten, aber nicht die Adresse. Trotzdem gilt: Gib eine Skill-
 
 ## Stundenplan mit Ausfall
 
-Steht in der ersten Zeile der Anweisungen `#stundenplan`, vergleicht der Schlaumeier deine normale Woche selbst mit dem Kalender unter `Daten:`. Er zeigt den Tag als Tabelle und sagt, was ausfällt und von wann bis wann Unterricht ist. Die KI liest nur noch vor. So arbeitet der Skill [Stundenplan aus dem Kalender](../skills/de/stundenplan_kalender.txt).
+Steht in der ersten Zeile der Anweisungen `#stundenplan`, vergleicht der Schlaumeier deine normale Woche selbst mit dem Kalender unter `Daten:`. Er zeigt den Tag als Tabelle und sagt, was ausfällt, welche Stunden stattfinden und wann Schluss ist. Die KI liest nur noch vor. So arbeitet der Skill [Stundenplan aus dem Kalender](../skills/de/stundenplan_kalender.txt).
 
 ```
 Name: Stundenplan

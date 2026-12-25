@@ -409,9 +409,9 @@ static void item(const row_t *r, char *out, size_t cap)
 static int items(const row_t *r, int n, state_t st, char *b, size_t cap)
 {
     int all = 0, k = 0;
-    for (int i = 0; i < n; i++) all += r[i].state == st;
+    for (int i = 0; i < n; i++) all += r[i].state == st && r[i].from >= 0;
     for (int i = 0; i < n; i++) {
-        if (r[i].state != st) continue;
+        if (r[i].state != st || r[i].from < 0) continue;
         char one[200];
         item(&r[i], one, sizeof(one));
         if (k && !put(b, cap, k == all - 1 ? T(" und ", " and ", " y ", " et ", " e ") : ", ")) break;
@@ -540,7 +540,7 @@ void tt_build(const char *plan, cal_event_t *ev, int n, tt_cal_t cal, time_t day
     if (out) {
         snprintf(buf, sizeof(buf), T("%s fällt etwas aus: ", "%s something is cancelled: ", "%s se cancela algo: ", "%s, il y a des cours annulés : ", "%s qualcosa è annullato: "), date);
         put(say, cap, buf);
-        items(r, k, ROW_OUT, say, cap - 90);           // danach soll noch der Unterricht hineinpassen
+        items(r, k, ROW_OUT, say, cap / 2);           // danach soll noch der Unterricht hineinpassen
         put(say, cap, ". ");
     } else if (!plan_only && np >= 0 && !changed) {
         snprintf(buf, sizeof(buf), T("%s fällt nichts aus. ", "%s nothing is cancelled. ", "%s no se cancela nada. ", "%s, aucun cours n’est annulé. ", "%s non è annullato niente. "), date);
@@ -550,18 +550,27 @@ void tt_build(const char *plan, cal_event_t *ev, int n, tt_cal_t cal, time_t day
         snprintf(buf, sizeof(buf), "%s: ", T("Geändert", "Changed", "Cambios", "Changements", "Cambiamenti"));
         if (!out) { put(say, cap, date); if (say[strlen(say) - 1] == ',') say[strlen(say) - 1] = 0; put(say, cap, ": "); }
         else put(say, cap, buf);
-        items(r, k, ROW_CHANGED, say, cap - 90);
+        items(r, k, ROW_CHANGED, say, cap / 2 + 100);
         put(say, cap, ". ");
     }
     bool named = out || changed || (!plan_only && np >= 0);        // der Tag ist schon genannt
     if (from >= 0) {
-        hm(from, a);
-        hm(to, b);
-        if (named) snprintf(buf, sizeof(buf), T("Unterricht ist von %s bis %s Uhr.", "Lessons run from %s to %s.", "Hay clases de %s a %s.", "Les cours vont de %s à %s.", "Le lezioni vanno dalle %s alle %s."), a, b);
-        else snprintf(buf, sizeof(buf), plan_only
-            ? T("%s ist nach dem normalen Plan Unterricht von %s bis %s Uhr.", "%s the normal plan has lessons from %s to %s.", "%s, según el horario normal, hay clases de %s a %s.",
-                "%s, selon l’emploi du temps normal, les cours vont de %s à %s.", "%s, secondo l’orario normale, le lezioni vanno dalle %s alle %s.")
-            : T("%s ist Unterricht von %s bis %s Uhr.", "%s there are lessons from %s to %s.", "%s hay clases de %s a %s.", "%s, les cours vont de %s à %s.", "%s le lezioni vanno dalle %s alle %s."), date, a, b);
+        bool list = false;                             // Geaendertes ist schon genannt
+        for (int i = 0; i < k; i++) list |= r[i].state == ROW_OK && r[i].from >= 0;
+        if (list && named)
+            put(say, cap, T("Unterricht ist: ", "Lessons: ", "Hay clase de: ", "Les cours : ", "Le lezioni: "));
+        else if (list) {
+            snprintf(buf, sizeof(buf), plan_only
+                ? T("%s ist nach dem normalen Plan Unterricht: ", "%s the normal plan has these lessons: ", "%s, según el horario normal, hay clase de: ",
+                    "%s, selon l’emploi du temps normal, les cours sont : ", "%s, secondo l’orario normale, le lezioni sono: ")
+                : T("%s ist Unterricht: ", "%s the lessons are: ", "%s hay clase de: ", "%s, les cours sont : ", "%s le lezioni sono: "), date);
+            put(say, cap, buf);
+        }
+        if (list) {
+            items(r, k, ROW_OK, say, cap - 60);
+            put(say, cap, ". ");
+        }
+        snprintf(buf, sizeof(buf), T("Schluss ist um %s Uhr.", "They end at %s.", "Terminan a las %s.", "Ils finissent à %s.", "Finiscono alle %s."), hm(to, a));
         put(say, cap, buf);
     } else if (out) {
         put(say, cap, T("Sonst ist kein Unterricht.", "There are no other lessons.", "No hay más clases.", "Il n’y a pas d’autre cours.", "Non ci sono altre lezioni."));
