@@ -352,7 +352,7 @@ static void cmd_status(void)
     cal_status(&cal_n, &cal_t);
     reply("STATUS {\"fragen_heute\":%d,\"tageslimit\":%d,\"kosten_heute\":%.4f,\"kosten_monat\":%.3f,"
           "\"budget\":%.2f,\"akku\":%d,\"wlan\":%s,\"sd\":%s,\"speicher_frei\":%d,\"ram_intern\":%u,\"ram_psram\":%u,"
-          "\"laufzeit_s\":%lld,\"wakeword\":\"%s\",\"eigenes_wakeword\":true,\"termine\":%d,\"kal_stand\":%lld,\"firmware\":\"%s %s\"}",
+          "\"laufzeit_s\":%lld,\"wakeword\":\"%s\",\"eigenes_wakeword\":true,\"skill_kopf\":true,\"termine\":%d,\"kal_stand\":%lld,\"firmware\":\"%s %s\"}",
           u->questions_today, g_cfg.tageslimit, u->cost_today, u->cost_month, g_cfg.budget_monat,
           battery_present() ? battery_percent() : -1, net_wifi_connected() ? "true" : "false",
           storage_ok() ? "true" : "false", storage_free_kb(),
@@ -450,6 +450,7 @@ static void cmd_commit(void)
         if (!ok) storage_remove(s_w_name);   // kein halbes Bild liegen lassen
         pics_reload();
     }
+    if (skills_valid_path(s_w_name)) skills_plan_reload();
     if (ok) reply("OK COMMIT %s %u", s_w_name, (unsigned)s_w_len);
     else reply("ERR COMMIT Speicher");
     write_abort();
@@ -460,6 +461,7 @@ static void cmd_delete(const char *name)
     if (strcmp(name, "wakeword.tflite") && strcmp(name, "wakeword.json") && !skills_valid_path(name) && !pics_valid_path(name)) { reply("ERR DELETE nicht erlaubt"); return; }
     storage_remove(name);
     if (pics_valid_path(name)) pics_reload();
+    if (skills_valid_path(name)) skills_plan_reload();
     reply("OK DELETE %s", name);
 }
 

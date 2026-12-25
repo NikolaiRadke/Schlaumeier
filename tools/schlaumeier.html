@@ -131,7 +131,7 @@
   .pic canvas { width: 100%; max-width: 140px; aspect-ratio: 1; border: 2px solid var(--line); border-radius: 12px; display: block; margin: 0 auto 4px; background: #fff; }
   .pic button { position: absolute; top: 6px; right: 6px; padding: 0; width: 28px; height: 28px; line-height: 1; background: #fff; }
   .mplist details { border-top: 1px solid var(--line); padding: 6px 0; }
-  .mplist summary { cursor: pointer; font-weight: 700; }
+  .mplist summary, #skillMore summary { cursor: pointer; font-weight: 700; }
   .mpfile { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 3px 0; }
   .mpfile span { flex: 1; overflow-wrap: anywhere; } .mpfile small { color: var(--muted); white-space: nowrap; }
   .mpfile button { padding: 0; width: 26px; height: 26px; line-height: 1; flex: none; }
@@ -466,6 +466,18 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
     <label for="skillBody">Anweisungen</label>
     <textarea id="skillBody" rows="9"></textarea>
     <div class="hint">Schreib die Anweisungen so, als würdest du sie einem Menschen erklären. Dateiname: nur a–z, 0–9, _ und -.</div>
+    <details id="skillMore" hidden>
+      <summary>Von selbst starten, Daten aus dem Internet</summary>
+      <label for="skillTime">Startet von selbst um</label>
+      <input type="text" id="skillTime" maxlength="95" placeholder="z. B. Mo-Fr 07:00, Sa 09:30">
+      <div class="hint">Leer lassen, wenn er nur auf Zuruf starten soll. Der Schlaumeier muss dann eingeschaltet sein. Jeder Start zählt als eine Frage.</div>
+      <label for="skillData">Daten von diesen Adressen</label>
+      <textarea id="skillData" rows="2" placeholder="https://…"></textarea>
+      <div class="hint">Eine Adresse pro Zeile, höchstens 3. Er liest dort nur. Die KI sieht die Daten, aber nicht die Adresse.</div>
+      <label for="skillFieldList">Nur diese Felder</label>
+      <input type="text" id="skillFieldList" maxlength="159" placeholder="z. B. teamName, points">
+      <div class="hint">Mit Komma getrennt. Leer lassen für alles. Mehr dazu steht in der <a href="https://github.com/NikolaiRadke/Schlaumeier/blob/main/doku/Skills.md" target="_blank" rel="noopener">Anleitung für Skills</a>.</div>
+    </details>
     <div class="actions">
       <button id="btnSkillSave">Speichern</button>
       <button class="ghost" id="btnSkillEx">Beispiel einfügen</button>
@@ -732,6 +744,19 @@ const I18N = {
   "z. B. gutenacht": ["e.g. bedtime", "p. ej. cuento", "p. ex. histoire", "ad es. buonanotte"],
   "z. B. Wenn jemand eine Geschichte zum Einschlafen hören will.": ["e.g. When someone wants a story to fall asleep to.", "p. ej. Cuando alguien quiere un cuento para dormirse.", "p. ex. Quand quelqu’un veut une histoire pour s’endormir.", "ad es. Quando qualcuno vuole una storia per addormentarsi."],
   "Schreib die Anweisungen so, als würdest du sie einem Menschen erklären. Dateiname: nur a–z, 0–9, _ und -.": ["Write the instructions as if you were explaining them to a person. File name: only a–z, 0–9, _ and -.", "Escribe las instrucciones como si se las explicaras a una persona. Nombre de archivo: solo a–z, 0–9, _ y -.", "Écris les instructions comme si tu les expliquais à une personne. Nom du fichier : seulement a–z, 0–9, _ et -.", "Scrivi le istruzioni come se le spiegassi a una persona. Nome del file: solo a–z, 0–9, _ e -."],
+  "Von selbst starten, Daten aus dem Internet": ["Start on its own, data from the internet", "Iniciarse sola, datos de internet", "Démarrer toute seule, données d’internet", "Avvio automatico, dati da internet"],
+  "Startet von selbst um": ["Starts on its own at", "Se inicia sola a las", "Démarre toute seule à", "Si avvia da sola alle"],
+  "z. B. Mo-Fr 07:00, Sa 09:30": ["e.g. Mon-Fri 07:00, Sat 09:30", "p. ej. Mon-Fri 07:00, Sat 09:30", "p. ex. Mon-Fri 07:00, Sat 09:30", "ad es. Mon-Fri 07:00, Sat 09:30"],
+  "Leer lassen, wenn er nur auf Zuruf starten soll. Der Schlaumeier muss dann eingeschaltet sein. Jeder Start zählt als eine Frage.": ["Leave empty if it should only start on request. Schlaumeier must be switched on at that time. Each start counts as one question.", "Déjalo vacío si solo debe iniciarse cuando se pida. Los días van en inglés (Mon, Tue, …). Schlaumeier tiene que estar encendido. Cada inicio cuenta como una pregunta.", "Laisse vide si elle ne doit démarrer que sur demande. Les jours s’écrivent en anglais (Mon, Tue, …). Schlaumeier doit être allumé. Chaque démarrage compte comme une question.", "Lascia vuoto se deve partire solo a richiesta. I giorni si scrivono in inglese (Mon, Tue, …). Schlaumeier deve essere acceso. Ogni avvio conta come una domanda."],
+  "Daten von diesen Adressen": ["Data from these addresses", "Datos de estas direcciones", "Données de ces adresses", "Dati da questi indirizzi"],
+  "Eine Adresse pro Zeile, höchstens 3. Er liest dort nur. Die KI sieht die Daten, aber nicht die Adresse.": ["One address per line, 3 at most. It only reads there. The AI sees the data but not the address.", "Una dirección por línea, como máximo 3. Allí solo lee. La IA ve los datos, pero no la dirección.", "Une adresse par ligne, 3 au plus. Il ne fait que lire. L’IA voit les données, mais pas l’adresse.", "Un indirizzo per riga, al massimo 3. Lì legge soltanto. L’IA vede i dati, ma non l’indirizzo."],
+  "Nur diese Felder": ["Only these fields", "Solo estos campos", "Seulement ces champs", "Solo questi campi"],
+  "z. B. teamName, points": ["e.g. teamName, points", "p. ej. teamName, points", "p. ex. teamName, points", "ad es. teamName, points"],
+  "Mit Komma getrennt. Leer lassen für alles. Mehr dazu steht in der": ["Separated by commas. Leave empty for everything. More about this in the", "Separados por comas. Déjalo vacío para todo. Más información en la", "Séparés par des virgules. Laisse vide pour tout. Plus d’infos dans le", "Separati da virgole. Lascia vuoto per tutto. Maggiori informazioni nella"],
+  "Anleitung für Skills": ["guide to skills (German)", "guía de habilidades (en alemán)", "guide des compétences (en allemand)", "guida alle abilità (in tedesco)"],
+  "Die Uhrzeit verstehe ich nicht. Schreib sie zum Beispiel so: Mo-Fr 07:00, Sa 09:30": ["I don’t understand the time. Write it like this, for example: Mon-Fri 07:00, Sat 09:30", "No entiendo la hora. Escríbela, por ejemplo, así: Mon-Fri 07:00, Sat 09:30", "Je ne comprends pas l’heure. Écris-la par exemple ainsi : Mon-Fri 07:00, Sat 09:30", "Non capisco l’orario. Scrivilo ad esempio così: Mon-Fri 07:00, Sat 09:30"],
+  "Höchstens 3 Adressen, jede beginnt mit https:// oder http:// und hat höchstens 299 Zeichen ohne Leerzeichen.": ["3 addresses at most, each starting with https:// or http:// and at most 299 characters long without spaces.", "Como máximo 3 direcciones; cada una empieza por https:// o http:// y tiene como máximo 299 caracteres sin espacios.", "3 adresses au plus, chacune commence par https:// ou http:// et compte au plus 299 caractères sans espaces.", "Al massimo 3 indirizzi; ognuno inizia con https:// o http:// e ha al massimo 299 caratteri senza spazi."],
+  "Dieser Skill braucht eine neuere Firmware: Uhrzeit und Daten kennt sie noch nicht.": ["This skill needs newer firmware: yours doesn’t know start times and data yet.", "Esta habilidad necesita un firmware más nuevo: el tuyo aún no conoce la hora ni los datos.", "Cette compétence a besoin d’un firmware plus récent : le tien ne connaît pas encore l’heure et les données.", "Questa abilità richiede un firmware più recente: il tuo non conosce ancora orario e dati."],
   "Fertige Skills (.txt) gibt es im": ["You can find ready-made skills (.txt) in the", "Encontrarás habilidades listas (.txt) en la", "Tu trouveras des compétences prêtes (.txt) dans le", "Trovi abilità già pronte (.txt) nella"],
   "Ordner skills auf GitHub": ["skills folder on GitHub", "carpeta skills en GitHub", "dossier skills sur GitHub", "cartella skills su GitHub"],
   ". Eine Datei öffnet sich zum Anpassen, mehrere werden gleich gespeichert.": [". One file opens for editing, several are saved right away.", ". Un archivo se abre para editarlo, varios se guardan directamente.", ". Un seul fichier s’ouvre pour être modifié, plusieurs sont enregistrés aussitôt.", ". Un solo file si apre per modificarlo, più file vengono salvati subito."],
@@ -1418,7 +1443,7 @@ function updateDirty() {
     $(btn).classList.toggle("dirty", d);
   }
   const sd = !!port && skillDirty();
-  for (const id of ["skillName", "skillId", "skillWhen", "skillBody"]) $(id).classList.toggle("changed", sd);
+  for (const id of ["skillName", "skillId", "skillWhen", "skillTime", "skillData", "skillFieldList", "skillBody"]) $(id).classList.toggle("changed", sd);
   $("btnSkillSave").classList.toggle("dirty", sd);
   $("dirtyBadge").style.display = isDirty() ? "inline-block" : "none";
   // Punkt am Reiter, wenn darin etwas geaendert ist
@@ -1637,6 +1662,7 @@ let lastStatus = null;
 async function loadStatus() {
   const l = (await cmd("STATUS", l => l.startsWith("STATUS ") || l.startsWith("ERR"))).pop();
   lastStatus = JSON.parse(l.slice(7));
+  skillHead = !!lastStatus.skill_kopf;
   renderStatus();
 }
 function renderStatus() {
@@ -1700,7 +1726,7 @@ const SKILL_EXAMPLE = {
 let skillIds = [], skillCur = null, skillBase = "";   // skillCur: geladene id oder null (neu)
 const SKILL_ID_RE = /^[a-z0-9_-]{1,24}$/;
 function parseSkill(txt) {
-  const f = { name: "", when: "", body: "" };
+  const f = { name: "", when: "", time: "", data: "", fields: "", body: "" };
   const lines = txt.replace(/^\uFEFF/, "").replace(/\r/g, "").split("\n");
   let i = 0;
   for (; i < lines.length; i++) {
@@ -1709,17 +1735,51 @@ function parseSkill(txt) {
     let m;
     if ((m = l.match(/^name:\s*(.*)$/i))) f.name = m[1];
     else if ((m = l.match(/^(wann|when):\s*(.*)$/i))) f.when = m[2];
+    else if ((m = l.match(/^(zeit|time):\s*(.*)$/i))) f.time = m[2];
+    else if ((m = l.match(/^(felder|fields):\s*(.*)$/i))) f.fields = m[2];
+    else if ((m = l.match(/^(daten|data):\s*(.*)$/i))) f.data += (f.data && m[2] ? "\n" : "") + m[2];
+    else if (/^#websuche$/i.test(l)) break;
     else if (l === "" || l.startsWith("#")) continue;
     else break;
   }
   f.body = lines.slice(i).join("\n").trim();
   return f;
 }
-const skillFields = () => ({ id: $("skillId").value.trim(), name: $("skillName").value.trim(), when: $("skillWhen").value.trim(), body: $("skillBody").value.trim() });
-const buildSkill = f => `Name: ${f.name}\nWann: ${f.when}\n---\n${f.body}\n`;
+const skillFields = () => ({ id: $("skillId").value.trim(), name: $("skillName").value.trim(), when: $("skillWhen").value.trim(),
+  time: $("skillTime").value.trim(), data: dataLines($("skillData").value).join("\n"), fields: $("skillFieldList").value.trim(), body: $("skillBody").value.trim() });
+const dataLines = s => (s || "").split("\n").map(l => l.trim()).filter(Boolean);
+const buildSkill = f => `Name: ${f.name}\nWann: ${f.when}\n` + (f.time ? `Zeit: ${f.time}\n` : "") +
+  dataLines(f.data).map(u => `Daten: ${u}\n`).join("") + (f.fields ? `Felder: ${f.fields}\n` : "") + `---\n${f.body}\n`;
+let skillHead = false;     // kennt die Firmware "Zeit:", "Daten:" und "Felder:"?
+// Wie plan_parse() in main/plan.c
+function planOk(txt) {
+  const DAYS = ["sonntags", "montags", "dienstags", "mittwochs", "donnerstags", "freitags", "samstags",
+                "sundays", "mondays", "tuesdays", "wednesdays", "thursdays", "fridays", "saturdays"];
+  const isDay = w => w.length >= 2 && DAYS.some(d => d.startsWith(w));
+  let slots = 0, open = false;
+  for (const w of txt.toLowerCase().replace(/–/g, "-").replace(/\s*-\s*/g, "-").split(/[\s,;]+/).filter(Boolean)) {
+    const m = w.match(/^(\d+)(?:[:.](\d\d))?$/);
+    if (m) { if (+m[1] > 23 || +(m[2] || 0) > 59) return false; slots++; open = false; continue; }
+    if (["uhr", "und", "um", "and", "at"].includes(w)) continue;
+    const days = w.split("-");
+    if (!["täglich", "taeglich", "daily", "everyday", "werktags", "wochentags", "weekdays", "wochenende", "wochenends", "weekend", "weekends"].includes(w)
+        && !(days.length <= 2 && days.every(isDay))) return false;
+    open = true;
+  }
+  return slots > 0 && slots <= 6 && !open;
+}
+// Was an den Kopfzeilen nicht stimmt, sonst ""
+function skillHeadError(f) {
+  const urls = dataLines(f.data);
+  if ((f.time || urls.length) && !skillHead) return t("Dieser Skill braucht eine neuere Firmware: Uhrzeit und Daten kennt sie noch nicht.");
+  if (f.time && !planOk(f.time)) return t("Die Uhrzeit verstehe ich nicht. Schreib sie zum Beispiel so: Mo-Fr 07:00, Sa 09:30");
+  if (urls.length > 3 || urls.some(u => !/^https?:\/\/\S+$/i.test(u) || enc.encode(u).length > 299))
+    return t("Höchstens 3 Adressen, jede beginnt mit https:// oder http:// und hat höchstens 299 Zeichen ohne Leerzeichen.");
+  return "";
+}
 function skillDirty() {
   const f = skillFields();
-  if (skillCur === null) return !!(f.name || f.when || f.body);
+  if (skillCur === null) return !!(f.name || f.when || f.time || f.data || f.fields || f.body);
   return buildSkill(f) !== skillBase;
 }
 const slug = s => s.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
@@ -1727,6 +1787,10 @@ const slug = s => s.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").repl
 function skillFill(f, id, editableId) {
   $("skillId").value = id; $("skillId").readOnly = !editableId;
   $("skillName").value = f.name; $("skillWhen").value = f.when; $("skillBody").value = f.body;
+  $("skillTime").value = f.time || ""; $("skillData").value = f.data || ""; $("skillFieldList").value = f.fields || "";
+  const extra = !!(f.time || f.data || f.fields);
+  $("skillMore").hidden = !skillHead && !extra;
+  $("skillMore").open = extra;
 }
 function skillSelect() {
   const sel = $("skillSel");
@@ -1778,6 +1842,8 @@ async function readSkillFile(file) {
   if (!f.name) f.name = base;
   if (!id || !f.body || f.body.includes("\0") || f.body.includes("\uFFFD")) throw new Error(t("Das ist keine Skill-Datei."));
   if (textBytes(buildSkill(f)).length > SKILL_BYTES) throw new Error(t("Die Datei ist zu groß, höchstens 8 KB."));
+  const bad = skillHeadError(f);
+  if (bad) throw new Error(bad);
   return { id, f };
 }
 async function uploadSkills(files) {
@@ -1826,6 +1892,8 @@ $("btnSkillSave").onclick = async () => {
   const f = skillFields();
   if (!SKILL_ID_RE.test(f.id)) { msg("skillMsg", t("Dateiname: nur a–z, 0–9, _ und -, höchstens 24 Zeichen."), false); return; }
   if (!f.name || !f.body) { msg("skillMsg", t("Name und Anweisungen dürfen nicht leer sein."), false); return; }
+  const bad = skillHeadError(f);
+  if (bad) { msg("skillMsg", bad, false); return; }
   if (skillCur === null && skillIds.includes(f.id)) { msg("skillMsg", t("Es gibt schon einen Skill mit diesem Dateinamen."), false); return; }
   try {
     await writeFile(`skills/${f.id}.txt`, textBytes(buildSkill(f)));

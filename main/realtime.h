@@ -16,6 +16,8 @@ typedef void (*rt_state_cb_t)(rt_state_t s, const char *info);
 
 void rt_init(rt_state_cb_t cb);
 bool rt_start(void);         // nach dem Wake Word
+// Ein Skill meldet sich von selbst: gleich mit ihm anfangen, ohne auf eine Frage zu warten
+bool rt_start_skill(const char *id, const char *name);
 void rt_warm(void);          // eigener Anbieter im Heimnetz: Modell schon einmal laden lassen
 void rt_stop(void);          // Sitzung beenden
 // true, wenn die letzte Sitzung per Taste oder Verabschiedung beendet wurde

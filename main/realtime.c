@@ -36,6 +36,7 @@
 #include "realtime.h"
 #include "lang.h"
 #include "chain.h"
+#include "skills.h"
 
 static const char *TAG = "realtime";
 
@@ -77,6 +78,7 @@ typedef struct {
     char *result;
     bool end, widget;
 } tool_job_t;
+static char s_skill[SKILL_ID_MAX + 1], s_skill_name[64];   // faengt von selbst mit diesem Skill an, leer = wartet auf eine Frage
 static bool s_end_after_response;            // z. B. nach "ruhe" oder Tageslimit
 static bool s_widget_this_turn;
 static bool s_audio_started;
@@ -818,6 +820,8 @@ static void gm_usage(const cJSON *u)
     }
 }
 
+static void begin_skill(void);
+
 static void gm_handle(const char *txt)
 {
     cJSON *ev = cJSON_Parse(txt);
@@ -829,6 +833,7 @@ static void gm_handle(const char *txt)
     if (cJSON_GetObjectItemCaseSensitive(ev, "setupComplete")) {
         ESP_LOGI(TAG, "Gemini bereit");
         s_ready = true;
+        if (s_skill[0]) begin_skill();
     }
     if (sc) {
         const cJSON *it = cJSON_GetObjectItemCaseSensitive(sc, "inputTranscription");
@@ -922,6 +927,41 @@ static void gm_tool_done(tool_job_t *j)
     if (s_tools_running > 0) s_tools_running--;
 }
 
+// Statt einer Frage: das Modell soll mit dem Skill anfangen
+static void begin_skill(void)
+{
+    char txt[400], said[80];
+    snprintf(txt, sizeof(txt), M(
+        "Es ist Zeit für den Skill \"%s\". Rufe jetzt sofort skill mit dem Namen %s auf, ohne vorher etwas zu sagen, und folge dann seinen Anweisungen. "
+        "Du meldest dich von selbst, niemand hat gefragt.",
+        "It is time for the skill \"%s\". Call skill with the name %s right now without saying anything first, then follow its instructions. "
+        "You are speaking up on your own, nobody asked."), s_skill_name, s_skill);
+    snprintf(said, sizeof(said), "Skill %s", s_skill_name);
+    memory_add('U', said);
+    s_heard_speech = true;
+    cJSON *o = cJSON_CreateObject();
+    if (s_gemini) {
+        cJSON_AddStringToObject(cJSON_AddObjectToObject(o, "realtimeInput"), "text", txt);
+        ws_send_json(o);
+        s_gm_last_in = esp_timer_get_time();       // gezaehlt wird, sobald Gemini antwortet
+    } else {
+        cJSON_AddStringToObject(o, "type", "conversation.item.create");
+        cJSON *item = cJSON_AddObjectToObject(o, "item");
+        cJSON_AddStringToObject(item, "type", "message");
+        cJSON_AddStringToObject(item, "role", "user");
+        cJSON *part = cJSON_CreateObject();
+        cJSON_AddStringToObject(part, "type", "input_text");
+        cJSON_AddStringToObject(part, "text", txt);
+        cJSON_AddItemToArray(cJSON_AddArrayToObject(item, "content"), part);
+        ws_send_event(o);
+        usage_count_question();
+        if (usage_limit_reached()) s_end_after_response = true;
+        send_response_create();
+    }
+    cJSON_Delete(o);
+    set_state(RT_THINKING, NULL);
+}
+
 static void close_ws(void)
 {
     wake_set_streaming(false);
@@ -947,6 +987,7 @@ static void worker(void *arg)
                     } else {
                         send_session_update();
                         s_ready = true;
+                        if (s_skill[0]) begin_skill();
                     }
                     break;
                 case MSG_WS_TEXT:
@@ -996,7 +1037,7 @@ static void worker(void *arg)
         if (s_ready && s_gemini) {
             // Gemini erkennt das Ende der Frage selbst und braucht dafuer die Stille
             // danach: hochladen, bis die Antwort beginnt
-            if (s_gm_turn || s_end_after_response || s_state == RT_SPEAKING || audio_is_playing()) xStreamBufferReset(s_up);
+            if (s_gm_turn || (s_skill[0] && !s_answered) || s_end_after_response || s_state == RT_SPEAKING || audio_is_playing()) xStreamBufferReset(s_up);
             else gm_upload_audio();
         } else if (s_ready) {
             bool responding = (s_state == RT_THINKING || s_state == RT_SPEAKING || s_awaiting_tr);
@@ -1072,10 +1113,12 @@ void rt_init(rt_state_cb_t cb)
     xTaskCreatePinnedToCore(tool_task, "rt_tools", 8192, NULL, 4, NULL, tskNO_AFFINITY);
 }
 
-bool rt_start(void)
+static bool start(const char *skill, const char *name)
 {
-    if (s_chain) return chain_start();
+    if (s_chain) return chain_start(skill, name);
     if (s_active) return true;
+    snprintf(s_skill, sizeof(s_skill), "%s", skill ? skill : "");
+    snprintf(s_skill_name, sizeof(s_skill_name), "%s", name ? name : "");
     char uri[256], headers[300], model[MODEL_NAME_LEN];
     s_gemini = config_provider() == PROV_GEMINI;
     if (s_gemini) {
@@ -1146,6 +1189,9 @@ bool rt_start(void)
     }
     return true;
 }
+
+bool rt_start(void) { return start(NULL, NULL); }
+bool rt_start_skill(const char *id, const char *name) { return start(id, name); }
 
 void rt_warm(void) { if (s_chain) chain_warm(); }
 

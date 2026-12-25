@@ -79,6 +79,25 @@ static void gallery_step(void)
     else gallery_set(true);
 }
 
+// Ein Skill mit "Zeit:" ist dran. Laeuft gerade etwas anderes, versucht es der naechste Tick
+static void start_planned(time_t now)
+{
+    char id[SKILL_ID_MAX + 1], name[64];
+    if (!skills_due(now, id, name)) return;
+    if (rt_active() || mp3_active() || console_uploading() || tools_quiet_active() || tools_alarm_active() || !net_wifi_connected()) return;
+    skills_due_done(id);
+    if (usage_limit_reached()) { ESP_LOGW(TAG, "Skill %s faellt aus: Tageslimit oder Budget erreicht", id); return; }
+    ESP_LOGI(TAG, "Skill %s startet von selbst", id);
+    browse_end();
+    gallery_set(false);
+    ui_widget_release();
+    audio_tone(TONE_WAKE);
+    ui_face(FACE_THINKING, name);
+    models_pause();
+    cal_pause();
+    if (!rt_start_skill(id, name)) ESP_LOGW(TAG, "keine Verbindung fuer Skill %s", id);
+}
+
 static void start_session(void)
 {
     if (rt_active()) return;
@@ -351,6 +370,7 @@ void app_main(void)
     ESP_LOGI(TAG, "Start: Einstellungen");
     bool cfg_ok = config_load();
     skills_init();     // beim ersten Start Beispielskill anlegen
+    skills_plan_reload();
     pics_reload();     // Namen der eigenen Bilder
     mp3_init();        // MP3s auf der SD-Karte, falls eine steckt
     models_init();     // Namen und Preise der KI-Modelle
@@ -543,6 +563,8 @@ void app_main(void)
             last_tick = now;
             bool session = rt_active();
             tools_tick(session);
+            start_planned(now);
+            session = rt_active();
             cal_tick(now, session || mp3_playing() || models_busy());    // Kalender im Hintergrund laden
             models_tick(now, session || mp3_playing() || cal_busy());    // Modell-Liste, einmal am Tag
             if (s_gallery_next && (tools_alarm_active() || now >= s_hold_until)) gallery_set(false);

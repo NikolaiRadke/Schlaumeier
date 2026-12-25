@@ -827,7 +827,7 @@ char *tools_execute(const char *name, const char *args_json, bool *end_session, 
         out = t_erinnere(a);
     } else if (!strcmp(name, "skill")) {
         char *order = skills_search_order(str(a, "name"));
-        out = order ? t_skill_search(order, widget) : skills_load(str(a, "name"));
+        out = order ? t_skill_search(order, widget) : skills_load(str(a, "name"), str(a, "wert"));
         free(order);
     } else if (!strcmp(name, "termine")) {
         out = cal_tool_run(a, widget);

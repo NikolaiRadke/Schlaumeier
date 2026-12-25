@@ -412,7 +412,7 @@ static void start_skill(cJSON *msgs, const char *id, bool *end_session)
 }
 
 // Liefert den Antworttext (oder NULL); fuehrt Werkzeuge aus. Die Frage steht schon im Verlauf.
-static char *chat(const char *question, bool *end_session)
+static char *chat(const char *question, const char *skill, bool *end_session)
 {
     char model[80], *answer = NULL, url[256];
     step_model(OWN_CHAT, model);
@@ -421,8 +421,9 @@ static char *chat(const char *question, bool *end_session)
     if (s_own) {
         char id[SKILL_ID_MAX + 1];
         cJSON_AddItemToArray(msgs, own_question());
-        if (skills_called(question, id)) start_skill(msgs, id, end_session);
+        if (!skill && skills_called(question, id)) start_skill(msgs, id, end_session);
     }
+    if (skill) start_skill(msgs, skill, end_session);
     int failed = 0;
     for (int round = 0; round < 5 && !s_stop; round++) {
         int status;
@@ -811,6 +812,44 @@ static listen_t listen_for(int timeout_ms, bool followup)
 }
 
 // ---- Ablauf einer Sitzung --------------------------------------------------------
+static char s_skill[SKILL_ID_MAX + 1], s_skill_name[64];   // faengt von selbst mit diesem Skill an
+
+// Zuhoeren und abschreiben. NULL = Gespraech zu Ende (nichts gehoert, Kurzbefehl, Verabschiedung)
+static char *ask(bool answered)
+{
+    listen_t l = listen_for(answered ? FOLLOWUP_MS : FIRST_SPEECH_MS, answered);
+    if (l != L_SPOKE) {
+        if (l == L_TIMEOUT) audio_tone(TONE_CLOSE);   // nichts gehoert, ab jetzt wieder das Wake Word
+        return NULL;
+    }
+    set_state(RT_THINKING, NULL);
+    char *q = transcribe();
+    if (s_stop) { free(q); return NULL; }
+    shortcut_t sc = shortcut_match(q);
+    if (sc) {                         // "Einkaufsliste": gleich anzeigen, ohne Antwort
+        ESP_LOGI(TAG, "Kurzbefehl: %s", q);
+        shortcut_set(sc);
+        s_user_end = true;
+        free(q);
+        return NULL;
+    }
+    int v = rt_judge_transcript(q);
+    if (v == 2) {                     // Verabschiedung
+        ESP_LOGI(TAG, "Verabschiedung: %s", q);
+        audio_tone(TONE_BYE);
+        s_user_end = true;
+        free(q);
+        return NULL;
+    }
+    if (v == 1) {                     // Geraeusch, Fuellwort
+        ESP_LOGI(TAG, "keine Frage erkannt: %s", q ? q : "(nichts)");
+        audio_tone(TONE_CLOSE);
+        free(q);
+        return NULL;
+    }
+    return q;
+}
+
 static void session(void)
 {
     bool answered = false, end_after = false;
@@ -818,39 +857,16 @@ static void session(void)
     tools_session_begin();
     shortcut_set(SC_NONE);
     wake_set_streaming(true);
-    set_state(RT_LISTENING, LISTEN_TXT);
-    warm_up();
+    bool planned = s_skill[0];                    // mit dem Skill anfangen, ohne zuzuhoeren
+    set_state(planned ? RT_THINKING : RT_LISTENING, planned ? NULL : LISTEN_TXT);
+    if (!planned) warm_up();
     while (!s_stop && esp_timer_get_time() - t_start < 180000000LL) {
-        listen_t l = listen_for(answered ? FOLLOWUP_MS : FIRST_SPEECH_MS, answered);
-        if (l != L_SPOKE) {
-            if (l == L_TIMEOUT) audio_tone(TONE_CLOSE);   // nichts gehoert, ab jetzt wieder das Wake Word
-            break;
-        }
-        set_state(RT_THINKING, NULL);
-        char *q = transcribe();
-        if (s_stop) { free(q); break; }
-        shortcut_t sc = shortcut_match(q);
-        if (sc) {                         // "Einkaufsliste": gleich anzeigen, ohne Antwort
-            ESP_LOGI(TAG, "Kurzbefehl: %s", q);
-            shortcut_set(sc);
-            s_user_end = true;
-            free(q);
-            break;
-        }
-        int v = rt_judge_transcript(q);
-        if (v == 2) {                     // Verabschiedung
-            ESP_LOGI(TAG, "Verabschiedung: %s", q);
-            audio_tone(TONE_BYE);
-            s_user_end = true;
-            free(q);
-            break;
-        }
-        if (v == 1) {                     // Geraeusch, Fuellwort
-            ESP_LOGI(TAG, "keine Frage erkannt: %s", q ? q : "(nichts)");
-            audio_tone(TONE_CLOSE);
-            free(q);
-            break;
-        }
+        char *q;
+        if (planned && !answered) {
+            q = calloc(1, 80);
+            if (!q) break;
+            snprintf(q, 80, "Skill %s", s_skill_name);
+        } else if (!(q = ask(answered))) break;
         ESP_LOGI(TAG, "Du: %s", q);
         memory_add('U', q);
         usage_count_question();
@@ -859,7 +875,7 @@ static void session(void)
         s_widget = false;
         s_last_answer[0] = 0;
         bool end = false;
-        char *a = chat(q, &end);
+        char *a = chat(q, planned && !answered ? s_skill : NULL, &end);
         if (a) s_last_chat = esp_timer_get_time();
         free(q);
         if (end) end_after = true;
@@ -916,10 +932,12 @@ void chain_init(rt_state_cb_t cb)
     xTaskCreatePinnedToCore(chain_task, "kette", 12288, NULL, 5, &s_task, tskNO_AFFINITY);
 }
 
-bool chain_start(void)
+bool chain_start(const char *skill, const char *name)
 {
     if (s_active) return true;
     if (!s_rec || !s_up) return false;
+    snprintf(s_skill, sizeof(s_skill), "%s", skill ? skill : "");
+    snprintf(s_skill_name, sizeof(s_skill_name), "%s", name ? name : "");
     s_stop = false;
     s_user_end = false;
     s_widget = false;
