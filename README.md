@@ -56,7 +56,6 @@ Display, conversation, setup page and [manual](#more-guides) are available in Ge
 
 - **Waveshare ESP32-S3-ePaper-1.54 V2** (ESP32-S3-PICO-1-N8R8, 8 MB flash, 8 MB PSRAM). The V1 with 4 MB flash
   does not work.
-- A small **speaker** for the MX1.25 connector
 - Optional: a **LiPo battery**. The charge level is shown at the top right.
 - Optional: a **microSD card** for [MP3s](#stories-and-music), formatted as FAT32. Everything else works without it.
 

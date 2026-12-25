@@ -39,7 +39,6 @@ Bilder findest du in der [englischen Fassung](README.md#what-it-looks-like) und 
 
 - **Waveshare ESP32-S3-ePaper-1.54 V2** (ESP32-S3-PICO-1-N8R8, 8 MB Flash, 8 MB PSRAM). Die V1 mit 4 MB Flash geht
   nicht.
-- Einen kleinen **Lautsprecher** für den MX1.25-Anschluss
 - Wenn du magst: einen **LiPo-Akku**. Der Ladestand steht oben rechts.
 - Einen **API-Key** von OpenAI (Standard, am besten getestet), Google Gemini oder Mistral. Setz dort am besten ein
   Ausgabenlimit. Beim kostenlosen Gemini-Key darf Google deine Daten zum Training nutzen. Mit Mistral dauern die
