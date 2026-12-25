@@ -56,8 +56,17 @@ Du musst nichts installieren, ein Browser reicht:
 3. Mach beim [Einrichten](#einrichten) mit Schritt 3 weiter.
 
 Steht das Board nicht in der Liste, schalte es aus, zieh das USB-Kabel ab, halte die obere Taste gedrückt und steck das
-Kabel wieder ein. Gibt es später eine neuere Version, sagt es dir die Seite beim Verbinden, und du spielst sie mit einem Klick auf. Deine Einstellungen
-bleiben erhalten.
+Kabel wieder ein.
+
+### Updates
+
+Der Schlaumeier schaut einmal am Tag nach, ob es eine neuere Version gibt. Dann sagt er es dir einmal und zeigt links oben auf dem
+Startbildschirm einen kleinen Pfeil. Tipp auf die obere Taste, um das Update zu öffnen, und halte sie gedrückt, um es zu
+installieren. Oder sag einfach „Update“. Das kann ein paar Minuten dauern, deine Einstellungen bleiben erhalten. Startet die neue
+Version nicht, kommt die alte von selbst zurück. Ohne dich installiert er nichts.
+
+Das geht mit jeder Firmware nach 0.9.7. Die erste davon spielst du noch per USB auf: Die Einrichtungsseite sagt dir beim
+Verbinden, wenn es eine neue Version gibt.
 
 Er hört auf seinen Namen, „Schlaumeier“. Auf der Einrichtungsseite kannst du auch „Hallo ESP“, „Hi ESP“ oder ein eigenes
 Wake Word einstellen.
@@ -162,6 +171,7 @@ Geschichte.
   [Italiano](doku/Schlaumeier-Manuale-IT.pdf)
 - [Skills](doku/Skills.md): Neues beibringen, mit [fertigen Skills](skills) in fünf Sprachen
 - [KI-Modelle](doku/Modelle.md): wie er mitkommt, wenn ein Anbieter ein Modell ersetzt
+- [Anbieter-Datei](doku/Anbieter.md): was hilft, wenn ein Anbieter seine Schnittstelle ändert
 - [Kalender](doku/Kalender.md): woher du die iCal-Adresse bekommst
 - [Bilder](doku/Bilder.md): eigene Bilder und Bilderrahmen
 
@@ -176,7 +186,8 @@ Tag macht er Feierabend; das Limit änderst du auf der Einrichtungsseite. Die An
 
 - Das Wake Word erkennt der Chip selbst. Ton geht erst nach dem Wake Word oder einem Tastendruck raus.
 - Danach geht deine Stimme an den gewählten KI-Anbieter, zusammen mit den letzten Wortwechseln und deinen Notizen.
-- Einmal am Tag holt er sich die [Modell-Liste](doku/Modelle.md) von GitHub, ohne etwas über dich mitzuschicken.
+- Einmal am Tag holt er sich die [Modell-Liste](doku/Modelle.md) und die [Anbieter-Datei](doku/Anbieter.md) von GitHub und
+  schaut nach einer neuen Version, ohne etwas über dich mitzuschicken.
 - Wetter und Ortssuche kommen von Open-Meteo, Fahrpläne von Transitous, Bilder aus der Wikipedia.
 - Die Heimatadresse ist freiwillig und bleibt auf dem Gerät. Fragst du nach einer Verbindung, gehen ihre Koordinaten
   und dein Ziel an Transitous.

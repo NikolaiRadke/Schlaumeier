@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "stand": "2026-12-25",
+  "schnittstellen": {
+    "openai_sprache": [
+      {
+        "pfad": "/v1/realtime?model={modell}",
+        "ton": {"type": "input_audio_buffer.append", "audio": "{ton}"}
+      }
+    ],
+    "openai_suche": [
+      {"pfad": "/v1/responses"}
+    ],
+    "gemini_sprache": [
+      {
+        "pfad": "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+        "ton": {"realtimeInput": {"audio": {"mimeType": "audio/pcm;rate=16000", "data": "{ton}"}}}
+      }
+    ],
+    "mistral_text": [
+      {"pfad": "/v1/chat/completions"}
+    ],
+    "mistral_abschrift": [
+      {"pfad": "/v1/audio/transcriptions"}
+    ],
+    "mistral_stimme": [
+      {"pfad": "/v1/audio/speech"}
+    ],
+    "mistral_suche": [
+      {"pfad": "/v1/conversations"}
+    ]
+  }
+}

@@ -1,6 +1,11 @@
+# Zwei Plaetze fuer die Firmware: ein Update ueber WLAN kommt in den freien (main/update.h).
+# nvs und daten (Einstellungen, Notizen, Bilder) nie verschieben, sonst sind sie nach dem Flashen weg.
+# Bei jeder Aenderung UPDATE_LAYOUT in main/update.h und "ota" in tools/release.sh hochzaehlen.
 # Name,   Type, SubType, Offset,   Size
 nvs,      data, nvs,     0x9000,   0x6000
 phy_init, data, phy,     0xf000,   0x1000
-factory,  app,  factory, 0x10000,  0x400000
-model,    data, spiffs,  ,         0x200000
+ota_0,    app,  ota_0,   0x10000,  0x290000
+ota_1,    app,  ota_1,   0x2A0000, 0x290000
+otadata,  data, ota,     0x530000, 0x2000
+model,    data, spiffs,  0x532000, 0xDE000
 daten,    data, littlefs, 0x610000, 0x1F0000

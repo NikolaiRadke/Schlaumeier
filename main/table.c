@@ -56,7 +56,8 @@ static void clean_row(char *line, char *out, int cap)
     }
     while (n && cells[n - 1] == ' ') n--;
     cells[n] = 0;
-    snprintf(out, cap, "%s%s", mark ? ">" : "", cells);
+    strlcpy(out, mark ? ">" : "", cap);
+    strlcat(out, cells, cap);
 }
 
 static bool numbered(const char *row)

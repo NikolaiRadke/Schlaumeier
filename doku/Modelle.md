@@ -15,7 +15,7 @@ Die GitHub-Action [`Modelle`](../.github/workflows/modelle.yml) prüft die Liste
 - Ist etwas unklar, ändert sie an dieser Stelle nichts und schlägt fehl. GitHub schickt dann eine Mail, und ein Mensch entscheidet.
 - Mindestens alle 30 Tage erneuert sie das Datum. Ohne Commits würde GitHub die Action nach 60 Tagen abschalten.
 
-Die Action probiert ein neues Modell nicht aus. Ändert ein Anbieter die Schnittstelle selbst, braucht es weiterhin eine neue Firmware.
+Die Action probiert ein neues Modell nicht aus. Ändert ein Anbieter die Schnittstelle selbst, hilft oft die [Anbieter-Datei](Anbieter.md), sonst neue Firmware.
 
 ## Von Hand ändern
 

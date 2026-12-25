@@ -75,6 +75,12 @@ static const entry_t CMDS[] = {
         "estado info información",
         "statut état info infos informations",
         "stato info informazioni" } },
+    { SC_UPDATE, {
+        "update updates softwareupdate firmwareupdate aktualisierung aktualisieren",
+        "update updates softwareupdate firmwareupdate",
+        "actualización actualizar actualizaciones update",
+        "miseàjour misesàjour update",
+        "aggiornamento aggiornamenti aggiorna update" } },
 };
 // Duerfen drumherum stehen, ohne dass es eine Frage wird
 static const char *const EXTRA[LANG_COUNT] = {
@@ -107,11 +113,11 @@ shortcut_t shortcut_match(const char *t)
 
 // Richtig geschrieben, durch Komma getrennt
 static const char *const HINTS[LANG_COUNT] = {
-    "Skills,Skill,Status,Info,Bildergalerie,Abfahrten,Einkaufsliste,To-do-Liste,Termine,Wetter",
-    "Skills,Skill,Status,Info,Gallery,Departures,Shopping list,To-do list,Calendar,Weather",
-    "Skills,Skill,Estado,Info,Galería,Salidas,Lista de la compra,Tareas,Citas,Tiempo",
-    "Skills,Skill,Statut,Info,Galerie,Départs,Liste de courses,Tâches,Agenda,Météo",
-    "Skills,Skill,Stato,Info,Galleria,Partenze,Lista della spesa,Attività,Appuntamenti,Meteo" };
+    "Skills,Skill,Status,Info,Bildergalerie,Abfahrten,Einkaufsliste,To-do-Liste,Termine,Wetter,Update",
+    "Skills,Skill,Status,Info,Gallery,Departures,Shopping list,To-do list,Calendar,Weather,Update",
+    "Skills,Skill,Estado,Info,Galería,Salidas,Lista de la compra,Tareas,Citas,Tiempo,Actualización",
+    "Skills,Skill,Statut,Info,Galerie,Départs,Liste de courses,Tâches,Agenda,Météo,Mise à jour",
+    "Skills,Skill,Stato,Info,Galleria,Partenze,Lista della spesa,Attività,Appuntamenti,Meteo,Aggiornamento" };
 
 static volatile shortcut_t s_next;
 void shortcut_set(shortcut_t s) { s_next = s; }
@@ -131,7 +137,9 @@ shortcut_t shortcut_take(void) { shortcut_t s = s_next; s_next = SC_NONE; return
 #include "skills.h"
 #include "storage.h"
 #include "tools.h"
+#include "models.h"
 #include "ui.h"
+#include "update.h"
 #include "usage.h"
 
 int shortcut_hints(char out[][64], int max)
@@ -218,6 +226,16 @@ int shortcut_run(shortcut_t s)
             return 60;
         }
         case SC_STATUS: status(); return 60;
+        case SC_UPDATE: {
+            char v[16], msg[200];
+            if (update_available(v, sizeof(v))) { ui_update_offer(v); return 60; }
+            snprintf(msg, sizeof(msg), T("Ich habe Version %s und kenne keine neuere. Ich schaue jetzt noch einmal nach.", "I’m on version %s and don’t know of a newer one. I’ll check again now.",
+                "Tengo la versión %s y no conozco ninguna más nueva. Voy a mirar otra vez.", "J’ai la version %s et n’en connais pas de plus récente. Je vérifie encore une fois.",
+                "Ho la versione %s e non ne conosco una più recente. Controllo di nuovo."), esp_app_get_description()->version);
+            ui_show_text(T("Update", "Update", "Actualización", "Mise à jour", "Aggiornamento"), msg);
+            models_refresh();
+            return 30;
+        }
         default: return 0;
     }
     free(res);

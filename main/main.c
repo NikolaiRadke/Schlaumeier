@@ -7,6 +7,7 @@
 #include "freertos/task.h"
 #include "freertos/queue.h"
 #include "nvs_flash.h"
+#include "esp_app_desc.h"
 #include "esp_log.h"
 #include "driver/gpio.h"
 #include "esp_sleep.h"
@@ -22,6 +23,7 @@
 #include "skills.h"
 #include "cal.h"
 #include "models.h"
+#include "update.h"
 #include "pics.h"
 #include "net.h"
 #include "audio.h"
@@ -226,6 +228,7 @@ static i2c_master_bus_handle_t i2c_init(void)
 static void power_off(void)
 {
     ESP_LOGI(TAG, "Ausschalten");
+    update_keep();         // sonst haelt der Bootloader das fuer einen Absturz
     if (rt_active()) rt_stop();
     console_upload_abort();
     mp3_stop();            // merkt sich die Stelle
@@ -280,8 +283,35 @@ static int reset_combo(void)
     return shown ? 2 : 1;
 }
 
+// Neue Firmware installieren. Kehrt nur zurueck, wenn es nicht geklappt hat.
+static void run_update(void)
+{
+    const char *why;
+    if (battery_present() && battery_percent() < 25)
+        why = T("Der Akku ist zu leer. Steck mich an und versuch es später noch einmal.", "My battery is too low. Plug me in and try again later.", "Tengo poca batería. Enchúfame e inténtalo más tarde.", "Ma batterie est trop faible. Branche-moi et réessaie plus tard.", "Ho poca batteria. Collegami e riprova più tardi.");
+    else if (tools_timer_left() > 0)
+        why = T("Gerade läuft ein Timer. Versuch es danach noch einmal.", "A timer is running. Try again afterwards.", "Hay un temporizador en marcha. Inténtalo después.", "Un minuteur est en cours. Réessaie après.", "C’è un timer attivo. Riprova dopo.");
+    else if (!net_wifi_connected())
+        why = T("Kein WLAN. Ich versuche es weiter.", "No Wi-Fi. I’ll keep trying.", "Sin wifi. Sigo intentándolo.", "Pas de Wi-Fi. Je réessaie.", "Niente Wi-Fi. Continuo a provare.");
+    else {
+        audio_tone(TONE_DONE);
+        mp3_stop();
+        models_pause();
+        cal_pause();
+        usage_save();
+        ui_history_flush();
+        wake_pause(true);      // das Schreiben in den Flash haelt alles andere immer wieder an
+        why = update_install();
+        wake_pause(false);
+    }
+    ui_error(why);
+    audio_tone(TONE_ERROR);
+    s_hold_until = time(NULL) + 30;
+}
+
 static void halt(const char *msg)
 {
+    update_back();             // liegt es an einer neuen Firmware? Dann startet wieder die alte
     ESP_LOGE(TAG, "Angehalten: %s", msg);
     ui_error(msg);
     // Ueber USB laesst sich das Geraet trotzdem einrichten (tools/schlaumeier.html)
@@ -314,6 +344,7 @@ void app_main(void)
     epd_init();
     ui_boot(T("Starte…", "Starting…", "Arrancando…", "Démarrage…", "Avvio…"));
 
+    update_init();
     storage_init();
     factory_reset_resume();
     lock_init();
@@ -391,17 +422,18 @@ void app_main(void)
 
         // Obere Taste (BOOT):
         //  kurz:  hat die Antwort mehrere Seiten, naechste Seite. Auf dem
-        //         Startbildschirm: Termine, Einkaufsliste, Todo-Liste, dann die letzte
+        //         Startbildschirm: neue Firmware, Termine, Einkaufsliste, Todo-Liste, dann die letzte
         //         Anzeige und jeweils die davor (bei Antworten erst deren Seiten).
         //         Zeigt der Bilderrahmen ein Bild: zurueck zur Uhr. Sonst wie lang.
         //         Laufen MP3s: Pause und weiter.
-        //  lang (ab 0,6 s): MP3s beenden; auf dem Startbildschirm eine Frage starten,
+        //  lang (ab 0,6 s): neue Firmware installieren, wenn die Frage danach zu sehen ist; MP3s beenden; auf dem Startbildschirm eine Frage starten,
         //         sonst abbrechen und zurueck zum Startbildschirm.
         bool btn = gpio_get_level(PIN_BTN_BOOT);
         int64_t t_us = esp_timer_get_time();
         static int64_t btn_down_us = 0;
         static bool btn_long_done = false;
         bool home_press = false;
+        char ver[16];                      // Version der neuen Firmware
         // Beide Tasten: Werksreset. Zaehlt weder als Tastendruck noch als Ausschalten.
         int combo = reset_combo();
         if (combo) {
@@ -422,7 +454,8 @@ void app_main(void)
         if (btn_prev && !btn) { btn_down_us = t_us; btn_long_done = false; }
         if (!btn && btn_down_us && !btn_long_done && t_us - btn_down_us > 600000) {
             btn_long_done = true;          // lang gedrueckt: sofort reagieren, nicht erst beim Loslassen
-            home_press = true;
+            if (ui_update_visible()) run_update();
+            else home_press = true;
         }
         if (!btn_prev && btn && btn_down_us) {
             if (!btn_long_done) {
@@ -450,8 +483,12 @@ void app_main(void)
                     audio_tone(TONE_CLICK);   // vom Bild zurueck zur Uhr
                     idle_min = 0;
                     ui_idle();
-                } else if (!quiet && (ui_is_idle() || ui_home_index() >= 0)) {
-                    // Startbildschirm: Termine, Einkaufsliste, Todo-Liste, dann der Verlauf
+                } else if (!quiet && ui_is_idle() && update_available(ver, sizeof(ver))) {
+                    audio_tone(TONE_CLICK);
+                    ui_update_offer(ver);
+                    s_hold_until = time(NULL) + 60;
+                } else if (!quiet && (ui_is_idle() || ui_update_visible() || ui_home_index() >= 0)) {
+                    // Startbildschirm: neue Firmware (falls es eine gibt), Termine, Einkaufsliste, Todo-Liste, dann der Verlauf
                     if (ui_home_page(ui_home_index() + 1)) {
                         audio_tone(TONE_CLICK);
                         s_hold_until = time(NULL) + 60;
@@ -535,6 +572,18 @@ void app_main(void)
             localtime_r(&now, &t);
             bool idle_ok = !session && !tools_alarm_active() && !tools_timer_visible() && !tools_quiet_active() &&
                            !mp3_active() && !console_uploading();
+            if (update_tick()) {               // die neue Version hat sich bewaehrt
+                if (idle_ok && now >= s_hold_until) {
+                    ui_update_done(esp_app_get_description()->version);
+                    s_hold_until = now + 30;
+                }
+            }
+            static char offered[16];           // jede neue Version einmal von selbst zeigen
+            if (idle_ok && now >= s_hold_until && ui_is_idle() && update_available(ver, sizeof(ver)) && strcmp(ver, offered)) {
+                strcpy(offered, ver);
+                ui_update_offer(ver);
+                s_hold_until = now + 120;
+            }
             if (!idle_ok || now < s_hold_until) idle_min = 0;
             if (idle_ok && now >= s_hold_until && (t.tm_min != last_min || s_hold_until)) {
                 last_min = t.tm_min;
