@@ -96,7 +96,7 @@ In den Anweisungen kannst du alle eingebauten Werkzeuge beim Namen nennen:
 
 Manche gibt es nur, wenn das Nötige da ist: `termine` braucht einen Kalender, `zuhause` Home Assistant, `eigenes_bild` ein gespeichertes Bild, `abspielen` eine SD-Karte mit MP3s und `suche` die eingeschaltete Websuche. Bei Gemini heißt die Websuche nicht `suche`, dort schreibst du besser „such im Internet“. Die Kindersicherung sperrt `einstellung` immer und `suche` und `bild`, bis du sie erlaubst.
 
-Eine Tabelle verlangst du mit „zeige_an, art tabelle“. Gib am besten ein Muster vor, eine Zeile je Eintrag und die Spalten mit `|` getrennt, zum Beispiel `1|8:00|Mathe`. Ein `>` am Anfang hebt eine Zeile hervor, ein `-` allein ist ein Trennstrich. Es passen höchstens 7 Spalten und 10 Zeilen, viele Spalten brauchen kurze Texte. Wird es zu breit, stehen bei bis zu drei Einträgen die Angaben unter dem Namen, sonst kürzt er. Der [Stundenplan](../skills/de/stundenplan.txt) zeigt beides. Dafür brauchst du Firmware 0.9.5 oder neuer.
+Eine Tabelle verlangst du mit „zeige_an, art tabelle“. Gib am besten ein Muster vor, eine Zeile je Eintrag und die Spalten mit `|` getrennt, zum Beispiel `1|8:00|Mathe`. Ein `>` am Anfang hebt eine Zeile hervor, ein `-` allein ist ein Trennstrich. Es passen höchstens 7 Spalten und 10 Zeilen, viele Spalten brauchen kurze Texte. Wird es zu breit, stehen bei bis zu drei Einträgen die Angaben unter dem Namen, sonst kürzt er. Der [Stundenplan](../skills/de/stundenplan.txt) zeigt beides.
 
 Am zuverlässigsten wird eine Tabelle aus dem Internet mit `#websuche`. Steht das in der ersten Zeile der Anweisungen, führt der Schlaumeier sie selbst als Suchauftrag aus und zeigt das Ergebnis direkt an. Schreib dazu, was gesucht wird, gib ein Muster mit `Titel:` und Zeilen mit `|` vor, und sag, welche Zeile ein `>` bekommt. Vorgelesen wird danach nur das Wichtigste. So arbeitet der Skill [Fußball](../skills/de/fussball.txt).
 
@@ -150,8 +150,6 @@ Mittwoch: frei
 - Die Woche muss immer gleich sein. Pläne mit A- und B-Woche kann er nicht vergleichen. Andere Zeilen in den Anweisungen beachtet er nicht.
 - Ohne `Daten:` zeigt er einfach den normalen Plan.
 
-Dafür brauchst du Firmware 1.0 im vierten Stand oder neuer (siehe [NEWS](../NEWS.md)).
-
 ## Von selbst starten
 
 Mit `Zeit:` meldet sich ein Skill zu festen Zeiten, ohne dass jemand fragt:
@@ -170,7 +168,7 @@ Fass beides in höchstens drei kurzen Sätzen zusammen und sag, ob man eine Jack
 - Läuft gerade ein Gespräch, eine Geschichte oder die Ruhezeit, wartet der Skill bis zu zehn Minuten. Danach fällt er für dieses Mal aus.
 - Jeder Start zählt als eine Frage und kostet so viel wie eine. Ist das Tageslimit erreicht, startet er nicht.
 
-Beides brauchst du nicht von Hand zu schreiben: Auf der Einrichtungsseite steht es unter **Von selbst starten, Daten aus dem Internet**. Du brauchst dafür Firmware 0.9.8 oder neuer.
+Beides brauchst du nicht von Hand zu schreiben: Auf der Einrichtungsseite steht es unter **Von selbst starten, Daten aus dem Internet**.
 
 ## Noch zwei Beispiele
 

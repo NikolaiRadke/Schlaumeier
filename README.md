@@ -87,8 +87,7 @@ Schlaumeier checks once a day whether there is a newer version. If so, it says s
 the home screen. Tap the top button to open the update, hold it to install. Or just say "Update". This can take a few minutes, and your settings
 are kept. If the new version does not start, the old one comes back by itself. Nothing is installed without you.
 
-This needs firmware 0.9.8 or newer. Install the first one via USB: the setup page tells you about new versions as soon as
-you connect.
+The setup page also tells you about new versions as soon as you connect.
 
 In German it listens for its name, "Schlaumeier", in the other languages for "Hi ESP". You can change that on the setup
 page, even to [your own wake word](#your-own-wake-word).
