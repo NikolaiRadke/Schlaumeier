@@ -13,7 +13,7 @@ wake word, no audio leaves the device.
 
 🆕 What's new?  
 * **25.12.2026** 1.0: The first finished version. More free memory, and skills like football tell you the actual results.  
-* **25.12.2026** 0.9.8: Smart home with Home Assistant, skills that start on their own, updates over Wi-Fi. Install this version via USB.  
+* **25.12.2026** 0.9.8: Smart home with Home Assistant, skills that start on their own, updates over Wi-Fi.  
 * **24.12.2026** The [manual](#more-guides) is now available in five languages.  
       -- More news? Check the [newsblog](NEWS.md).  
 
@@ -242,12 +242,14 @@ ready-made firmware. How well it listens depends on the training.
 | `main/chain.c` | Conversation with Mistral and custom providers: recognition, chat, speech output |
 | `main/own.c` | Custom provider: addresses, keys, cleaning up the answer |
 | `main/tools.c` | Tools for the model: timer, reminders, lists, quiet mode |
+| `main/home.c` | Smart home through Home Assistant |
 | `main/shortcut.c`, `main/skills.c`, `main/plan.c`, `main/data.c`, `main/table.c` | Shortcuts, skills with start times and data, tables from the web search |
 | `main/wake.c`, `main/mww.cc`, `main/wakeword/` | Audio front end, wake words, built-in "Schlaumeier" model |
 | `main/ui.c`, `main/gfx.c`, `main/epd.c` | Screens, graphics, e-paper driver |
 | `main/lang.h` | Languages; texts are written as `T(de, en, es, fr, it)` |
 | `main/cal.c`, `main/transit.c`, `main/weather.c`, `main/image.c`, `main/pics.c` | Calendar, departures, weather, pictures |
 | `main/mp3.c`, `main/mp3file.c`, `main/card.c` | MP3 player, decoding, SD card |
+| `main/models.c`, `main/api.c`, `main/update.c` | Model list, provider file, updates over Wi-Fi |
 | `main/console.c`, `main/upload.c` | USB protocol of the setup page, receiving MP3s |
 | `tools/` | Setup page, font and logo generators |
 | `doku/` | Guides; `doku/quelle/bauen.sh` draws the screens on a PC and builds the manual in all languages from `doku/quelle/texte/` |
