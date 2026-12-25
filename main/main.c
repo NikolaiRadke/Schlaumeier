@@ -386,6 +386,7 @@ void app_main(void)
     net_time_start(g_cfg.zeitzone);
 
     rt_init(on_rt_state);
+    rt_warm();
     if (!wake_init(on_wake, rt_push_audio)) halt(T("Wake-Word-Modell fehlt. Wurde die Partition 'model' mitgeflasht?", "Wake word model missing. Was the 'model' partition flashed?", "Falta el modelo de la palabra clave. ¿Se grabó la partición 'model'?", "Modèle du mot d’éveil absent. La partition 'model' a-t-elle été flashée ?", "Manca il modello della parola di attivazione. La partizione 'model' è stata scritta?"));
     if (tools_quiet_active()) {
         wake_set_listening(false);

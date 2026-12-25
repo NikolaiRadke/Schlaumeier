@@ -6,7 +6,7 @@ typedef struct {
     char wlan_ssid[33];
     char wlan_pass[65];
     char sprache[4];       // "de" (Standard), "en", "es", "fr", "it"
-    char anbieter[8];      // "openai" (Standard), "gemini" oder "mistral"
+    char anbieter[8];      // "openai" (Standard), "gemini", "mistral" oder "eigen" (own.h)
     char openai_key[200];
     char gemini_key[120];
     char mistral_key[120];
@@ -61,9 +61,9 @@ bool config_load(void);
 bool config_set(const char *key, const char *val);
 // Mehrere auf einmal (legt die Datei an, falls sie fehlt). Rueckgabe wie config_set.
 bool config_set_many(const char *const *keys, const char *const *vals, int n);
-const char *config_last_error(void);
+const char *config_last_error(void);      // Grund, wenn config_set/_many false liefert
 // Anbieter
-typedef enum { PROV_OPENAI, PROV_GEMINI, PROV_MISTRAL } provider_t;
+typedef enum { PROV_OPENAI, PROV_GEMINI, PROV_MISTRAL, PROV_OWN } provider_t;
 provider_t config_provider(void);
-const char *config_provider_name(void);   // "OpenAI", "Gemini", "Mistral"
-const char *config_active_key(void);      // Key des gewaehlten Anbieters   // Grund, wenn config_set/_many false liefert
+const char *config_provider_name(void);   // "OpenAI", "Gemini", "Mistral", "Eigener"
+const char *config_active_key(void);      // Key des gewaehlten Anbieters, beim eigenen dessen Adresse (ein Key ist dort freiwillig)

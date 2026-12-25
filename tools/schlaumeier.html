@@ -230,6 +230,7 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
       <option value="openai">OpenAI (Realtime, Sprache direkt)</option>
       <option value="gemini">Google Gemini (Live, Sprache direkt)</option>
       <option value="mistral">Mistral (EU, Erkennung → Modell → Sprachausgabe)</option>
+      <option value="eigen">Eigener Anbieter (auch zu Hause, z. B. Ollama)</option>
     </select>
     <div class="prov" data-p="openai">
       <label for="OPENAI_KEY">OpenAI-API-Key</label>
@@ -268,6 +269,35 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
       <div class="hint">Modell leer lassen: Der Schlaumeier nimmt das empfohlene und wechselt von selbst, wenn der Anbieter es ersetzt.</div>
       <div class="hint">Stimme leer lassen: Standardstimme der Sprache.</div>
       <div class="hint">Antwortet etwas langsamer als OpenAI und Gemini, weil Erkennung, Modell und Sprachausgabe nacheinander laufen.</div>
+    </div>
+    <div class="prov" data-p="eigen">
+      <div class="hint">Für jeden Server mit der Schnittstelle von OpenAI, im Internet oder auf einem Rechner zu Hause. Es braucht drei Teile: Sprachmodell, Spracherkennung und Sprachausgabe. <a href="https://github.com/NikolaiRadke/Schlaumeier/blob/main/doku/Eigener-Anbieter.md" target="_blank" rel="noopener">Anleitung</a></div>
+      <label for="EIGEN_URL">Adresse des Sprachmodells</label>
+      <input type="text" id="EIGEN_URL" autocomplete="off" spellcheck="false" placeholder="http://192.168.1.20:11434/v1">
+      <div class="row">
+        <div><label for="EIGEN_MODELL">Sprachmodell</label><input type="text" id="EIGEN_MODELL" autocomplete="off" spellcheck="false" placeholder="ministral-3:3b"></div>
+        <div><label for="EIGEN_KEY">API-Key (falls nötig)</label><input type="password" id="EIGEN_KEY" autocomplete="off"></div>
+      </div>
+      <div class="hint">Das Modell muss Werkzeuge („tools“) beherrschen und sollte vor der Antwort nicht lange nachdenken.</div>
+      <label for="EIGEN_STT_URL">Adresse der Spracherkennung</label>
+      <input type="text" id="EIGEN_STT_URL" autocomplete="off" spellcheck="false" placeholder="http://192.168.1.20:8000/v1">
+      <div class="row">
+        <div><label for="EIGEN_STT_MODELL">Modell der Spracherkennung</label><input type="text" id="EIGEN_STT_MODELL" autocomplete="off" spellcheck="false" placeholder="Systran/faster-whisper-small"></div>
+        <div><label for="EIGEN_STT_KEY">API-Key (falls nötig)</label><input type="password" id="EIGEN_STT_KEY" autocomplete="off"></div>
+      </div>
+      <label for="EIGEN_TTS_URL">Adresse der Sprachausgabe</label>
+      <input type="text" id="EIGEN_TTS_URL" autocomplete="off" spellcheck="false">
+      <div class="row">
+        <div><label for="EIGEN_TTS_MODELL">Modell der Sprachausgabe</label><input type="text" id="EIGEN_TTS_MODELL" autocomplete="off" spellcheck="false" placeholder="speaches-ai/piper-de_DE-thorsten-medium"></div>
+        <div><label for="EIGEN_TTS_KEY">API-Key (falls nötig)</label><input type="password" id="EIGEN_TTS_KEY" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <div><label for="EIGEN_STIMME">Stimme</label><input type="text" id="EIGEN_STIMME" autocomplete="off" spellcheck="false" placeholder="thorsten"></div>
+        <div><label for="EIGEN_PREIS">Kosten pro Frage (US-$, nur Anzeige)</label><input type="number" id="EIGEN_PREIS" min="0" step="0.001"></div>
+      </div>
+      <div class="hint">Bleibt eine Adresse leer, gilt die darüber, samt Key. Neue Adresse: den Key bitte neu eingeben, der alte wird gelöscht.</div>
+      <div class="hint">http geht nur im Heimnetz, im Internet muss es https sein. Im Heimnetz am besten die IP-Adresse des Rechners nehmen, nicht „localhost“.</div>
+      <div class="hint">Die Websuche braucht zusätzlich einen Key von OpenAI oder Mistral: oben kurz den Anbieter umstellen, Key eintragen, zurückstellen und speichern.</div>
     </div>
     <div class="hint">Passwort und Keys werden nie zurückgelesen. Leer lassen heißt: bleibt, wie es ist. Der Anbieter wechselt nach einem Neustart.</div>
     <div class="row">
@@ -595,6 +625,20 @@ const I18N = {
   "OpenAI (Realtime, Sprache direkt)": ["OpenAI (Realtime, speech to speech)", "OpenAI (Realtime, voz directa)", "OpenAI (Realtime, voix directe)", "OpenAI (Realtime, voce diretta)"],
   "Google Gemini (Live, Sprache direkt)": ["Google Gemini (Live, speech to speech)", "Google Gemini (Live, voz directa)", "Google Gemini (Live, voix directe)", "Google Gemini (Live, voce diretta)"],
   "Mistral (EU, Erkennung → Modell → Sprachausgabe)": ["Mistral (EU, recognition → model → speech)", "Mistral (UE, reconocimiento → modelo → voz)", "Mistral (UE, reconnaissance → modèle → voix)", "Mistral (UE, riconoscimento → modello → voce)"],
+  "Eigener Anbieter (auch zu Hause, z. B. Ollama)": ["Custom provider (also at home, e.g. Ollama)", "Proveedor propio (también en casa, p. ej. Ollama)", "Fournisseur personnel (aussi à la maison, p. ex. Ollama)", "Fornitore personale (anche a casa, ad es. Ollama)"],
+  "Für jeden Server mit der Schnittstelle von OpenAI, im Internet oder auf einem Rechner zu Hause. Es braucht drei Teile: Sprachmodell, Spracherkennung und Sprachausgabe.": ["For any server with an OpenAI-compatible interface, on the internet or on a computer at home. It takes three parts: language model, speech recognition and speech output.", "Para cualquier servidor con la interfaz de OpenAI, en internet o en un ordenador de casa. Hacen falta tres partes: modelo de lenguaje, reconocimiento de voz y salida de voz.", "Pour tout serveur avec l’interface d’OpenAI, sur Internet ou sur un ordinateur à la maison. Il faut trois éléments : modèle de langage, reconnaissance vocale et synthèse vocale.", "Per qualsiasi server con l’interfaccia di OpenAI, su internet o su un computer di casa. Servono tre parti: modello linguistico, riconoscimento vocale e sintesi vocale."],
+  "Anleitung": ["Guide (in German)", "Guía (en alemán)", "Guide (en allemand)", "Guida (in tedesco)"],
+  "Adresse des Sprachmodells": ["Address of the language model", "Dirección del modelo de lenguaje", "Adresse du modèle de langage", "Indirizzo del modello linguistico"],
+  "API-Key (falls nötig)": ["API key (if needed)", "Clave API (si hace falta)", "Clé API (si nécessaire)", "Chiave API (se serve)"],
+  "Das Modell muss Werkzeuge („tools“) beherrschen und sollte vor der Antwort nicht lange nachdenken.": ["The model must support tools and shouldn’t think for long before it answers.", "El modelo debe saber usar herramientas («tools») y no debería pensar mucho antes de responder.", "Le modèle doit savoir utiliser des outils (« tools ») et ne devrait pas réfléchir longtemps avant de répondre.", "Il modello deve saper usare gli strumenti («tools») e non dovrebbe riflettere a lungo prima di rispondere."],
+  "Adresse der Spracherkennung": ["Address of the speech recognition", "Dirección del reconocimiento de voz", "Adresse de la reconnaissance vocale", "Indirizzo del riconoscimento vocale"],
+  "Modell der Spracherkennung": ["Speech recognition model", "Modelo de reconocimiento de voz", "Modèle de reconnaissance vocale", "Modello di riconoscimento vocale"],
+  "Adresse der Sprachausgabe": ["Address of the speech output", "Dirección de la salida de voz", "Adresse de la synthèse vocale", "Indirizzo della sintesi vocale"],
+  "Modell der Sprachausgabe": ["Speech output model", "Modelo de salida de voz", "Modèle de synthèse vocale", "Modello di sintesi vocale"],
+  "Kosten pro Frage (US-$, nur Anzeige)": ["Cost per question (US$, display only)", "Coste por pregunta (US$, solo indicación)", "Coût par question ($ US, affichage seulement)", "Costo per domanda (US$, solo visualizzazione)"],
+  "Bleibt eine Adresse leer, gilt die darüber, samt Key. Neue Adresse: den Key bitte neu eingeben, der alte wird gelöscht.": ["If an address is left empty, the one above applies, including its key. New address: please enter the key again, the old one is deleted.", "Si una dirección queda vacía, vale la de arriba, con su clave. Dirección nueva: vuelve a introducir la clave, la antigua se borra.", "Si une adresse reste vide, celle du dessus s’applique, avec sa clé. Nouvelle adresse : saisis à nouveau la clé, l’ancienne est supprimée.", "Se un indirizzo resta vuoto, vale quello sopra, con la sua chiave. Nuovo indirizzo: inserisci di nuovo la chiave, quella vecchia viene cancellata."],
+  "http geht nur im Heimnetz, im Internet muss es https sein. Im Heimnetz am besten die IP-Adresse des Rechners nehmen, nicht „localhost“.": ["http only works in your home network, on the internet it must be https. At home it’s best to use the computer’s IP address, not “localhost”.", "http solo funciona en la red doméstica; en internet debe ser https. En casa, usa mejor la dirección IP del ordenador, no «localhost».", "http ne marche que sur le réseau local ; sur Internet, il faut https. À la maison, utilise plutôt l’adresse IP de l’ordinateur, pas « localhost ».", "http funziona solo nella rete di casa; su internet serve https. In casa usa preferibilmente l’indirizzo IP del computer, non «localhost»."],
+  "Die Websuche braucht zusätzlich einen Key von OpenAI oder Mistral: oben kurz den Anbieter umstellen, Key eintragen, zurückstellen und speichern.": ["Web search also needs a key from OpenAI or Mistral: briefly switch the provider above, enter the key, switch back and save.", "La búsqueda web necesita además una clave de OpenAI o Mistral: cambia un momento el proveedor arriba, introduce la clave, vuelve atrás y guarda.", "La recherche web a aussi besoin d’une clé d’OpenAI ou de Mistral : change brièvement le fournisseur ci-dessus, saisis la clé, reviens et enregistre.", "La ricerca web richiede anche una chiave di OpenAI o Mistral: cambia un attimo il fornitore qui sopra, inserisci la chiave, torna indietro e salva."],
   "OpenAI-API-Key": ["OpenAI API key", "Clave API de OpenAI", "Clé API OpenAI", "Chiave API OpenAI"],
   "Sprachmodell": ["Voice model", "Modelo de voz", "Modèle vocal", "Modello vocale"],
   "Modell für die Websuche": ["Model for web search", "Modelo para la búsqueda web", "Modèle pour la recherche web", "Modello per la ricerca web"],
@@ -916,12 +960,15 @@ function translateStatic() {
 }
 
 const KEYS = ["SPRACHE","WLAN_SSID","WLAN_PASSWORT","ANBIETER","OPENAI_KEY","GEMINI_KEY","MISTRAL_KEY",
-  "GEMINI_MODELL","GEMINI_STIMME","MISTRAL_MODELL","MISTRAL_STIMME","MODELL","STIMME","ORT","ORT_LAT","ORT_LON","ZEITZONE",
+  "GEMINI_MODELL","GEMINI_STIMME","MISTRAL_MODELL","MISTRAL_STIMME","MODELL","STIMME",
+  "EIGEN_URL","EIGEN_KEY","EIGEN_MODELL","EIGEN_STT_URL","EIGEN_STT_KEY","EIGEN_STT_MODELL",
+  "EIGEN_TTS_URL","EIGEN_TTS_KEY","EIGEN_TTS_MODELL","EIGEN_STIMME","EIGEN_PREIS","ORT","ORT_LAT","ORT_LON","ZEITZONE",
   "TAGESLIMIT","BUDGET_MONAT","LAUTSTAERKE","MIKRO_DB","RUHE_BIS","PERSOENLICHKEIT","SUCHE","SUCHMODELL",
   "RUECKFRAGE","WAKEWORD","HALTESTELLEN","HEIM_ADRESSE","HEIM_LAT","HEIM_LON","BILDERRAHMEN","KINDER","KINDER_SUCHE","KINDER_BILDER"];
 const CAL_N = 5;
 for (let i = 1; i <= CAL_N; i++) KEYS.push(`KALENDER${i}_NAME`, `KALENDER${i}_URL`);
-const SECRET = new Set(["WLAN_PASSWORT","OPENAI_KEY","GEMINI_KEY","MISTRAL_KEY"]);
+const SECRET = new Set(["WLAN_PASSWORT","OPENAI_KEY","GEMINI_KEY","MISTRAL_KEY",
+  "EIGEN_KEY","EIGEN_STT_KEY","EIGEN_TTS_KEY"]);
 for (let i = 1; i <= CAL_N; i++) SECRET.add(`KALENDER${i}_URL`);
 const calClear = new Set();   // Kalender, deren Adresse beim Speichern geloescht wird
 const SET_MARK = "<gesetzt>";
@@ -1245,6 +1292,7 @@ async function loadCfg() {
   for (const k of KEYS) if (k in loaded) fieldSet(k, loaded[k]);
   relabelCals();
   relabelModels();
+  document.querySelector('#ANBIETER option[value="eigen"]').disabled = !("EIGEN_URL" in loaded);   // aeltere Firmware
   showProvider();
   showKids();
   renderLock();
@@ -1260,6 +1308,11 @@ function relabelModels() {
     $(k).placeholder = loaded[k + "_AUTO"] || "";
 }
 
+// Neuer Server: der Key des alten darf nicht dorthin gehen
+const ownHost = u => u.trim().replace(/^https?:\/\//i, "").split("/")[0].toLowerCase();
+const ownKeyStale = k => /^EIGEN_.*KEY$/.test(k) && loaded[k] === SET_MARK &&
+  ownHost(fieldGet(k.replace("KEY", "URL"))) !== ownHost(loaded[k.replace("KEY", "URL")] || "");
+
 function pendingChanges() {
   const changes = [];
   for (const k of KEYS) {
@@ -1267,6 +1320,7 @@ function pendingChanges() {
     if (SECRET.has(k)) {
       if (v) changes.push([k, v]);
       else if (k.startsWith("KALENDER") && calClear.has(+k[8]) && (k in loaded)) changes.push([k, ""]);
+      else if (ownKeyStale(k)) changes.push([k, ""]);
       continue;
     }
     if (!(k in loaded)) continue;              // aeltere Firmware kennt den Schluessel nicht

@@ -186,7 +186,7 @@ static bool search(const char *query, bool table, char *answer, int answer_len, 
         snprintf(answer, answer_len, "%s", M("keine Suchanfrage", "no search query"));
         return false;
     }
-    if (config_provider() == PROV_MISTRAL) return search_mistral(query, table, answer, answer_len, source, source_len);
+    if (config_provider() == PROV_MISTRAL || (config_provider() == PROV_OWN && !g_cfg.openai_key[0])) return search_mistral(query, table, answer, answer_len, source, source_len);
     if (!g_cfg.openai_key[0]) { snprintf(answer, answer_len, "%s", M("Websuche braucht einen OpenAI-Key", "web search needs an OpenAI key")); return false; }
 
     cJSON *req = cJSON_CreateObject();

@@ -51,6 +51,7 @@
 #include "soc/interrupts.h"
 #include "hal/usb_serial_jtag_ll.h"
 #include "mbedtls/base64.h"
+#include "own.h"
 #include "config.h"
 #include "models.h"
 #include "skills.h"
@@ -226,7 +227,9 @@ static void reply_cfg(const char *key, const char *val)
 // ---- Einstellungen ----------------------------------------------------------------
 static const char *const KEYS[] = {
     "SPRACHE", "WLAN_SSID", "WLAN_PASSWORT", "ANBIETER", "OPENAI_KEY", "GEMINI_KEY", "MISTRAL_KEY", "MODELL", "STIMME",
-    "GEMINI_MODELL", "GEMINI_STIMME", "MISTRAL_MODELL", "MISTRAL_STIMME", "ORT", "ORT_LAT", "ORT_LON",
+    "GEMINI_MODELL", "GEMINI_STIMME", "MISTRAL_MODELL", "MISTRAL_STIMME",
+    "EIGEN_URL", "EIGEN_KEY", "EIGEN_MODELL", "EIGEN_STT_URL", "EIGEN_STT_KEY", "EIGEN_STT_MODELL",
+    "EIGEN_TTS_URL", "EIGEN_TTS_KEY", "EIGEN_TTS_MODELL", "EIGEN_STIMME", "EIGEN_PREIS", "ORT", "ORT_LAT", "ORT_LON",
     "ZEITZONE", "TAGESLIMIT", "BUDGET_MONAT", "LAUTSTAERKE", "MIKRO_DB", "RUHE_BIS", "PERSOENLICHKEIT",
     "SUCHE", "SUCHMODELL", "RUECKFRAGE", "WAKEWORD", "HALTESTELLEN", "HEIM_ADRESSE", "HEIM_LAT", "HEIM_LON", "BILDERRAHMEN",
     "KINDER", "KINDER_SUCHE", "KINDER_BILDER",
@@ -277,6 +280,15 @@ static void cmd_get(void)
     reply_cfg("GEMINI_STIMME", g_cfg.gemini_stimme);
     reply_model("MISTRAL_MODELL", g_cfg.mistral_modell, MODEL_MISTRAL_CHAT);
     reply_cfg("MISTRAL_STIMME", g_cfg.mistral_stimme);
+    static const char *const OWN[OWN_N] = { "EIGEN_", "EIGEN_STT_", "EIGEN_TTS_" };
+    for (int i = 0; i < OWN_N; i++) {
+        char k[24];
+        snprintf(k, sizeof(k), "%sURL", OWN[i]); reply_cfg(k, g_own.url[i]);
+        snprintf(k, sizeof(k), "%sKEY", OWN[i]); reply_cfg(k, g_own.key[i][0] ? "<gesetzt>" : "");
+        snprintf(k, sizeof(k), "%sMODELL", OWN[i]); reply_cfg(k, g_own.model[i]);
+    }
+    reply_cfg("EIGEN_STIMME", g_own.voice);
+    snprintf(v, sizeof(v), "%.4g", g_own.price); reply_cfg("EIGEN_PREIS", g_own.price > 0 ? v : "");
     reply_cfg("ORT", g_cfg.ort_name);
     snprintf(v, sizeof(v), "%.4f", g_cfg.ort_lat); reply_cfg("ORT_LAT", v);
     snprintf(v, sizeof(v), "%.4f", g_cfg.ort_lon); reply_cfg("ORT_LON", v);

@@ -17,7 +17,7 @@ kein Ton das Gerät.
 |---|---|
 | **Sprechen** | Wake Word auf dem Chip, gesprochene Antworten, Rückfragen ohne Wake Word |
 | **Kurzbefehle** | Sag nur „Einkaufsliste“, „Abfahrten“, „Wetter“ oder „Status“: Er zeigt es stumm an, und es zählt nicht als Frage |
-| **KI-Anbieter** | OpenAI, Google Gemini oder Mistral, mit eigenem API-Key |
+| **KI-Anbieter** | OpenAI, Google Gemini oder Mistral, mit eigenem API-Key. Oder ein [eigener Anbieter](doku/Eigener-Anbieter.md), auch auf deinem Rechner zu Hause |
 | **Websuche** | Schlägt nach, wenn eine Frage aktuelle Informationen braucht |
 | **Startbildschirm** | Uhr, Datum, Termine, Einkaufs- und Todo-Liste, Fragen und Kosten |
 | **Kalender** | Liest bis zu fünf iCal-Adressen (Google, Nextcloud, iCloud, Outlook, Müllabfuhr) |
@@ -42,7 +42,7 @@ Bilder findest du in der [englischen Fassung](README.md#what-it-looks-like) und 
 - Wenn du magst: einen **LiPo-Akku**. Der Ladestand steht oben rechts.
 - Einen **API-Key** von OpenAI (Standard, am besten getestet), Google Gemini oder Mistral. Setz dort am besten ein
   Ausgabenlimit. Beim kostenlosen Gemini-Key darf Google deine Daten zum Training nutzen. Mit Mistral dauern die
-  Antworten etwas länger.
+  Antworten etwas länger. Ohne Key geht es mit [Modellen auf deinem eigenen Rechner](doku/Eigener-Anbieter.md).
 - Wenn du magst: eine **microSD-Karte** mit FAT32 für [MP3s](#geschichten-und-musik). Alles andere geht auch ohne.
 
 ## Aufspielen
@@ -171,6 +171,7 @@ Geschichte.
   [Italiano](doku/Schlaumeier-Manuale-IT.pdf)
 - [Skills](doku/Skills.md): Neues beibringen, mit [fertigen Skills](skills) in fünf Sprachen
 - [KI-Modelle](doku/Modelle.md): wie er mitkommt, wenn ein Anbieter ein Modell ersetzt
+- [Eigener Anbieter](doku/Eigener-Anbieter.md): andere Dienste oder Modelle zu Hause, etwa mit Ollama
 - [Anbieter-Datei](doku/Anbieter.md): was hilft, wenn ein Anbieter seine Schnittstelle ändert
 - [Kalender](doku/Kalender.md): woher du die iCal-Adresse bekommst
 - [Bilder](doku/Bilder.md): eigene Bilder und Bilderrahmen
@@ -186,6 +187,7 @@ Tag macht er Feierabend; das Limit änderst du auf der Einrichtungsseite. Die An
 
 - Das Wake Word erkennt der Chip selbst. Ton geht erst nach dem Wake Word oder einem Tastendruck raus.
 - Danach geht deine Stimme an den gewählten KI-Anbieter, zusammen mit den letzten Wortwechseln und deinen Notizen.
+  Bei einem [eigenen Anbieter](doku/Eigener-Anbieter.md) zu Hause bleibt beides in deinem Netz.
 - Einmal am Tag holt er sich die [Modell-Liste](doku/Modelle.md) und die [Anbieter-Datei](doku/Anbieter.md) von GitHub und
   schaut nach einer neuen Version, ohne etwas über dich mitzuschicken.
 - Wetter und Ortssuche kommen von Open-Meteo, Fahrpläne von Transitous, Bilder aus der Wikipedia.

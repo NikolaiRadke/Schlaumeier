@@ -9,6 +9,7 @@
 #include "storage.h"
 #include "config.h"
 #include "models.h"
+#include "own.h"
 #include "lang.h"
 
 static const char *TAG = "config";
@@ -35,6 +36,7 @@ static void defaults(void)
     memset(&g_cfg, 0, sizeof(g_cfg));
     memset(g_cal.name, 0, sizeof(g_cal.name));
     memset(g_cal.url, 0, sizeof(g_cal.url));
+    own_defaults();
     copy(g_cfg.stimme, sizeof(g_cfg.stimme), "marin");
     copy(g_cfg.anbieter, sizeof(g_cfg.anbieter), "openai");
     copy(g_cfg.sprache, sizeof(g_cfg.sprache), "de");
@@ -117,7 +119,7 @@ static void apply(const char *key, const char *val)
     else if (!strcasecmp(key, "HEIM_LAT")) g_cfg.heim_lat = strtof(val, NULL);
     else if (!strcasecmp(key, "HEIM_LON")) g_cfg.heim_lon = strtof(val, NULL);
     else if (!strcasecmp(key, "SUCHMODELL")) copy_model(g_cfg.suchmodell, val);
-    else ESP_LOGW(TAG, "unbekannter Eintrag: %s", key);
+    else if (!own_apply(key, val)) ESP_LOGW(TAG, "unbekannter Eintrag: %s", key);
 }
 
 // schlaumeier.txt hat Vorrang; die Einstellungen werden zusaetzlich im NVS
@@ -303,6 +305,8 @@ done:
 
 const char *config_search_mode(void)
 {
+    // Ein eigener Anbieter hat keine Websuche, da hilft nur der Key eines anderen
+    if (config_provider() == PROV_OWN && !g_cfg.openai_key[0] && !g_cfg.mistral_key[0]) return "aus";
     return g_cfg.kinder && !g_cfg.kinder_suche ? "aus" : g_cfg.suche;
 }
 
@@ -315,13 +319,15 @@ provider_t config_provider(void)
 {
     if (!strcmp(g_cfg.anbieter, "gemini") || !strcmp(g_cfg.anbieter, "google")) return PROV_GEMINI;
     if (!strcmp(g_cfg.anbieter, "mistral")) return PROV_MISTRAL;
+    if (!strcmp(g_cfg.anbieter, "eigen")) return PROV_OWN;
     return PROV_OPENAI;
 }
 
 const char *config_provider_name(void)
 {
     static const char *const N[] = { "OpenAI", "Gemini", "Mistral" };
-    return N[config_provider()];
+    provider_t p = config_provider();
+    return p == PROV_OWN ? T("Eigener", "Custom", "Propio", "Personnel", "Personale") : N[p];
 }
 
 const char *config_active_key(void)
@@ -329,6 +335,7 @@ const char *config_active_key(void)
     switch (config_provider()) {
         case PROV_GEMINI: return g_cfg.gemini_key;
         case PROV_MISTRAL: return g_cfg.mistral_key;
+        case PROV_OWN: return g_own.url[OWN_CHAT];
         default: return g_cfg.openai_key;
     }
 }
@@ -346,7 +353,7 @@ const char *config_last_error(void) { return s_last_error; }
 // Aktuelle Einstellungen als Dateiinhalt (falls schlaumeier.txt fehlt oder kaputt ist)
 static char *dump_text(void)
 {
-    const size_t cap = 6144;
+    const size_t cap = 7168;
     char *t = malloc(cap);
     if (!t) return NULL;
     size_t n = snprintf(t, cap,
@@ -362,6 +369,7 @@ static char *dump_text(void)
         g_cfg.mikro_db, g_cfg.ruhe_bis_stunde, g_cfg.suche, g_cfg.suchmodell, g_cfg.rueckfrage ? "an" : "aus",
         g_cfg.wakeword, g_cfg.bilderrahmen,
         g_cfg.kinder ? "an" : "aus", g_cfg.kinder_suche ? "an" : "aus", g_cfg.kinder_bilder ? "an" : "aus");
+    if (n < cap) n += own_dump(t + n, cap - n);
     if (n < cap && g_cfg.haltestellen[0]) n += snprintf(t + n, cap - n, "HALTESTELLEN=%s\n", g_cfg.haltestellen);
     if (n < cap && g_cfg.heim_adresse[0])
         n += snprintf(t + n, cap - n, "HEIM_ADRESSE=%s\nHEIM_LAT=%.5f\nHEIM_LON=%.5f\n", g_cfg.heim_adresse, g_cfg.heim_lat, g_cfg.heim_lon);
@@ -393,7 +401,7 @@ static bool has_value(const char *txt, const char *key)
 
 static bool has_any_key(const char *txt)
 {
-    return has_value(txt, "OPENAI_KEY") || has_value(txt, "GEMINI_KEY") || has_value(txt, "MISTRAL_KEY");
+    return has_value(txt, "OPENAI_KEY") || has_value(txt, "GEMINI_KEY") || has_value(txt, "MISTRAL_KEY") || has_value(txt, "EIGEN_URL");
 }
 
 // Mehrere Einstellungen auf einmal in schlaumeier.txt schreiben (fehlt die Datei,
@@ -421,7 +429,7 @@ bool config_set_many(const char *const *keys, const char *const *vals, int n)
             free(bak);
             if (txt && has_value(txt, "WLAN_SSID") && has_any_key(txt)) {
                 // schon ersetzt
-            } else if (g_cfg.wlan_ssid[0] && (g_cfg.openai_key[0] || g_cfg.gemini_key[0] || g_cfg.mistral_key[0])) {
+            } else if (g_cfg.wlan_ssid[0] && (g_cfg.openai_key[0] || g_cfg.gemini_key[0] || g_cfg.mistral_key[0] || g_own.url[OWN_CHAT][0])) {
                 ESP_LOGW(TAG, "schlaumeier.txt fehlt/unvollstaendig, lege sie aus den aktuellen Einstellungen neu an");
                 free(txt); txt = dump_text();
             } else if (!txt) {

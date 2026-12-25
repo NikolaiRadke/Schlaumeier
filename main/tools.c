@@ -539,6 +539,7 @@ static const char *const *mistral_voices(void)
 // Namen der Stimmen des gewaehlten Anbieters, mit Komma getrennt
 static const char *voice_list(void)
 {
+    if (config_provider() == PROV_OWN) return "";
     static char buf[400];
     provider_t pv = config_provider();
     const char *const *V = pv == PROV_GEMINI ? GEMINI_VOICES : pv == PROV_MISTRAL ? mistral_voices() : OPENAI_VOICES;
@@ -558,6 +559,7 @@ static char *t_einstellung(const cJSON *a)
         for (; wert[i] && i < (int)sizeof(low) - 1; i++) low[i] = (wert[i] >= 'A' && wert[i] <= 'Z') ? wert[i] + 32 : wert[i];
         low[i] = 0;
         provider_t pv = config_provider();
+        if (pv == PROV_OWN) return strdup(M("{\"fehler\":\"Die Stimme laesst sich nur auf der Einrichtungsseite aendern\"}", "{\"error\":\"The voice can only be changed on the setup page\"}"));
         const char *const *V = pv == PROV_GEMINI ? GEMINI_VOICES : pv == PROV_MISTRAL ? mistral_voices() : OPENAI_VOICES;
         const char *key = pv == PROV_GEMINI ? "GEMINI_STIMME" : pv == PROV_MISTRAL ? "MISTRAL_STIMME" : "STIMME";
         const char *val = NULL;
