@@ -33,6 +33,7 @@
 #include "chain.h"
 #include "lang.h"
 #include "models.h"
+#include "api.h"
 
 static const char *TAG = "mistral";
 
@@ -127,15 +128,21 @@ static bool http_error(int status, const char *body)
     else if (status == 429) snprintf(why, sizeof(why), "%s", T("Mistral meldet: Limit oder Guthaben erschöpft.", "Mistral says: limit or credit used up.", "Mistral dice: límite o saldo agotado.", "Mistral signale : limite ou crédit épuisé.", "Mistral segnala: limite o credito esaurito."));
     else if (status <= 0) snprintf(why, sizeof(why), "%s", T("Keine Verbindung zu Mistral.", "No connection to Mistral.", "Sin conexión con Mistral.", "Pas de connexion à Mistral.", "Nessuna connessione a Mistral."));
     else if (model_error(status, body)) model_gone(why, sizeof(why));
-    else snprintf(why, sizeof(why), T("Mistral meldet Fehler %d.", "Mistral reports error %d.", "Mistral informa del error %d.", "Mistral signale l’erreur %d.", "Mistral segnala l’errore %d."), status);
+    else {
+        snprintf(why, sizeof(why), T("Mistral meldet Fehler %d.", "Mistral reports error %d.", "Mistral informa del error %d.", "Mistral signale l’erreur %d.", "Mistral segnala l’errore %d."), status);
+        models_refresh();     // vielleicht umgestellt, siehe Anbieter-Datei
+    }
     if (body) ESP_LOGE(TAG, "HTTP %d: %.300s", status, body);
     fail(why);
     return true;
 }
 
-static char *post_json(const char *url, cJSON *req, int *status)
+static char *post_json(const char *url, api_t api, const cJSON *req, int *status)
 {
-    char *body = cJSON_PrintUnformatted(req);
+    cJSON *out = cJSON_Duplicate(req, true);   // req waechst mit jeder Runde weiter
+    api_out(api, out);
+    char *body = cJSON_PrintUnformatted(out);
+    cJSON_Delete(out);
     if (!body) return NULL;
     int len = strlen(body);
     esp_http_client_handle_t h = open_post(url, "application/json", len);
@@ -190,9 +197,10 @@ static char *transcribe(void)
     uint8_t wh[44];
     wav_header(wh, s_rec_n, 16000);
     int total = pl + 44 + s_rec_n * 2 + ql;
-    char ctype[80];
+    char ctype[80], url[256];
+    api_url(API_MISTRAL_STT, model, url, sizeof(url));
     snprintf(ctype, sizeof(ctype), "multipart/form-data; boundary=%s", B);
-    esp_http_client_handle_t h = open_post("https://api.mistral.ai/v1/audio/transcriptions", ctype, total);
+    esp_http_client_handle_t h = open_post(url, ctype, total);
     if (!h) { free(pre); http_error(0, NULL); return NULL; }
     bool ok = esp_http_client_write(h, pre, pl) == pl && esp_http_client_write(h, (char *)wh, 44) == 44;
     free(pre);
@@ -211,6 +219,7 @@ static char *transcribe(void)
     usage_add_cost(s_rec_n / 16000.0f / 60.0f * model_price(MODEL_MISTRAL_STT).per_minute);
     cJSON *j = resp ? cJSON_Parse(resp) : NULL;
     free(resp);
+    api_in(API_MISTRAL_STT, j);
     const cJSON *t = cJSON_GetObjectItemCaseSensitive(j, "text");
     char *text = cJSON_IsString(t) ? strdup(t->valuestring) : NULL;
     cJSON_Delete(j);
@@ -269,14 +278,16 @@ static char *chat(const char *question, bool *end_session)
     cJSON_AddItemToObject(req, "tools", chat_tools());
     cJSON_AddStringToObject(req, "tool_choice", "auto");
 
-    char *answer = NULL;
+    char *answer = NULL, url[256];
+    api_url(API_MISTRAL_CHAT, model, url, sizeof(url));
     for (int round = 0; round < 5 && !s_stop; round++) {
         int status;
-        char *resp = post_json("https://api.mistral.ai/v1/chat/completions", req, &status);
+        char *resp = post_json(url, API_MISTRAL_CHAT, req, &status);
         if (http_error(status, resp)) { free(resp); break; }
         cJSON *j = resp ? cJSON_Parse(resp) : NULL;
         free(resp);
         if (!j) { fail(T("Mistral hat unverständlich geantwortet.", "Mistral’s answer was unreadable.", "La respuesta de Mistral no se entiende.", "La réponse de Mistral est illisible.", "La risposta di Mistral è illeggibile.")); break; }
+        api_in(API_MISTRAL_CHAT, j);
         chat_usage(j);
         const cJSON *choices = cJSON_GetObjectItemCaseSensitive(j, "choices");
         const cJSON *msg = cJSON_GetObjectItemCaseSensitive(cJSON_GetArrayItem(choices, 0), "message");
@@ -455,6 +466,7 @@ static void handle_line(tts_ctx_t *c, char *l)
     while (*l == ' ') l++;
     if (*l != '{') return;
     cJSON *j = cJSON_Parse(l);
+    api_in(API_MISTRAL_TTS, j);
     const cJSON *a = cJSON_GetObjectItemCaseSensitive(j, "audio_data");
     if (cJSON_IsString(a)) {
         size_t in = strlen(a->valuestring), olen = 0, cap = in * 3 / 4 + 4;
@@ -502,11 +514,14 @@ static bool speak(const char *text)
     cJSON_AddStringToObject(req, "voice_id", lang_mistral_voice());
     cJSON_AddStringToObject(req, "response_format", "wav");
     cJSON_AddBoolToObject(req, "stream", true);
+    char url[256];
+    api_url(API_MISTRAL_TTS, model, url, sizeof(url));
+    api_out(API_MISTRAL_TTS, req);
     char *body = cJSON_PrintUnformatted(req);
     cJSON_Delete(req);
     if (!body) return false;
     int len = strlen(body);
-    esp_http_client_handle_t h = open_post("https://api.mistral.ai/v1/audio/speech", "application/json", len);
+    esp_http_client_handle_t h = open_post(url, "application/json", len);
     if (!h) { free(body); http_error(0, NULL); return false; }
     bool wrote = esp_http_client_write(h, body, len) == len;
     free(body);

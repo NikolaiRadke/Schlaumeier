@@ -17,6 +17,7 @@ config_t g_cfg;
 static usage_t U = { .questions_today = 3, .cost_today = 0.021f, .cost_month = 0.42f, .tokens_month = 48000 };
 const usage_t *usage_get(void){ return &U; }
 int tools_timer_left(void){ return -1; }
+bool update_available(char *v, size_t n){ return false; }
 bool battery_present(void){return true;} int battery_percent(void){return 70;}
 // Feste Uhrzeit (Donnerstag, 24.12.2026, 17:22), damit sich die Bilder nicht bei jedem Bauen aendern
 time_t time(time_t *t){ struct tm d={.tm_year=126,.tm_mon=11,.tm_mday=24,.tm_hour=17,.tm_min=22,.tm_isdst=-1}; time_t v=mktime(&d); if(t) *t=v; return v; }

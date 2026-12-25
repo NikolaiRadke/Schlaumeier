@@ -77,7 +77,15 @@ You don't need to install anything, a browser is enough:
 3. Continue with step 3 of the [setup](#setup).
 
 If the board is not in the list, switch it off, unplug the USB cable, hold the top button and plug the cable back in.
-When there is a newer version, the page tells you as soon as you connect. You install it with one click. Your settings are kept.
+
+### Updates
+
+Schlaumeier checks once a day whether there is a newer version. If so, it says so once and shows a small arrow at the top left of
+the home screen. Tap the top button to open the update, hold it to install. Or just say "Update". This can take a few minutes, and your settings
+are kept. If the new version does not start, the old one comes back by itself. Nothing is installed without you.
+
+This needs firmware newer than 0.9.7. Install that one via USB: the setup page tells you about new versions as soon as
+you connect.
 
 In German it listens for its name, "Schlaumeier", in the other languages for "Hi ESP". You can change that on the setup
 page, even to [your own wake word](#your-own-wake-word).
@@ -186,6 +194,7 @@ These guides are in German:
 
 - [Skills](doku/Skills.md): teach Schlaumeier something new, with [ready-made skills](skills) in five languages
 - [AI models](doku/Modelle.md): how Schlaumeier keeps up when a provider replaces a model
+- [Provider file](doku/Anbieter.md): what to do when a provider changes its interface
 - [Calendar](doku/Kalender.md): where to find the iCal address
 - [Pictures](doku/Bilder.md): your own pictures and the picture frame
 
@@ -202,7 +211,8 @@ what counts.
 
 - The wake word is recognised on the chip. Audio is only sent after the wake word or a press of the button.
 - After that, your voice goes to the AI provider you chose, together with the last exchanges and your notes.
-- Once a day it fetches the [model list](modelle.json) from GitHub. Nothing about you is sent along.
+- Once a day it fetches the [model list](modelle.json) and the [provider file](anbieter.json) from GitHub and checks for a
+  new version. Nothing about you is sent along.
 - Weather and place search use Open-Meteo, timetables Transitous, pictures Wikipedia.
 - The home address is optional and stays on the device. When you ask for a connection, its coordinates and your
   destination go to Transitous.

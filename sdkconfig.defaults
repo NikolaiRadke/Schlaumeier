@@ -6,6 +6,11 @@ CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
 
+# Auf Groesse uebersetzen: die Firmware muss zweimal in den Flash passen
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+# Startet eine neue Version nicht richtig, kommt die alte zurueck (main/update.h)
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
 # PSRAM (8 MB Octal)
 CONFIG_SPIRAM=y
 CONFIG_SPIRAM_MODE_OCT=y

@@ -12,6 +12,7 @@
 #include "cJSON.h"
 #include "config.h"
 #include "models.h"
+#include "api.h"
 #include "usage.h"
 #include "search.h"
 #include "lang.h"
@@ -118,24 +119,28 @@ static bool search_mistral(const char *query, bool table, char *answer, int answ
     cJSON *ws = cJSON_CreateObject();
     cJSON_AddStringToObject(ws, "type", "web_search");
     cJSON_AddItemToArray(tools, ws);
+    api_out(API_MISTRAL_SEARCH, req);
     char *body = cJSON_PrintUnformatted(req);
     cJSON_Delete(req);
     if (!body) return false;
     ESP_LOGI(TAG, "Suche (Mistral): %s", query);
+    char url[256];
+    api_url(API_MISTRAL_SEARCH, model, url, sizeof(url));
     int status = 0;
-    char *resp = post_json("https://api.mistral.ai/v1/conversations", g_cfg.mistral_key, body, table ? 60000 : 25000, &status);
+    char *resp = post_json(url, g_cfg.mistral_key, body, table ? 60000 : 25000, &status);
     free(body);
     if (!resp) { snprintf(answer, answer_len, "%s", M("Suche nicht erreichbar", "search unreachable")); return false; }
     cJSON *j = cJSON_Parse(resp);
     if (status != 200 || !j) {
         ESP_LOGW(TAG, "HTTP %d: %.300s", status, resp);
-        if (model_error(status, resp)) models_refresh();
+        if (status >= 400 && status != 401 && status != 429) models_refresh();
         free(resp);
         cJSON_Delete(j);
         snprintf(answer, answer_len, M("Suche fehlgeschlagen (HTTP %d)", "search failed (HTTP %d)"), status);
         return false;
     }
     free(resp);
+    api_in(API_MISTRAL_SEARCH, j);
     const cJSON *item;
     cJSON_ArrayForEach(item, cJSON_GetObjectItemCaseSensitive(j, "outputs")) {
         const cJSON *type = cJSON_GetObjectItemCaseSensitive(item, "type");
@@ -201,13 +206,16 @@ static bool search(const char *query, bool table, char *answer, int answer_len, 
     cJSON_AddStringToObject(loc, "country", "DE");
     cJSON_AddStringToObject(loc, "city", g_cfg.ort_name);
     cJSON_AddItemToArray(tools, ws);
+    api_out(API_OPENAI_SEARCH, req);
     char *body = cJSON_PrintUnformatted(req);
     cJSON_Delete(req);
     if (!body) return false;
 
     ESP_LOGI(TAG, "Suche: %s", query);
+    char url[256];
+    api_url(API_OPENAI_SEARCH, model, url, sizeof(url));
     int status = 0;
-    char *resp = post_json("https://api.openai.com/v1/responses", g_cfg.openai_key, body, table ? 60000 : 25000, &status);
+    char *resp = post_json(url, g_cfg.openai_key, body, table ? 60000 : 25000, &status);
     free(body);
     if (!resp) {
         snprintf(answer, answer_len, "%s", M("Suche nicht erreichbar", "search unreachable"));
@@ -224,13 +232,14 @@ static bool search(const char *query, bool table, char *answer, int answer_len, 
         const cJSON *err = cJSON_GetObjectItemCaseSensitive(j, "error");
         const cJSON *msg = err ? cJSON_GetObjectItemCaseSensitive(err, "message") : NULL;
         ESP_LOGW(TAG, "HTTP %d: %s", status, cJSON_IsString(msg) ? msg->valuestring : "?");
-        if (model_error(status, cJSON_IsString(msg) ? msg->valuestring : NULL)) models_refresh();
+        if (status >= 400 && status != 401 && status != 429) models_refresh();
         snprintf(answer, answer_len, M("Suche fehlgeschlagen (HTTP %d)", "search failed (HTTP %d)"), status);
         cJSON_Delete(j);
         return false;
     }
 
     // Text und erste Quelle aus output[] -> message -> content[] -> output_text
+    api_in(API_OPENAI_SEARCH, j);
     int searches = 0;
     const cJSON *item;
     cJSON_ArrayForEach(item, cJSON_GetObjectItemCaseSensitive(j, "output")) {

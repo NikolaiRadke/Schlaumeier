@@ -1,5 +1,6 @@
 // Modell-Liste: eingebaut (modelle.json), aus dem Zwischenspeicher im Flash oder frisch
-// aus dem GitHub-Repo. Siehe models.h
+// aus dem GitHub-Repo. Laedt dabei auch die Anbieter-Datei (api.h) und sucht nach neuer
+// Firmware (update.h). Siehe models.h
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,26 +10,23 @@
 #include "freertos/semphr.h"
 #include "freertos/idf_additions.h"
 #include "esp_app_desc.h"
-#include "esp_crt_bundle.h"
-#include "esp_heap_caps.h"
-#include "esp_http_client.h"
 #include "esp_log.h"
 #include "cJSON.h"
+#include "api.h"
 #include "config.h"
 #include "lang.h"
 #include "models.h"
 #include "net.h"
+#include "repo.h"
 #include "storage.h"
+#include "update.h"
 
 static const char *TAG = "modelle";
 
-#define LIST_URL    "https://raw.githubusercontent.com/NikolaiRadke/Schlaumeier/main/modelle.json"
 #define LIST_FORMAT 1
-#define CACHE_FILE  "modelle.json"
 #define BODY_MAX    (16 * 1024)
 #define REFRESH_S   (24 * 3600)
 #define RETRY_S     (30 * 60)       // nach einem Fehler
-#define USER_AGENT  "Schlaumeier/1.0"
 
 extern const char s_builtin[] asm("_binary_modelle_json_start");
 
@@ -44,7 +42,6 @@ static list_t s_list;
 static SemaphoreHandle_t s_mx;
 static volatile bool s_busy, s_abort;
 static time_t s_next;
-static char *s_save;                // geladene Liste, wartet aufs Schreiben in den Flash
 
 static void lock(void) { xSemaphoreTake(s_mx, portMAX_DELAY); }
 static void unlock(void) { xSemaphoreGive(s_mx); }
@@ -56,20 +53,6 @@ static bool name_ok(const char *s)
     size_t n = strlen(s);
     return n > 0 && n < MODEL_NAME_LEN &&
            strspn(s, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_") == n;
-}
-
-// Ist die Firmware mindestens Version 'min' ("1.2")?
-static bool firmware_ok(const char *min)
-{
-    const char *have = esp_app_get_description()->version;
-    for (int i = 0; i < 4; i++) {
-        char *eh, *em;
-        long h = strtol(have, &eh, 10), m = strtol(min, &em, 10);
-        if (h != m) return h > m;
-        have = *eh == '.' ? eh + 1 : eh;
-        min = *em == '.' ? em + 1 : em;
-    }
-    return true;
 }
 
 static void price(const cJSON *o, const char *key, float *out)
@@ -96,7 +79,7 @@ static bool parse_list(const char *txt, list_t *out)
                 const cJSON *name = cJSON_GetObjectItemCaseSensitive(e, "modell");
                 const cJSON *min = cJSON_GetObjectItemCaseSensitive(e, "ab_firmware");
                 if (!cJSON_IsString(name) || !name_ok(name->valuestring)) continue;
-                if (min && (!cJSON_IsString(min) || !firmware_ok(min->valuestring))) continue;
+                if (min && (!cJSON_IsString(min) || version_cmp(esp_app_get_description()->version, min->valuestring) < 0)) continue;
                 model_t *m = &out->m[r];
                 strcpy(m->name, name->valuestring);
                 // Nicht genannte Preise bleiben, wie sie waren
@@ -136,54 +119,43 @@ static bool use_list(const char *txt, const char *from)
     return true;
 }
 
+// Beide Dateien werden gleich geladen, geprueft und im Flash aufgehoben
+static const struct { const char *name; bool (*use)(const char *txt, const char *from); } FILES[] = {
+    { "modelle.json", use_list }, { "anbieter.json", api_use },
+};
+#define FILE_N (int)(sizeof(FILES) / sizeof(FILES[0]))
+static char *s_save[2];             // geladene Dateien, warten aufs Schreiben in den Flash
+
 void models_init(void)
 {
     s_mx = xSemaphoreCreateMutex();
     use_list(s_builtin, "eingebaut");
-    char *txt = storage_read(CACHE_FILE, NULL);
-    if (txt) use_list(txt, "gespeichert");
-    free(txt);
+    api_init();
+    for (int i = 0; i < FILE_N; i++) {
+        char *txt = storage_read(FILES[i].name, NULL);
+        if (txt) FILES[i].use(txt, "gespeichert");
+        free(txt);
+    }
 }
 
 // ---- Laden -----------------------------------------------------------------------
-static char *download(void)
-{
-    esp_http_client_config_t c = {
-        .url = LIST_URL,
-        .crt_bundle_attach = esp_crt_bundle_attach,
-        .timeout_ms = 10000,
-        .buffer_size = 2048,
-        .user_agent = USER_AGENT,
-    };
-    esp_http_client_handle_t h = esp_http_client_init(&c);
-    if (!h) return NULL;
-    char *buf = NULL;
-    if (esp_http_client_open(h, 0) != ESP_OK) {
-        ESP_LOGW(TAG, "keine Verbindung");
-    } else {
-        esp_http_client_fetch_headers(h);
-        int status = esp_http_client_get_status_code(h), got = 0, r = 0;
-        if (status != 200) ESP_LOGW(TAG, "HTTP %d", status);
-        else buf = heap_caps_malloc(BODY_MAX, MALLOC_CAP_SPIRAM);
-        while (buf && !s_abort && got < BODY_MAX - 1 && (r = esp_http_client_read(h, buf + got, BODY_MAX - 1 - got)) > 0) got += r;
-        if (buf) buf[got] = 0;
-        if (buf && (s_abort || r < 0 || !esp_http_client_is_complete_data_received(h))) { free(buf); buf = NULL; }
-    }
-    esp_http_client_cleanup(h);
-    return buf;
-}
-
 static void fetch_task(void *arg)
 {
-    char *txt = download();
-    bool ok = txt && !s_abort && use_list(txt, "GitHub");
-    if (ok) {
-        lock();
-        free(s_save);
-        s_save = txt;       // schreibt models_tick: Flash-Schreiben geht nicht aus einer Task mit PSRAM-Stack
-        unlock();
-    } else free(txt);
-    s_next = time(NULL) + (s_abort ? 60 : ok ? REFRESH_S : RETRY_S);
+    bool all = true;
+    for (int i = 0; i < FILE_N && !s_abort; i++) {
+        char *txt = repo_get(FILES[i].name, BODY_MAX, &s_abort);
+        if (txt && !s_abort && FILES[i].use(txt, "GitHub")) {
+            lock();
+            free(s_save[i]);
+            s_save[i] = txt;    // schreibt models_tick: Flash-Schreiben geht nicht aus einer Task mit PSRAM-Stack
+            unlock();
+        } else {
+            free(txt);
+            all = false;
+        }
+    }
+    if (!s_abort && !update_check(&s_abort)) all = false;
+    s_next = time(NULL) + (s_abort ? 60 : all ? REFRESH_S : RETRY_S);
     s_busy = false;
     vTaskDeleteWithCaps(NULL);
 }
@@ -191,14 +163,15 @@ static void fetch_task(void *arg)
 void models_tick(time_t now, bool session)
 {
     if (session || s_busy) return;
-    if (s_save) {
+    for (int i = 0; i < FILE_N; i++) {
         lock();
-        char *txt = s_save;
-        s_save = NULL;
+        char *txt = s_save[i];
+        s_save[i] = NULL;
         unlock();
+        if (!txt) continue;
         // Nur schreiben, wenn sich etwas geaendert hat: schont den Flash
-        char *old = storage_read(CACHE_FILE, NULL);
-        if (!old || strcmp(old, txt)) storage_write_safe(CACHE_FILE, txt);
+        char *old = storage_read(FILES[i].name, NULL);
+        if (!old || strcmp(old, txt)) storage_write_safe(FILES[i].name, txt);
         free(old);
         free(txt);
         return;

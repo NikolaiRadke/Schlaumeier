@@ -22,6 +22,7 @@
 #include "esp_websocket_client.h"
 #include "mbedtls/base64.h"
 #include "cJSON.h"
+#include "api.h"
 #include "config.h"
 #include "models.h"
 #include "audio.h"
@@ -111,6 +112,13 @@ static void ws_send_json(cJSON *o)
     if (txt && s_ws && esp_websocket_client_is_connected(s_ws))
         esp_websocket_client_send_text(s_ws, txt, strlen(txt), pdMS_TO_TICKS(3000));
     free(txt);
+}
+
+// Nachricht an OpenAI nach dem Verbindungsaufbau
+static void ws_send_event(cJSON *o)
+{
+    api_event_out(API_OPENAI_VOICE, o);
+    ws_send_json(o);
 }
 
 static void ws_event(void *arg, esp_event_base_t base, int32_t id, void *data)
@@ -218,6 +226,7 @@ static void send_session_update(void)
     cJSON *tools = tools_definitions();
     if (tools) cJSON_AddItemToObject(s, "tools", tools);
     cJSON_AddStringToObject(s, "tool_choice", "auto");
+    api_out(API_OPENAI_VOICE, ev);
     ws_send_json(ev);
     cJSON_Delete(ev);
 
@@ -225,8 +234,20 @@ static void send_session_update(void)
     cJSON *hist = cJSON_CreateArray();
     memory_history_events(hist);
     cJSON *it;
-    cJSON_ArrayForEach(it, hist) ws_send_json(it);
+    cJSON_ArrayForEach(it, hist) ws_send_event(it);
     cJSON_Delete(hist);
+}
+
+// Rahmen um die Tondaten, beim Start der Sitzung aus der Anbieter-Datei geholt
+static EXT_RAM_BSS_ATTR char s_head[API_HEAD_LEN], s_tail[API_TAIL_LEN];
+
+static int wrap_audio(char *msg, const unsigned char *b64, size_t len)
+{
+    size_t h = strlen(s_head), t = strlen(s_tail);
+    memcpy(msg, s_head, h);
+    memcpy(msg + h, b64, len);
+    memcpy(msg + h + len, s_tail, t + 1);
+    return h + len + t;
 }
 
 static void upload_audio(void)
@@ -246,12 +267,8 @@ static void upload_audio(void)
         size_t olen = 0;
         mbedtls_base64_encode(b64, sizeof(b64), &olen, (const unsigned char *)pcm24, n24 * 2);
         // JSON von Hand bauen: spart Speicher und Zeit
-        static const char head[] = "{\"type\":\"input_audio_buffer.append\",\"audio\":\"";
-        static EXT_RAM_BSS_ATTR char msg[sizeof(head) + sizeof(b64) + 4];
-        memcpy(msg, head, sizeof(head) - 1);
-        memcpy(msg + sizeof(head) - 1, b64, olen);
-        memcpy(msg + sizeof(head) - 1 + olen, "\"}", 3);
-        if (esp_websocket_client_send_text(s_ws, msg, sizeof(head) - 1 + olen + 2, pdMS_TO_TICKS(200)) < 0) break;
+        static EXT_RAM_BSS_ATTR char msg[API_HEAD_LEN + sizeof(b64) + API_TAIL_LEN];
+        if (esp_websocket_client_send_text(s_ws, msg, wrap_audio(msg, b64, olen), pdMS_TO_TICKS(200)) < 0) break;
     }
 }
 
@@ -280,7 +297,7 @@ static void send_response_create(void)
     s_resp_active = true;
     cJSON *o = cJSON_CreateObject();
     cJSON_AddStringToObject(o, "type", "response.create");
-    ws_send_json(o);
+    ws_send_event(o);
     cJSON_Delete(o);
 }
 
@@ -294,7 +311,7 @@ static void request_response(void)
     ESP_LOGI(TAG, "Frage ergaenzt: laufende Antwort abbrechen und neu anfordern");
     cJSON *o = cJSON_CreateObject();
     cJSON_AddStringToObject(o, "type", "response.cancel");
-    ws_send_json(o);
+    ws_send_event(o);
     cJSON_Delete(o);
     audio_stop();
     s_audio_started = false;
@@ -362,7 +379,7 @@ static void tool_done(tool_job_t *j)
     cJSON_AddStringToObject(item, "type", "function_call_output");
     cJSON_AddStringToObject(item, "call_id", j->call_id);
     cJSON_AddStringToObject(item, "output", j->result ? j->result : "{}");
-    ws_send_json(o);
+    ws_send_event(o);
     cJSON_Delete(o);
     free_job(j);
     if (s_tools_running > 0) s_tools_running--;
@@ -469,7 +486,7 @@ static void delete_item(const char *item_id)
     cJSON *o = cJSON_CreateObject();
     cJSON_AddStringToObject(o, "type", "conversation.item.delete");
     cJSON_AddStringToObject(o, "item_id", item_id);
-    ws_send_json(o);
+    ws_send_event(o);
     cJSON_Delete(o);
 }
 
@@ -508,6 +525,7 @@ static void handle_event(const char *txt)
 {
     cJSON *ev = cJSON_Parse(txt);
     if (!ev) return;
+    api_in(API_OPENAI_VOICE, ev);
     const char *type = jstr(ev, "type");
     if (!type) { cJSON_Delete(ev); return; }
 
@@ -584,6 +602,8 @@ static void handle_event(const char *txt)
         const char *msg = jstr(err, "message");
         ESP_LOGE(TAG, "Fehler: %s", msg ? msg : txt);
         const char *code = jstr(err, "code");
+        if (code && (strstr(code, "unknown_param") || strstr(code, "missing_required") || strstr(code, "invalid_value") || strstr(code, "invalid_type")))
+            models_refresh();         // Felder umbenannt? Vielleicht steht es schon in der Anbieter-Datei
         // Harmlose Fehler (z. B. leerer Puffer) ignorieren, echte beenden die Sitzung
         if (code && (strstr(code, "invalid_api_key") || strstr(code, "insufficient_quota") || strstr(code, "model_not_found"))) {
             static char why[160];
@@ -699,6 +719,7 @@ static void gm_send_setup(void)
     cJSON *lc = cJSON_AddArrayToObject(itc, "languageCodes");
     cJSON_AddItemToArray(lc, cJSON_CreateString(lang_bcp47()));
     cJSON_AddObjectToObject(s, "outputAudioTranscription");
+    api_out(API_GEMINI_VOICE, root);
     ws_send_json(root);
     cJSON_Delete(root);
 }
@@ -707,17 +728,13 @@ static void gm_upload_audio(void)
 {
     static EXT_RAM_BSS_ATTR int16_t pcm[UPLOAD_CHUNK];
     static EXT_RAM_BSS_ATTR unsigned char b64[UPLOAD_CHUNK * 2 * 4 / 3 + 8];
-    static const char head[] = "{\"realtimeInput\":{\"audio\":{\"mimeType\":\"audio/pcm;rate=16000\",\"data\":\"";
-    static EXT_RAM_BSS_ATTR char msg[sizeof(head) + sizeof(b64) + 8];
+    static EXT_RAM_BSS_ATTR char msg[API_HEAD_LEN + sizeof(b64) + API_TAIL_LEN];
     int budget = 3;
     while (budget-- > 0 && xStreamBufferBytesAvailable(s_up) >= sizeof(pcm)) {
         xStreamBufferReceive(s_up, pcm, sizeof(pcm), 0);
         size_t olen = 0;
         mbedtls_base64_encode(b64, sizeof(b64), &olen, (const unsigned char *)pcm, sizeof(pcm));
-        memcpy(msg, head, sizeof(head) - 1);
-        memcpy(msg + sizeof(head) - 1, b64, olen);
-        memcpy(msg + sizeof(head) - 1 + olen, "\"}}}", 5);
-        if (esp_websocket_client_send_text(s_ws, msg, sizeof(head) - 1 + olen + 4, pdMS_TO_TICKS(200)) < 0) break;
+        if (esp_websocket_client_send_text(s_ws, msg, wrap_audio(msg, b64, olen), pdMS_TO_TICKS(200)) < 0) break;
     }
 }
 
@@ -805,6 +822,7 @@ static void gm_handle(const char *txt)
 {
     cJSON *ev = cJSON_Parse(txt);
     if (!ev) return;
+    api_in(API_GEMINI_VOICE, ev);
     const cJSON *sc = cJSON_GetObjectItemCaseSensitive(ev, "serverContent");
     const cJSON *tc = cJSON_GetObjectItemCaseSensitive(ev, "toolCall");
     const cJSON *um = cJSON_GetObjectItemCaseSensitive(ev, "usageMetadata");
@@ -950,6 +968,8 @@ static void worker(void *arg)
                         else if (model_error(s_http_status, s_close_reason)) model_gone(why, sizeof(why));
                         else if (s_close_reason[0])
                             snprintf(why, sizeof(why), "%s: %s", pn, s_close_reason);
+                        // Vielleicht hat der Anbieter etwas umgestellt und die Dateien im Repo wissen es schon
+                        if (!key_bad && (s_http_status >= 400 || s_close_reason[0])) models_refresh();
                         if (s_heard_speech && !s_http_status && !s_close_reason[0]) set_state(RT_ENDED, NULL);
                         else set_state(RT_FAILED, why);
                     }
@@ -1056,17 +1076,18 @@ bool rt_start(void)
 {
     if (s_mistral) return chain_start();
     if (s_active) return true;
-    char uri[160], headers[300];
+    char uri[256], headers[300], model[MODEL_NAME_LEN];
     s_gemini = config_provider() == PROV_GEMINI;
     if (s_gemini) {
-        snprintf(uri, sizeof(uri), "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent");
+        model_name(MODEL_GEMINI_VOICE, model);
+        api_url(API_GEMINI_VOICE, model, uri, sizeof(uri));
         snprintf(headers, sizeof(headers), "x-goog-api-key: %s\r\n", g_cfg.gemini_key);
     } else {
-        char model[MODEL_NAME_LEN];
         model_name(MODEL_OPENAI_VOICE, model);
-        snprintf(uri, sizeof(uri), "wss://api.openai.com/v1/realtime?model=%s", model);
+        api_url(API_OPENAI_VOICE, model, uri, sizeof(uri));
         snprintf(headers, sizeof(headers), "Authorization: Bearer %s\r\n", g_cfg.openai_key);
     }
+    api_audio(s_gemini ? API_GEMINI_VOICE : API_OPENAI_VOICE, s_head, s_tail);
     esp_websocket_client_config_t c = {
         .uri = uri,
         .headers = headers,

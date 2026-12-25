@@ -19,6 +19,7 @@
 #include "usage.h"
 #include "storage.h"
 #include "ui.h"
+#include "update.h"
 #include "cal.h"
 #include "lang.h"
 #include "logo.h"
@@ -78,6 +79,7 @@ void ui_init(void)
 static char *s_ans;                       // Kopie der gezeigten Antwort
 static const font_t *s_ans_font = &font_text;
 static int s_ans_start[PAGE_MAX + 1];     // Anfang jeder Seite (Latin-1-Position)
+static bool s_offer_on;                   // Frage nach dem Firmware-Update ist zu sehen
 static int s_ans_pages, s_ans_page, s_ans_round;
 static bool s_ans_follow;
 static volatile bool s_ans_on;            // Antwortseiten sind gerade zu sehen
@@ -93,6 +95,7 @@ static void begin(void)
     s_ans_on = false;
     s_dep_on = false;
     s_player_on = false;
+    s_offer_on = false;
 }
 
 // ---- Verlauf der letzten Anzeigen -------------------------------------------------
@@ -630,6 +633,11 @@ void ui_idle(void)
         snprintf(buf, sizeof(buf), "%02d:%02d", t.tm_hour, t.tm_min);
         gfx_text_aligned(&font_big, 0, buf, ALIGN_CENTER, BLACK);
         draw_battery(198, 3);
+        if (update_available(NULL, 0)) {        // neue Firmware: kleiner Pfeil links oben
+            gfx_fill_rect(6, 2, 2, 7, BLACK);
+            for (int i = 0; i < 4; i++) gfx_fill_rect(3 + i, 6 + i, 8 - 2 * i, 1, BLACK);
+            gfx_fill_rect(2, 12, 10, 2, BLACK);
+        }
         int tl = tools_timer_left();
         if (tl >= 60) snprintf(buf, sizeof(buf), T("Timer: noch %d Min.", "Timer: %d min left", "Temporizador: %d min", "Minuteur : %d min", "Timer: ancora %d min"), (tl + 59) / 60);
         else if (tl > 0) snprintf(buf, sizeof(buf), "%s", T("Timer: gleich fertig", "Timer: almost done", "Temporizador: ya casi", "Minuteur : presque fini", "Timer: quasi finito"));
@@ -682,6 +690,51 @@ void ui_idle(void)
     sheet_free(&ev);
     sheet_free(&shop);
     sheet_free(&todo);
+}
+
+// ---- Neue Firmware ----
+void ui_update_offer(const char *version)
+{
+    s_widget = false;
+    begin();
+    char buf[48];
+    title_bar(T("Update", "Update", "Actualización", "Mise à jour", "Aggiornamento"));
+    draw_face(FACE_IDLE, 100, 66, 50);
+    snprintf(buf, sizeof(buf), T("Version %s ist da!", "Version %s is here!", "¡Versión %s disponible!", "Version %s disponible !", "È uscita la versione %s!"), version);
+    centered_fit(96, buf);
+    gfx_text_box(&font_text, 4, 120, 192, 76, T("Oberen Knopf gedrückt halten: installieren. Kurz tippen: später.", "Hold the upper button to install. Tap it for later.", "Mantén el botón de arriba para instalar. Toque corto: luego.", "Maintiens le bouton du haut pour installer. Appui court : plus tard.", "Tieni premuto il tasto in alto per installare. Tocco breve: dopo."), ALIGN_CENTER, true, BLACK);
+    s_offer_on = true;
+    end();
+}
+
+bool ui_update_visible(void) { return s_offer_on; }
+
+void ui_update_running(const char *version, int percent)
+{
+    s_widget = false;
+    begin();
+    char buf[48];
+    title_bar(T("Update", "Update", "Actualización", "Mise à jour", "Aggiornamento"));
+    draw_face(FACE_THINKING, 100, 66, 50);
+    gfx_rect(14, 100, 172, 14, BLACK);
+    if (percent > 0) gfx_fill_rect(16, 102, 168 * percent / 100, 10, BLACK);
+    if (percent < 100) snprintf(buf, sizeof(buf), T("Ich lade Version %s.", "Loading version %s.", "Cargando la versión %s.", "Je charge la version %s.", "Carico la versione %s."), version);
+    else snprintf(buf, sizeof(buf), "%s", T("Fertig, ich starte neu.", "Done, restarting.", "Listo, reinicio.", "Terminé, je redémarre.", "Fatto, riavvio."));
+    centered_fit(120, buf);
+    if (percent < 100) gfx_text_box(&font_text, 4, 148, 192, 50, T("Bitte nicht ausschalten.", "Please don’t switch me off.", "No me apagues, por favor.", "Ne m’éteins pas, s’il te plaît.", "Non spegnermi, per favore."), ALIGN_CENTER, true, BLACK);
+    end();
+}
+
+void ui_update_done(const char *version)
+{
+    s_widget = false;
+    begin();
+    char buf[64];
+    title_bar(T("Update", "Update", "Actualización", "Mise à jour", "Aggiornamento"));
+    draw_face(FACE_SPEAKING, 100, 80, 62);
+    snprintf(buf, sizeof(buf), T("Geschafft! Ich habe jetzt Version %s.", "Done! I’m now on version %s.", "¡Hecho! Ahora tengo la versión %s.", "C’est fait ! J’ai maintenant la version %s.", "Fatto! Ora ho la versione %s."), version);
+    gfx_text_box(&font_text, 4, 128, 192, 72, buf, ALIGN_CENTER, true, BLACK);
+    end();
 }
 
 void ui_limit(void)

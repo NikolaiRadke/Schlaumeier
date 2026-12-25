@@ -334,7 +334,7 @@ static bool start(const char *name, int track)
     s_permille = 0;
     if (track < 0) {
         char *file = malloc(NAME_LEN);
-        uint32_t off, ms;
+        uint32_t off = 0, ms = 0;
         if (file && pos_get(name, file, &off, &ms))
             for (int i = 0; i < s_n; i++) if (!strcmp(s_files[i], file)) { s_track = i; s_off = off; s_ms = ms; break; }
         free(file);

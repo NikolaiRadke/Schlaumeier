@@ -96,6 +96,10 @@ int ui_answer_pages(void);       // Seitenzahl der gezeigten Antwort (0 = keine)
 bool ui_answer_next_page(void);  // naechste Seite; false, wenn es keine Seiten gibt
 void ui_error(const char *msg);
 void ui_limit(void);
+void ui_update_offer(const char *version);          // neue Firmware: Sprechknopf halten installiert sie
+bool ui_update_visible(void);                       // diese Frage ist gerade zu sehen
+void ui_update_running(const char *version, int percent);
+void ui_update_done(const char *version);
 void ui_quiet(int until_hour);
 
 // Visualisierungen
