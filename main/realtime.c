@@ -85,6 +85,7 @@ static bool s_audio_started;
 static bool s_followup_announced;
 static bool s_answered;                      // mindestens eine Antwort gegeben
 static bool s_user_speaking;                 // VAD meldet Sprache
+static int64_t s_t_asked, s_t_heard;         // Ende der Frage, Abschrift da (0 = schon gemeldet)
 static bool s_awaiting_tr;                   // warte auf Abschrift, bevor geantwortet wird
 static int64_t s_tr_deadline;
 static volatile bool s_user_end;             // per Taste oder "Danke" beendet
@@ -538,6 +539,10 @@ static void handle_event(const char *txt)
                 s_audio_started = true;
                 audio_play_reset_resampler();
                 set_state(RT_SPEAKING, NULL);
+                if (s_t_asked && s_t_heard)
+                    ESP_LOGI(TAG, "Wartezeit nach der Frage: Abschrift %d ms, dann erster Ton %d ms",
+                             (int)((s_t_heard - s_t_asked) / 1000), (int)((esp_timer_get_time() - s_t_heard) / 1000));
+                s_t_asked = s_t_heard = 0;
             }
             play_delta(delta);
         }
@@ -552,8 +557,13 @@ static void handle_event(const char *txt)
     } else if (!strcmp(type, "input_audio_buffer.speech_stopped")) {
         s_user_speaking = false;
         s_awaiting_tr = true;
-        s_tr_deadline = esp_timer_get_time() + 5000000;
+        s_t_asked = esp_timer_get_time();
+        s_t_heard = 0;
+        s_tr_deadline = s_t_asked + 5000000;
     } else if (!strcmp(type, "conversation.item.input_audio_transcription.completed")) {
+        s_t_heard = esp_timer_get_time();
+        const cJSON *sec = cJSON_GetObjectItemCaseSensitive(cJSON_GetObjectItemCaseSensitive(ev, "usage"), "seconds");
+        if (cJSON_IsNumber(sec)) usage_add_cost(sec->valuedouble / 60 * model_price(MODEL_OPENAI_STT).per_minute);
         handle_transcript(ev, false);
     } else if (!strcmp(type, "conversation.item.input_audio_transcription.failed")) {
         handle_transcript(ev, true);
@@ -981,7 +991,7 @@ static void worker(void *arg)
         if (xQueueReceive(s_q, &m, pdMS_TO_TICKS(20)) == pdTRUE) {
             switch (m.kind) {
                 case MSG_CONNECTED:
-                    ESP_LOGI(TAG, "verbunden");
+                    ESP_LOGI(TAG, "verbunden nach %d ms", (int)((esp_timer_get_time() - s_t_start) / 1000));
                     if (s_gemini) {
                         gm_send_setup();          // bereit erst nach setupComplete
                     } else {
@@ -1173,6 +1183,7 @@ static bool start(const char *skill, const char *name)
     s_user_end = false;
     s_user_speaking = false;
     s_awaiting_tr = false;
+    s_t_asked = s_t_heard = 0;
     s_gm_turn = false;
     s_gm_in[0] = 0;
     s_gm_out[0] = 0;

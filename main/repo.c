@@ -1,4 +1,5 @@
 // Dateien aus dem GitHub-Repo, siehe repo.h
+#include <stdbool.h>
 #include <stdlib.h>
 #include "esp_crt_bundle.h"
 #include "esp_heap_caps.h"

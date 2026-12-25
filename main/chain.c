@@ -60,6 +60,7 @@ static rt_state_t s_state = RT_ENDED;
 static EXT_RAM_BSS_ATTR char s_last_answer[1500];
 static int16_t *s_rec;                    // Aufnahme (PSRAM)
 static int s_rec_n;
+static int64_t s_t_asked, s_t_heard;      // Ende der Frage, Abschrift da (0 = schon gemeldet)
 static bool s_own;                        // eigener Anbieter statt Mistral
 
 static void set_state(rt_state_t s, const char *info)
@@ -559,6 +560,10 @@ static void play_samples(tts_ctx_t *c, const int16_t *pcm, int n)
         c->started = true;
         audio_play_reset_resampler();
         set_state(RT_SPEAKING, NULL);
+        if (s_t_asked && s_t_heard)
+            ESP_LOGI(TAG, "Wartezeit nach der Frage: Abschrift %d ms, dann erster Ton %d ms",
+                     (int)((s_t_heard - s_t_asked) / 1000), (int)((esp_timer_get_time() - s_t_heard) / 1000));
+        s_t_asked = s_t_heard = 0;
         if (!s_widget && s_last_answer[0]) ui_answer(s_last_answer, false);
     }
     c->samples += n;
@@ -823,7 +828,9 @@ static char *ask(bool answered)
         return NULL;
     }
     set_state(RT_THINKING, NULL);
+    s_t_asked = esp_timer_get_time();
     char *q = transcribe();
+    s_t_heard = esp_timer_get_time();
     if (s_stop) { free(q); return NULL; }
     shortcut_t sc = shortcut_match(q);
     if (sc) {                         // "Einkaufsliste": gleich anzeigen, ohne Antwort

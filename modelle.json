@@ -1,12 +1,12 @@
 {
   "format": 1,
-  "stand": "2026-12-24",
+  "stand": "2026-12-25",
   "modelle": {
     "openai_sprache": [
       {"modell": "gpt-realtime-2.1-mini", "ton_rein": 10, "ton_cache": 0.3, "ton_raus": 20, "text_rein": 0.6, "text_cache": 0.06, "text_raus": 2.4}
     ],
     "openai_abschrift": [
-      {"modell": "gpt-transcribe"}
+      {"modell": "gpt-transcribe", "je_minute": 0.0045}
     ],
     "openai_suche": [
       {"modell": "gpt-6-luna", "text_rein": 0.1, "text_raus": 0.5, "je_suche": 0.01}

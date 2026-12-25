@@ -100,6 +100,10 @@ function findSuccessors(role, current, source, today) {
     return found;
 }
 
+// Darf beim Nachfolger fehlen (OpenAI rechnet manche Abschriften nach Tokens ab): Lieber fehlt der kleine Betrag
+// in der Kostenanzeige, als dass der Schlaumeier verstummt
+const OPTIONAL = { openai_abschrift: ['je_minute'] };
+
 /** Um wie viel teurer ist der Nachfolger? Zaehlt der Preis, der am meisten steigt; undefined wenn einer fehlt */
 function priceFactor(entry, model, keys) {
     let factor = 0;
@@ -124,7 +128,8 @@ function updateEntry(role, entry, source, today, log, problems) {
 
     if (left <= SWITCH_DAYS) {
         const all = findSuccessors(role, entry.modell, source, today)
-            .map(next => ({ ...next, factor: priceFactor(entry, next.model, keys) }));
+            .map(next => ({ ...next, factor: priceFactor(entry, next.model, keys.filter(key =>
+                !OPTIONAL[role]?.includes(key) || sourcePrice(next.model, key) !== undefined)) }));
         let next = all.find(n => n.factor <= MAX_PRICE_FACTOR);
         if (!next && left <= LAST_DAYS)
             next = all.filter(n => n.factor <= LAST_PRICE_FACTOR).sort((a, b) => a.factor - b.factor)[0];

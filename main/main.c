@@ -184,6 +184,7 @@ static void handle_rt(const ev_t *e)
             }
             break;
         case RT_FAILED:
+            usage_save();
             mp3_after_session(true);
             ui_error(s_why[0] ? s_why : T("Die Verbindung ist fehlgeschlagen.", "The connection failed.", "La conexión ha fallado.", "La connexion a échoué.", "La connessione non è riuscita."));
             audio_tone(TONE_ERROR);

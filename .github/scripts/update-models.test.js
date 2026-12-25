@@ -81,6 +81,16 @@ test('kurz vor der Abschaltung: der guenstigste, hoechstens fuenfmal so teuer', 
     assert.equal(tooMuch.problems.length, 1);
 });
 
+test('Abschrift: auch ein Nachfolger ohne Minutenpreis', () => {
+    const l = { format: 1, stand: '2026-12-24', modelle: { openai_abschrift: [{ modell: 'gpt-transcribe', je_minute: 0.0045 }] } };
+    const r = run({
+        'gpt-transcribe': { mode: 'audio_transcription', input_cost_per_second: 7.5e-5, deprecation_date: '2027-01-02' },
+        'gpt-2-transcribe': { mode: 'audio_transcription', input_cost_per_token: 1e-6 }
+    }, l);
+    assert.deepEqual(JSON.parse(JSON.stringify(r.list.modelle.openai_abschrift)), [{ modell: 'gpt-2-transcribe' }]);
+    assert.deepEqual(r.problems, []);
+});
+
 test('nie zurueck auf eine aeltere Version', () => {
     const r = run({ 'gpt-realtime-2.1-mini': voice({ deprecation_date: '2027-01-20' }), 'gpt-realtime-2-mini': voice() });
     assert.equal(r.changed, false);
