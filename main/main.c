@@ -8,6 +8,7 @@
 #include "freertos/queue.h"
 #include "nvs_flash.h"
 #include "esp_app_desc.h"
+#include "esp_attr.h"
 #include "esp_log.h"
 #include "driver/gpio.h"
 #include "esp_sleep.h"
@@ -44,6 +45,7 @@ static const char *TAG = "main";
 typedef enum { EV_WAKE, EV_RT } ev_kind_t;
 typedef struct { ev_kind_t kind; rt_state_t st; char info[96]; } ev_t;
 static QueueHandle_t s_ev;
+static EXT_RAM_BSS_ATTR char s_why[200];   // letzte Fehlermeldung, fuer ev_t.info oft zu lang
 static time_t s_hold_until = 0;   // bis dahin bleibt die letzte Anzeige stehen
 static void browse_end(void);
 
@@ -56,7 +58,8 @@ static void on_wake(void)
 static void on_rt_state(rt_state_t st, const char *info)
 {
     ev_t e = { .kind = EV_RT, .st = st };
-    if (info) snprintf(e.info, sizeof(e.info), "%s", info);
+    if (st == RT_FAILED) snprintf(s_why, sizeof(s_why), "%s", info ? info : "");
+    else if (info) snprintf(e.info, sizeof(e.info), "%s", info);
     xQueueSend(s_ev, &e, pdMS_TO_TICKS(100));
 }
 
@@ -182,7 +185,7 @@ static void handle_rt(const ev_t *e)
             break;
         case RT_FAILED:
             mp3_after_session(true);
-            ui_error(e->info[0] ? e->info : T("Die Verbindung ist fehlgeschlagen.", "The connection failed.", "La conexión ha fallado.", "La connexion a échoué.", "La connessione non è riuscita."));
+            ui_error(s_why[0] ? s_why : T("Die Verbindung ist fehlgeschlagen.", "The connection failed.", "La conexión ha fallado.", "La connexion a échoué.", "La connessione non è riuscita."));
             audio_tone(TONE_ERROR);
             s_hold_until = time(NULL) + 20;
             break;

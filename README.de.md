@@ -66,7 +66,7 @@ Startbildschirm einen kleinen Pfeil. Tipp auf die obere Taste, um das Update zu 
 installieren. Oder sag einfach „Update“. Das kann ein paar Minuten dauern, deine Einstellungen bleiben erhalten. Startet die neue
 Version nicht, kommt die alte von selbst zurück. Ohne dich installiert er nichts.
 
-Das geht mit jeder Firmware nach 0.9.7. Die erste davon spielst du noch per USB auf: Die Einrichtungsseite sagt dir beim
+Das geht ab Firmware 0.9.8. Die erste davon spielst du noch per USB auf: Die Einrichtungsseite sagt dir beim
 Verbinden, wenn es eine neue Version gibt.
 
 Er hört auf seinen Namen, „Schlaumeier“. Auf der Einrichtungsseite kannst du auch „Hallo ESP“, „Hi ESP“ oder ein eigenes

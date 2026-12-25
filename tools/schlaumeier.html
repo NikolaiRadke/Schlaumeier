@@ -563,7 +563,7 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
   <div class="tab" id="tab-log">
   <section class="wide always">
     <h2><span class="ico">📜</span>Geräte-Log</h2>
-    <div id="log" data-dyn="1">Hier erscheinen die Meldungen des Schlaumeiers ab dem Verbinden, z. B. wenn du ihn ansprichst. Ältere Meldungen vom Start sind nicht dabei.</div>
+    <div id="log">Hier erscheinen die Meldungen des Schlaumeiers ab dem Verbinden, z. B. wenn du ihn ansprichst. Ältere Meldungen vom Start sind nicht dabei.</div>
     <div class="actions">
       <label style="margin:0;display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="verbose" checked> ausführliches Log (sonst nur Warnungen)</label>
       <button class="ghost" id="btnClearLog">Leeren</button>
@@ -2226,7 +2226,7 @@ async function loadMp3s() {
 function renderMp3s() {
   $("mpList").innerHTML = "";
   $("mpFolders").innerHTML = "";
-  if (!mp3s) return;
+  if (!mp3s || !mpCard) return;
   $("mpInfo").textContent = mpCard.state !== "ok" ? mpError(mpCard.state) : t("MP3s: {0} · {1} frei", mp3s.length, mpMB(mpCard.free * 1048576));
   const dirs = new Map();
   for (const f of mp3s) { const d = mpDirOf(f.path); if (!dirs.has(d)) dirs.set(d, []); dirs.get(d).push(f); }

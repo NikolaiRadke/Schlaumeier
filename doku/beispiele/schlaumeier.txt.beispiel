@@ -35,6 +35,14 @@ ORT_LON=9.73
 # Abfahrten: Heimat-Haltestellen (hoechstens 3, mit ; getrennt), deutschlandweit
 # HALTESTELLEN=Alexanderplatz; Hackescher Markt
 
+# Kalender: hoechstens 5, als iCal-Adresse, siehe doku/Kalender.md
+# KALENDER1_NAME=Familie
+# KALENDER1_URL=https://example.com/kalender.ics
+
+# Smart Home ueber Home Assistant, siehe doku/Smart-Home.md
+# HA_URL=http://192.168.1.20:8123
+# HA_TOKEN=...
+
 # Optional (Standardwerte stehen dahinter)
 # MODELL=              (leer = automatisch aus der Modell-Liste, z. B. gpt-realtime-2.1-mini)
 # STIMME=marin            (alloy, ash, ballad, cedar, coral, echo, marin, sage, shimmer, verse)

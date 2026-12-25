@@ -269,7 +269,7 @@ void ui_face(face_t f, const char *status)
     begin();
     title_bar("Schlaumeier");
     draw_face(f, 100, 98, 100);
-    if (status) gfx_text_box(&font_text, 4, 166, 192, 32, status, ALIGN_CENTER, true, BLACK);
+    if (status) gfx_text_box(&font_text, 4, 164, 192, 36, status, ALIGN_CENTER, true, BLACK);
     end();
 }
 
@@ -388,7 +388,9 @@ void ui_error(const char *msg)
     begin();
     title_bar(T("Hoppla", "Oops", "Vaya", "Oups", "Ops"));
     draw_face(FACE_SAD, 100, 84, 70);
-    gfx_text_box(&font_text, 4, 134, 192, 64, msg, ALIGN_CENTER, true, BLACK);
+    // Lange Meldungen in kleiner Schrift, damit das Ende nicht fehlt
+    const font_t *f = gfx_text_page(&font_text, 4, 134, 192, 64, msg, 0, ALIGN_CENTER, false, BLACK) < 0 ? &font_text : &font_small;
+    gfx_text_box(f, 4, 134, 192, 64, msg, ALIGN_CENTER, true, BLACK);
     end();
 }
 
@@ -1771,7 +1773,7 @@ void ui_show_usage(void)
     char a[16], b[16], line[64];
     fmt_dollar(a, sizeof(a), u->cost_today);
     snprintf(line, sizeof(line), T("Heute: %d Fragen", "Today: %d questions", "Hoy: %d preguntas", "Aujourd’hui : %d questions", "Oggi: %d domande"), u->questions_today);
-    gfx_text(&font_text, 8, 36, line, BLACK);
+    gfx_text(gfx_text_width(&font_text, line) <= 188 ? &font_text : &font_small, 8, 36, line, BLACK);
     snprintf(line, sizeof(line), T("Kosten heute: %s", "Cost today: %s", "Coste hoy: %s", "Coût du jour : %s", "Costo oggi: %s"), a);
     gfx_text(&font_text, 8, 54, line, BLACK);
     fmt_dollar(a, sizeof(a), u->cost_month);

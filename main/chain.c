@@ -90,7 +90,7 @@ static bool step_url(own_step_t step, const char *model, char *url, size_t len)
     static char why[200];
     char host[80];
     own_host(step, host, sizeof(host));
-    snprintf(why, sizeof(why), T("Die Adresse %s stimmt nicht. Bitte in der Konfiguration prüfen. Außerhalb deines Heimnetzes braucht sie https.", "The address %s is not valid. Please check the settings. Outside your home network it needs https.", "La dirección %s no es correcta. Revisa la configuración. Fuera de tu red doméstica necesita https.", "L’adresse %s n’est pas correcte. Vérifie la configuration. Hors de ton réseau local, il faut https.", "L’indirizzo %s non è corretto. Controlla le impostazioni. Fuori dalla rete di casa serve https."), host);
+    snprintf(why, sizeof(why), T("Die Adresse %s stimmt nicht. Bitte in der Konfiguration prüfen. Im Internet geht nur https.", "The address %s is not valid. Please check the settings. Outside your home network it needs https.", "La dirección %s no es correcta. Revisa la configuración. Fuera de tu red doméstica necesita https.", "L’adresse %s n’est pas correcte. Vérifie la configuration. Hors de ton réseau local, il faut https.", "L’indirizzo %s non è corretto. Controlla le impostazioni. Fuori dalla rete di casa serve https."), host);
     fail(why);
     return false;
 }

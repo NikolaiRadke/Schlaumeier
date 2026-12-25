@@ -81,6 +81,7 @@ In den Anweisungen kannst du die eingebauten Werkzeuge beim Namen nennen:
 | `merke` / `vergiss` | sich dauerhaft etwas merken oder es vergessen |
 | `wetter`, `abfahrten` | Wetter oder Abfahrten von Bus und Bahn |
 | `verbindung` | Weg mit Bus und Bahn von Tür zu Tür |
+| `zuhause` | Steckdosen, Lampen und mehr schalten, wenn [Home Assistant](Smart-Home.md) eingerichtet ist |
 | `suche` | im Internet nachschlagen (wenn die Suche eingeschaltet ist) |
 
 Eine Tabelle verlangst du mit „zeige_an, art tabelle“. Gib am besten ein Muster vor, eine Zeile je Eintrag und die Spalten mit `|` getrennt, zum Beispiel `1|8:00|Mathe`. Ein `>` am Anfang hebt eine Zeile hervor, ein `-` allein ist ein Trennstrich. Es passen höchstens 7 Spalten und 10 Zeilen, viele Spalten brauchen kurze Texte. Wird es zu breit, stehen bei bis zu drei Einträgen die Angaben unter dem Namen, sonst kürzt er. Der [Stundenplan](../skills/de/stundenplan.txt) zeigt beides. Dafür brauchst du Firmware 0.9.5 oder neuer.
@@ -131,7 +132,7 @@ Fass beides in höchstens drei kurzen Sätzen zusammen und sag, ob man eine Jack
 - Läuft gerade ein Gespräch, eine Geschichte oder die Ruhezeit, wartet der Skill bis zu zehn Minuten. Danach fällt er für dieses Mal aus.
 - Jeder Start zählt als eine Frage und kostet so viel wie eine. Ist das Tageslimit erreicht, startet er nicht.
 
-Beides brauchst du nicht von Hand zu schreiben: Auf der Einrichtungsseite steht es unter **Von selbst starten, Daten aus dem Internet**. Du brauchst dafür eine Firmware nach 0.9.7.
+Beides brauchst du nicht von Hand zu schreiben: Auf der Einrichtungsseite steht es unter **Von selbst starten, Daten aus dem Internet**. Du brauchst dafür Firmware 0.9.8 oder neuer.
 
 ## Noch zwei Beispiele
 
