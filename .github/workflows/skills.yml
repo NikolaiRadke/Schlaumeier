@@ -1,0 +1,21 @@
+# Prueft Uhrzeiten und Daten der Skills (siehe doku/Skills.md)
+name: Skills
+
+on:
+  push:
+    branches: [main]
+    paths: [main/plan.*, main/data.*, tests/skills.*, .github/workflows/skills.yml]
+  pull_request:
+    paths: [main/plan.*, main/data.*, tests/skills.*, .github/workflows/skills.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y libcjson-dev
+      - run: sh tests/skills.sh

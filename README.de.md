@@ -25,7 +25,7 @@ kein Ton das Gerät.
 | **Bilder** | Fotos aus der Wikipedia, eigene Bilder und ein Bilderrahmen im Ruhezustand |
 | **Alltag** | Timer, Erinnerungen, Listen, Wetter, Notizen („Merk dir, dass ...“) |
 | **Geschichten und Musik** | Spielt MP3s von einer SD-Karte (freiwillig) und merkt sich die Stelle |
-| **Skills** | Bring ihm mit einer kleinen Textdatei Neues bei, ganz ohne Programmieren. [Schon fertig](skills): Stundenplan, Fußball, Einmaleins-Quiz und Gute-Nacht-Geschichte |
+| **Skills** | Bring ihm mit einer kleinen Textdatei Neues bei, ganz ohne Programmieren. Skills können Daten aus dem Internet holen und zu festen Zeiten von selbst starten. [Schon fertig](skills): Stundenplan, Fußball, Einmaleins-Quiz und Gute-Nacht-Geschichte |
 | **Tabellen** | Zeigt Ergebnisse in Spalten, etwa die Bundesliga-Tabelle oder deinen Stundenplan |
 | **Kosten im Blick** | Tageslimit und Monatskosten auf dem Display |
 | **Kindersicherung** | Kindgerechte Antworten, Websuche und Wikipedia-Fotos sperrbar, Einstellungen geschützt |

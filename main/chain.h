@@ -5,7 +5,7 @@
 
 // Kette fuer Mistral und den eigenen Anbieter (Spracherkennung -> Chat -> Sprachausgabe), gleiche Schnittstelle wie rt_*
 void chain_init(rt_state_cb_t cb);
-bool chain_start(void);
+bool chain_start(const char *skill, const char *name);   // skill: gleich mit diesem Skill anfangen, sonst NULL
 void chain_stop(void);
 void chain_warm(void);
 bool chain_active(void);

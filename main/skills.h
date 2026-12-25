@@ -1,10 +1,14 @@
 #pragma once
 #include <stdbool.h>
+#include <time.h>
 #include "cJSON.h"
 
 // Skills: Textdateien skills/<id>.txt im Flash-Speicher, bearbeitet auf der Konfigseite.
 //   Name: Einmaleins-Quiz
 //   Wann: Wenn jemand das Einmaleins ueben will.
+//   Zeit: Mo-Fr 07:00                       (kann fehlen: startet dann von selbst, siehe plan.h)
+//   Daten: https://example.org/{datum}.json (kann fehlen, bis zu 3 Zeilen, siehe data.h)
+//   Felder: name, punkte                    (kann fehlen: nur diese Felder der Daten)
 //   ---
 //   Anweisungen ...
 // Das Modell sieht nur Name und "Wann" und laedt die Anweisungen mit dem Werkzeug "skill".
@@ -25,4 +29,10 @@ cJSON *skills_tool(void);                  // Werkzeug "skill" (NULL, wenn keine
 // ausfuehrt: Sie zeigt das Ergebnis als Tabelle. Gibt den Auftrag zurueck (free), sonst NULL.
 #define SKILL_SEARCH_MARK "#websuche"
 char *skills_search_order(const char *id);
-char *skills_load(const char *id);         // Ergebnis des Werkzeugs als JSON-Text
+char *skills_load(const char *id, const char *value);   // Ergebnis des Werkzeugs als JSON-Text; laedt auch die Daten
+
+// Skills mit "Zeit:". Nur aus dem Haupt-Task aufrufen
+void skills_plan_reload(void);             // nach dem Start und wenn sich ein Skill geaendert hat
+// Ist ein Skill dran? Er bleibt es bis zu 10 Minuten lang, falls gerade etwas anderes laeuft
+bool skills_due(time_t now, char id[SKILL_ID_MAX + 1], char name[64]);
+void skills_due_done(const char *id);

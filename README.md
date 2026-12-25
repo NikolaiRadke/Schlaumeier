@@ -30,7 +30,7 @@ wake word, no audio leaves the device.
 | **Pictures** | Photos from Wikipedia, your own pictures, and a picture frame when idle |
 | **Everyday helpers** | Timers, reminders, lists, weather, notes ("Remember that ...") |
 | **Stories and music** | Plays MP3s from an optional SD card and remembers where you left off |
-| **Skills** | Teach it something new with a small text file, no programming. [Ready-made](skills): timetable, football, times tables quiz and bedtime story |
+| **Skills** | Teach it something new with a small text file, no programming. Skills can fetch data from the internet and start on their own at set times. [Ready-made](skills): timetable, football, times tables quiz and bedtime story |
 | **Tables** | Shows results in columns, such as the league table or your lessons |
 | **Cost control** | Daily question limit and monthly cost on the display |
 | **Parental controls** | Child-friendly answers, web search and Wikipedia photos can be blocked, settings locked |
@@ -238,7 +238,7 @@ ready-made firmware. How well it listens depends on the training.
 | `main/chain.c` | Conversation with Mistral and custom providers: recognition, chat, speech output |
 | `main/own.c` | Custom provider: addresses, keys, cleaning up the answer |
 | `main/tools.c` | Tools for the model: timer, reminders, lists, quiet mode |
-| `main/shortcut.c`, `main/skills.c`, `main/table.c` | Shortcuts, skills, tables from the web search |
+| `main/shortcut.c`, `main/skills.c`, `main/plan.c`, `main/data.c`, `main/table.c` | Shortcuts, skills with start times and data, tables from the web search |
 | `main/wake.c`, `main/mww.cc`, `main/wakeword/` | Audio front end, wake words, built-in "Schlaumeier" model |
 | `main/ui.c`, `main/gfx.c`, `main/epd.c` | Screens, graphics, e-paper driver |
 | `main/lang.h` | Languages; texts are written as `T(de, en, es, fr, it)` |

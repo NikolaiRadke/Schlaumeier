@@ -43,7 +43,7 @@ static void *ps_malloc(size_t n)
     return p ? p : malloc(n);
 }
 
-static cJSON *parse_psram(const char *s)
+cJSON *json_parse_psram(const char *s)
 {
     cJSON_Hooks h = { .malloc_fn = ps_malloc, .free_fn = free };
     cJSON_InitHooks(&h);
@@ -120,7 +120,7 @@ static bool same_line(const char *a, const char *b)
 // ---- Auswerten --------------------------------------------------------------------
 bool transit_parse_stoptimes(const char *json, const char *line, int rows, time_t now, dep_board_t *b)
 {
-    cJSON *j = parse_psram(json);
+    cJSON *j = json_parse_psram(json);
     if (!j) return false;
     const cJSON *st = cJSON_GetObjectItemCaseSensitive(j, "stopTimes");
     if (!cJSON_IsArray(st)) { cJSON_Delete(j); return false; }
@@ -225,7 +225,7 @@ static bool parse_trip(const cJSON *it, route_trip_t *t)
 bool transit_parse_plan(const char *json, route_t *r)
 {
     r->n = 0;
-    cJSON *j = parse_psram(json);
+    cJSON *j = json_parse_psram(json);
     if (!j) return false;
     const cJSON *its = cJSON_GetObjectItemCaseSensitive(j, "itineraries"), *it;
     bool ok = cJSON_IsArray(its);
@@ -359,7 +359,7 @@ static bool find_stop(const char *query, bool nearest, stop_t *out)
     int status;
     char *body = http_get(url, &status);
     if (!body) return false;
-    cJSON *j = status == 200 ? parse_psram(body) : NULL;
+    cJSON *j = status == 200 ? json_parse_psram(body) : NULL;
     free(body);
     if (!cJSON_IsArray(j)) { cJSON_Delete(j); return false; }
     const cJSON *best = NULL, *m;
@@ -434,7 +434,7 @@ static bool find_spot(const char *query, const char *type, spot_t *o)
     snprintf(url, sizeof(url), API "/v1/geocode?text=%s%s&numResults=5&language=%s&place=%.3f,%.3f&placeBias=5", q, type, lang_code(), lat, lon);
     int status;
     char *body = http_get(url, &status);
-    cJSON *j = body && status == 200 ? parse_psram(body) : NULL;
+    cJSON *j = body && status == 200 ? json_parse_psram(body) : NULL;
     free(body);
     const cJSON *m = cJSON_GetArrayItem(j, 0);
     bool ok = m && (jnum(m, "lat") || jnum(m, "lon"));
