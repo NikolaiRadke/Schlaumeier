@@ -19,6 +19,7 @@
 #include "transit.h"
 #include "battery.h"
 #include "ui.h"
+#include "todo.h"
 #include "tools.h"
 #include "lang.h"
 #include "skills.h"
@@ -209,6 +210,11 @@ cJSON *tools_definitions(void)
         cJSON_ReplaceItemInObject(it, "description", cJSON_CreateString(nd));
         free(nd);
         break;
+    }
+    // Todo-Listen pro Person
+    cJSON_ArrayForEach(it, t) {
+        const cJSON *n = cJSON_GetObjectItem(it, "name");
+        if (cJSON_IsString(n) && !strcmp(n->valuestring, "liste")) { todo_extend_tool(it); break; }
     }
     // Websuche je nach Einstellung SUCHE: an, zuruf oder aus (Gemini hat die Google-Suche eingebaut)
     if (strcasecmp(config_search_mode(), "aus") && config_provider() != PROV_GEMINI) {
@@ -495,8 +501,14 @@ static char *t_zeige_an(const cJSON *a, bool *widget)
 static char *t_liste(const cJSON *a, bool *widget)
 {
     const char *aktion = str(a, "aktion"), *eintrag = str(a, "eintrag");
-    bool todo = !strcmp(str(a, "liste"), "todo");
-    const char *file = todo ? LIST_TODO_FILE : LIST_SHOP_FILE;
+    if (!strcmp(str(a, "liste"), "todo")) {
+        int who;
+        char *res = todo_run(aktion, str(a, "person"), eintrag, &who);
+        if (!ui_show_todo(who)) ui_show_list(LIST_TODO_TXT, NULL, 0);
+        *widget = true;
+        return res;
+    }
+    const char *file = LIST_SHOP_FILE;
     if (!strcmp(aktion, "hinzufuegen") && eintrag[0]) storage_append_line(file, eintrag);
     else if (!strcmp(aktion, "entfernen") && eintrag[0]) storage_remove_lines(file, eintrag);
     else if (!strcmp(aktion, "leeren")) storage_write(file, "");
@@ -509,7 +521,7 @@ static char *t_liste(const cJSON *a, bool *widget)
     char *save = NULL;
     for (char *l = copy ? strtok_r(copy, "\n", &save) : NULL; l && n < ITEMS; l = strtok_r(NULL, "\n", &save))
         if (l[0]) items[n++] = l;
-    if (!ui_show_sheet(todo ? SHEET_TODO : SHEET_SHOP)) ui_show_list(todo ? LIST_TODO_TXT : LIST_SHOP_TXT, NULL, 0);
+    if (!ui_show_sheet(SHEET_SHOP)) ui_show_list(LIST_SHOP_TXT, NULL, 0);
     *widget = true;
     char *out = dupf("{\"liste\":\"%s\"}", n ? "" : M("leer", "empty"));
     if (n) {

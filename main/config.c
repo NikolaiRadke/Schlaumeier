@@ -108,6 +108,11 @@ static void apply(const char *key, const char *val)
     else if (!strcasecmp(key, "WAKEWORD")) copy(g_cfg.wakeword, sizeof(g_cfg.wakeword),
         strcasestr(val, "hallo") ? "hallo_esp" : strcasestr(val, "hi") ? "hi_esp" :
         strcasestr(val, "schlau") ? "schlaumeier" : "eigenes");
+    else if (!strcasecmp(key, "EMPFINDLICHKEIT")) {
+        int e = atoi(val);
+        g_cfg.empfindlichkeit = e < -4 ? -4 : e > 4 ? 4 : e;
+    }
+    else if (!strcasecmp(key, "PERSONEN")) copy(g_cfg.personen, sizeof(g_cfg.personen), val);
     else if (!strcasecmp(key, "RUECKFRAGE")) g_cfg.rueckfrage = strcasecmp(val, "aus") && strcasecmp(val, "nein") && strcmp(val, "0");
     else if (!strcasecmp(key, "KINDER")) g_cfg.kinder = on_value(val);
     else if (!strcasecmp(key, "KINDER_SUCHE")) g_cfg.kinder_suche = on_value(val);
@@ -363,16 +368,17 @@ static char *dump_text(void)
         "SPRACHE=%s\nWLAN_SSID=%s\nWLAN_PASSWORT=%s\nANBIETER=%s\nOPENAI_KEY=%s\nGEMINI_KEY=%s\nMISTRAL_KEY=%s\n"
         "GEMINI_STIMME=%s\nGEMINI_MODELL=%s\nMISTRAL_STIMME=%s\nMISTRAL_MODELL=%s\nORT=%s\nORT_LAT=%.4f\nORT_LON=%.4f\n"
         "MODELL=%s\nSTIMME=%s\nZEITZONE=%s\nTAGESLIMIT=%d\nBUDGET_MONAT=%.2f\nLAUTSTAERKE=%d\nMIKRO_DB=%d\n"
-        "RUHE_BIS=%d\nSUCHE=%s\nSUCHMODELL=%s\nRUECKFRAGE=%s\nWAKEWORD=%s\nBILDERRAHMEN=%d\n"
+        "RUHE_BIS=%d\nSUCHE=%s\nSUCHMODELL=%s\nRUECKFRAGE=%s\nWAKEWORD=%s\nEMPFINDLICHKEIT=%d\nBILDERRAHMEN=%d\n"
         "KINDER=%s\nKINDER_SUCHE=%s\nKINDER_BILDER=%s\n",
         g_cfg.sprache, g_cfg.wlan_ssid, g_cfg.wlan_pass, g_cfg.anbieter, g_cfg.openai_key, g_cfg.gemini_key, g_cfg.mistral_key,
         g_cfg.gemini_stimme, g_cfg.gemini_modell, g_cfg.mistral_stimme, g_cfg.mistral_modell, g_cfg.ort_name, g_cfg.ort_lat, g_cfg.ort_lon,
         g_cfg.modell, g_cfg.stimme, g_cfg.zeitzone, g_cfg.tageslimit, g_cfg.budget_monat, g_cfg.lautstaerke,
         g_cfg.mikro_db, g_cfg.ruhe_bis_stunde, g_cfg.suche, g_cfg.suchmodell, g_cfg.rueckfrage ? "an" : "aus",
-        g_cfg.wakeword, g_cfg.bilderrahmen,
+        g_cfg.wakeword, g_cfg.empfindlichkeit, g_cfg.bilderrahmen,
         g_cfg.kinder ? "an" : "aus", g_cfg.kinder_suche ? "an" : "aus", g_cfg.kinder_bilder ? "an" : "aus");
     if (n < cap) n += own_dump(t + n, cap - n);
     if (n < cap) n += home_dump(t + n, cap - n);
+    if (n < cap && g_cfg.personen[0]) n += snprintf(t + n, cap - n, "PERSONEN=%s\n", g_cfg.personen);
     if (n < cap && g_cfg.haltestellen[0]) n += snprintf(t + n, cap - n, "HALTESTELLEN=%s\n", g_cfg.haltestellen);
     if (n < cap && g_cfg.heim_adresse[0])
         n += snprintf(t + n, cap - n, "HEIM_ADRESSE=%s\nHEIM_LAT=%.5f\nHEIM_LON=%.5f\n", g_cfg.heim_adresse, g_cfg.heim_lat, g_cfg.heim_lon);

@@ -81,7 +81,7 @@ You can call all built-in tools by name in the instructions. The names are Germa
 | `abspielen` | MP3 from the SD card. The conversation ends after it, so put it last | Title, chapter; also resume, stop and list |
 | `timer` | Set a timer, for example for brushing teeth or cooking | Duration, name; duration 0 cancels it |
 | `erinnere` | Reminder, the device rings then | Date and time, text |
-| `liste` | Shopping or to-do list | Add, remove, show or clear |
+| `liste` | Shopping or to-do list | Add, remove, show or clear; the to-do list also for one person |
 | `merke`, `vergiss` | Remember something permanently, or forget it | Note or keyword |
 | `termine` | Read appointments from your [calendars](Kalender.md), the next 60 days | Day, number of days, search word, calendar |
 | `wetter` | Weather in your town, today and the next two days | |

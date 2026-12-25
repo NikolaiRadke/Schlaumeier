@@ -9,7 +9,7 @@
       "file": "bootloader.bin",
       "offset": 0,
       "size": 22576,
-      "sha256": "40264e209e87e82264a62bd200b9c8679f9cd4100fa6a8030ea82ad070cc87e4"
+      "sha256": "eec731ba9bf609bc8a60a55d1a67e1d5a1f0cc930450449aa4c3ea4ec672d7e8"
     },
     {
       "file": "partition-table.bin",
@@ -20,8 +20,8 @@
     {
       "file": "schlaumeier.bin",
       "offset": 65536,
-      "size": 2333360,
-      "sha256": "ff3865bbfcba9444c81fe1f1c295d239ee27623f4b8e7356640935d6171bc0bf"
+      "size": 2337760,
+      "sha256": "73daeb8c55290db7e79bf0833d20618cdf44aac4356ab095678bf2f20b66f7fe"
     },
     {
       "file": "ota_data_initial.bin",

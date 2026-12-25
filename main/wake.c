@@ -33,6 +33,8 @@ static volatile bool s_streaming = false;
 static bool s_mww = false;          // "Schlaumeier" oder eigenes Wort aktiv
 static bool s_was_off = true;       // zuhoeren war aus: Erkenner neu aufwaermen
 
+static float s_wn_base;             // Schwelle von WakeNet ohne Regler, 0 = unbekannt
+
 static volatile bool s_pause, s_feed_idle, s_fetch_idle;
 
 static void feed_task(void *arg)
@@ -49,9 +51,34 @@ static void feed_task(void *arg)
     }
 }
 
+static void set_sensitivity(int level)
+{
+    if (s_mww) { mww_set_sensitivity(level); return; }
+    if (s_wn_base <= 0 || s_wn_base >= 1) return;
+    if (!level) { s_afe->reset_wakenet_threshold(s_data, 1); return; }
+    float t = mww_threshold(s_wn_base, level);
+    t = t < 0.4f ? 0.4f : t > 0.9999f ? 0.9999f : t;   // mehr erlaubt WakeNet nicht
+    int ok = s_afe->set_wakenet_threshold(s_data, 1, t);
+    ESP_LOGI(TAG, "Empfindlichkeit %d, Schwelle %.3f statt %.3f%s", level, t, s_wn_base, ok == 1 ? "" : " (abgelehnt)");
+}
+
+// Das Frontend verraet die Schwelle nicht, deshalb das Modell kurz selbst fragen
+static float wakenet_threshold(const char *name, det_mode_t mode)
+{
+    const esp_wn_iface_t *wn = name ? esp_wn_handle_from_name(name) : NULL;
+    model_iface_data_t *m = wn ? wn->create(name, mode) : NULL;
+    if (!m) return 0;
+    float t = wn->get_det_threshold(m, 1);
+    wn->destroy(m);
+    return t;
+}
+
 static void fetch_task(void *arg)
 {
+    int level = 0;
     for (;;) {
+        // Regler auf der Einrichtungsseite: gilt sofort. Nur hier, weil auch nur hier erkannt wird.
+        if (level != g_cfg.empfindlichkeit) set_sensitivity(level = g_cfg.empfindlichkeit);
         s_fetch_idle = s_pause;
         if (s_pause) { s_was_off = true; vTaskDelay(pdMS_TO_TICKS(20)); continue; }
         afe_fetch_result_t *res = s_afe->fetch(s_data);
@@ -102,6 +129,7 @@ bool wake_init(wake_cb_t on_wake, stream_cb_t on_audio)
     s_builtin = cfg->wakenet_model_name && strstr(cfg->wakenet_model_name, "halloesp") ? "Hallo ESP" : "Hi ESP";
     cfg->wakenet_init = !s_mww;
     cfg->wakenet_mode = DET_MODE_90;
+    if (!s_mww) s_wn_base = wakenet_threshold(cfg->wakenet_model_name, cfg->wakenet_mode);
     cfg->aec_init = true;
     cfg->vad_init = false;
     cfg->memory_alloc_mode = AFE_MEMORY_ALLOC_MORE_PSRAM;

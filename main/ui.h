@@ -83,6 +83,7 @@ typedef enum { SHEET_EVENTS, SHEET_SHOP, SHEET_TODO, SHEET_COUNT } ui_sheet_t;
 bool ui_home_page(int idx);         // false: so viele Seiten gibt es nicht
 int ui_home_index(void);            // gezeigte Seite, -1 = keine
 bool ui_show_sheet(ui_sheet_t kind);   // auf Zuruf: erste Seite davon; false, wenn leer
+bool ui_show_todo(int who);         // Aufgaben einer Person oder TODO_GROUPED = alle (todo.h)
 bool ui_is_idle(void);     // zeigt gerade den Startbildschirm
 void ui_sleep(void);
 void ui_reset_countdown(int s);   // Werksreset: beide Tasten gehalten, noch s Sekunden

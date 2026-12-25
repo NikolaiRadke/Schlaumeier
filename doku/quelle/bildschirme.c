@@ -10,6 +10,7 @@
 #include "lang.h"
 #include "config.h"
 #include "usage.h"
+#include "todo.h"
 
 #include "x.h"
 static int EV,TODO;
@@ -25,6 +26,10 @@ char *storage_read(const char *n, size_t *l){
   if(!strcmp(n,"liste.txt")) return strdup(T("Milch\nÄpfel\nKakao\nBrot\n","Milk\nApples\nCocoa\nBread\n","Leche\nManzanas\nCacao\nPan\n","Lait\nPommes\nCacao\nPain\n","Latte\nMele\nCacao\nPane\n"));
   if(!strcmp(n,"todo.txt")&&TODO) return strdup("Fix the bike\nTaxes\n");
   return NULL; }
+#ifndef REAL_TODO
+void people_get(people_t *p){ p->n=0; }
+char *todo_lines(int who){ return storage_read("todo.txt",NULL); }
+#endif
 int cal_upcoming(time_t now, char l[][64], int max){ if(!EV) return 0; const char*e[]={"16:30 Dentist","Tomorrow: Recycling","Thu 18:00 Dinner with Grandma"}; for(int i=0;i<3&&i<max;i++) strcpy(l[i],e[i]); return 3;}
 bool storage_ok(void){return true;} int storage_list(const char*d,char n[][40],int m){return 0;} bool storage_remove(const char*n){return true;} int esp_qrcode_get_size(void*q){return 0;} bool esp_qrcode_get_module(void*q,int x,int y){return 0;} int esp_qrcode_generate(esp_qrcode_config_t*c,const char*t){return 0;} void epd_show(const uint8_t*b,bool f){}
 static const char *PRE;   // Sprache oder "readme"

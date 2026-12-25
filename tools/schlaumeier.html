@@ -328,6 +328,11 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
       <div><label for="RUECKFRAGE">Rückfragen ohne Wake Word</label>
         <select id="RUECKFRAGE"><option value="an">an</option><option value="aus">aus</option></select></div>
     </div>
+    <div id="empfBox">
+      <label for="EMPFINDLICHKEIT">Empfindlichkeit: <span id="empfVal" data-dyn="1"></span></label>
+      <input type="range" id="EMPFINDLICHKEIT" min="-4" max="4" step="1" value="0" style="width:100%">
+      <div class="hint">Hört er schlecht, schieb nach rechts. Springt er von allein an, schieb nach links. Gilt sofort nach dem Speichern.</div>
+    </div>
     <div class="hint">Ohne eigenes Wort hört er auf Deutsch auf „Schlaumeier“, in allen anderen Sprachen auf „Hi ESP“.</div>
     <div class="row">
       <div><label for="SUCHE">Websuche</label>
@@ -401,7 +406,15 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
   <section class="col2">
     <h2><span class="ico">✅</span>Todo-Liste</h2>
     <div class="hint" style="margin-top:0">Eine Zeile pro Eintrag.</div>
-    <textarea id="todoText"></textarea>
+    <div id="peopleBox">
+      <label for="PERSONEN">Eigene Listen für</label>
+      <input type="text" id="PERSONEN" maxlength="190" placeholder="z. B. Anna, Ben, Mama">
+      <div class="hint">Namen mit Komma trennen, höchstens acht. Dann geht zum Beispiel: „Schreib Zimmer aufräumen auf Annas Liste“.</div>
+    </div>
+    <label for="todoShared" id="todoSharedLabel">Gemeinsame Liste</label>
+    <textarea id="todoShared"></textarea>
+    <div id="todoBoxes" data-dyn="1"></div>
+    <textarea id="todoText" style="display:none"></textarea>
     <div class="actions"><button id="btnTodoSave">Speichern</button><button class="ghost" id="btnTodoLoad">Laden</button><span class="msg" data-dyn="1" id="todoMsg"></span></div>
   </section>
   </div>
@@ -790,6 +803,13 @@ const I18N = {
   "Gelöscht.": ["Deleted.", "Borrada.", "Supprimée.", "Eliminata."],
   "Die Firmware kennt noch keine Skills. Bitte neue Firmware flashen.": ["The firmware doesn’t know skills yet. Please flash the new firmware.", "El firmware aún no conoce las habilidades. Graba el firmware nuevo.", "Le firmware ne connaît pas encore les compétences. Flashe le nouveau firmware.", "Il firmware non conosce ancora le abilità. Carica il nuovo firmware."],
   "Todo-Liste": ["To-do list", "Lista de pendientes", "Liste de tâches", "Lista delle cose da fare"],
+  "Empfindlichkeit:": ["Sensitivity:", "Sensibilidad:", "Sensibilité :", "Sensibilità:"],
+  "normal": ["normal", "normal", "normale", "normale"],
+  "Hört er schlecht, schieb nach rechts. Springt er von allein an, schieb nach links. Gilt sofort nach dem Speichern.": ["Move it right if it often misses the wake word, left if it starts by itself. Applies as soon as you save.", "Si te oye mal, muévelo a la derecha. Si se activa solo, a la izquierda. Se aplica al guardar.", "S’il t’entend mal, glisse vers la droite. S’il se déclenche tout seul, vers la gauche. Effectif dès l’enregistrement.", "Se ti sente male, sposta a destra. Se si attiva da solo, a sinistra. Vale subito dopo il salvataggio."],
+  "Eigene Listen für": ["Separate lists for", "Listas propias para", "Listes séparées pour", "Liste separate per"],
+  "z. B. Anna, Ben, Mama": ["e.g. Anna, Ben, Mum", "p. ej. Ana, Luis, mamá", "p. ex. Anna, Léo, Maman", "ad es. Anna, Luca, mamma"],
+  "Namen mit Komma trennen, höchstens acht. Dann geht zum Beispiel: „Schreib Zimmer aufräumen auf Annas Liste“.": ["Separate names with commas, eight at most. Then you can say: “Put tidy the room on Anna’s list”.", "Separa los nombres con comas, ocho como máximo. Así puedes decir: «Apunta ordenar el cuarto en la lista de Ana».", "Sépare les noms par des virgules, huit au maximum. Tu peux alors dire : « Ajoute ranger la chambre à la liste d’Anna ».", "Separa i nomi con virgole, al massimo otto. Poi puoi dire: «Metti riordinare la camera sulla lista di Anna»."],
+  "Gemeinsame Liste": ["Shared list", "Lista común", "Liste commune", "Lista comune"],
   "Eine Zeile pro Eintrag.": ["One line per item.", "Una línea por artículo.", "Une ligne par article.", "Una riga per voce."],
   "Eigenes Wake Word": ["Own wake word", "Palabra de activación propia", "Mot d’éveil personnalisé", "Parola di attivazione propria"],
   "Die beiden Dateien aus dem Colab-Training: <code>wakeword.tflite</code> und <code>wakeword.json</code>.": ["The two files from the Colab training: <code>wakeword.tflite</code> and <code>wakeword.json</code>.", "Los dos archivos del entrenamiento en Colab: <code>wakeword.tflite</code> y <code>wakeword.json</code>.", "Les deux fichiers de l’entraînement Colab : <code>wakeword.tflite</code> et <code>wakeword.json</code>.", "I due file dell’addestramento su Colab: <code>wakeword.tflite</code> e <code>wakeword.json</code>."],
@@ -1017,7 +1037,7 @@ const KEYS = ["SPRACHE","WLAN_SSID","WLAN_PASSWORT","ANBIETER","OPENAI_KEY","GEM
   "EIGEN_URL","EIGEN_KEY","EIGEN_MODELL","EIGEN_STT_URL","EIGEN_STT_KEY","EIGEN_STT_MODELL",
   "EIGEN_TTS_URL","EIGEN_TTS_KEY","EIGEN_TTS_MODELL","EIGEN_STIMME","EIGEN_PREIS","ORT","ORT_LAT","ORT_LON","ZEITZONE",
   "TAGESLIMIT","BUDGET_MONAT","LAUTSTAERKE","MIKRO_DB","RUHE_BIS","PERSOENLICHKEIT","SUCHE","SUCHMODELL",
-  "RUECKFRAGE","WAKEWORD","HALTESTELLEN","HEIM_ADRESSE","HEIM_LAT","HEIM_LON","BILDERRAHMEN","KINDER","KINDER_SUCHE","KINDER_BILDER","HA_URL","HA_TOKEN"];
+  "RUECKFRAGE","WAKEWORD","EMPFINDLICHKEIT","PERSONEN","HALTESTELLEN","HEIM_ADRESSE","HEIM_LAT","HEIM_LON","BILDERRAHMEN","KINDER","KINDER_SUCHE","KINDER_BILDER","HA_URL","HA_TOKEN"];
 const CAL_N = 5;
 for (let i = 1; i <= CAL_N; i++) KEYS.push(`KALENDER${i}_NAME`, `KALENDER${i}_URL`);
 const SECRET = new Set(["WLAN_PASSWORT","OPENAI_KEY","GEMINI_KEY","MISTRAL_KEY",
@@ -1298,6 +1318,11 @@ if (!("serial" in navigator)) $("noSerial").style.display = "block";
 // ---- Einstellungen ----
 for (let h = 0; h < 24; h++) $("RUHE_BIS").add(new Option(String(h), String(h)));
 for (const m of [0, 1, 2, 5, 10, 30, 60]) $("BILDERRAHMEN").add(new Option(String(m), String(m)));
+function showSens() {
+  const v = +$("EMPFINDLICHKEIT").value;
+  $("empfVal").textContent = v ? (v > 0 ? "+" : "−") + Math.abs(v) : t("normal");
+}
+$("EMPFINDLICHKEIT").oninput = showSens;
 $("LAUTSTAERKE").oninput = () => ($("volVal").textContent = $("LAUTSTAERKE").value);
 
 const STOP_N = 3;
@@ -1313,6 +1338,10 @@ function fieldGet(k) {
   if (k === "HALTESTELLEN") return [...Array(STOP_N).keys()].map(i => $("stop" + i).value.trim()).filter(Boolean).join("; ");
   const el = $(k);
   let v = el.value;
+  if (k === "PERSONEN") {
+    const n = peopleOf(v).join(", ");
+    return "PERSONEN" in loaded && n === peopleOf(loaded.PERSONEN).join(", ") ? loaded.PERSONEN : n;
+  }
   if (k === "PERSOENLICHKEIT") v = v.replace(/\s*\n\s*/g, " ").trim();
   if (/^EIGEN_.*(URL|MODELL)$|^HA_/.test(k)) v = v.trim();
   return v;
@@ -1329,8 +1358,54 @@ function fieldSet(k, v) {
   if (el.tagName === "SELECT" && ![...el.options].some(o => o.value === v) && v) el.add(new Option(v, v));
   el.value = v;
   if (k === "LAUTSTAERKE") $("volVal").textContent = v;
+  if (k === "EMPFINDLICHKEIT") showSens();
+  if (k === "PERSONEN") todoRender();
   if (k === "SPRACHE") fillVoices();
 }
+
+// Namen wie in main/todo.c: hoechstens 8, je hoechstens 23 Bytes, ohne Doppelpunkt
+function peopleOf(v) {
+  const out = [];
+  for (let n of v.split(/[,;\n]/)) {
+    n = n.replace(/:/g, "").trim();
+    while (new TextEncoder().encode(n).length > 23) n = [...n].slice(0, -1).join("");
+    n = n.trim();
+    if (n && !out.some(o => o.toLowerCase() === n.toLowerCase())) out.push(n);
+  }
+  return out.slice(0, 8);
+}
+const todoAreas = () => [$("todoShared"), ...$("todoBoxes").querySelectorAll("textarea")];
+// Aus den sichtbaren Feldern die Datei zusammensetzen
+function todoCollect() {
+  const lines = [];
+  for (const el of todoAreas())
+    for (const l of el.value.split("\n").map(l => l.trim()).filter(Boolean))
+      lines.push(el.dataset.name ? `${el.dataset.name}: ${l}` : l);
+  $("todoText").value = lines.map(l => l + "\n").join("");
+}
+// Die Datei auf die Felder verteilen
+function todoRender() {
+  const people = peopleOf($("PERSONEN").value), lists = [[], ...people.map(() => [])];
+  for (const l of $("todoText").value.split("\n").map(l => l.trim()).filter(Boolean)) {
+    const i = l.indexOf(":"), who = i < 0 ? "" : l.slice(0, i).trim().toLowerCase();
+    const p = people.findIndex(n => n.toLowerCase() === who), task = l.slice(i + 1).trim();
+    if (p < 0) lists[0].push(l);
+    else if (task) lists[p + 1].push(task);
+  }
+  $("todoSharedLabel").style.display = people.length ? "" : "none";
+  $("todoShared").value = lists[0].join("\n");
+  $("todoBoxes").replaceChildren(...people.flatMap((n, i) => {
+    const lab = document.createElement("label"), ta = document.createElement("textarea");
+    lab.textContent = n;
+    lab.htmlFor = ta.id = "todoP" + i;
+    ta.dataset.name = n;
+    ta.style.minHeight = "80px";
+    ta.value = lists[i + 1].join("\n");
+    return [lab, ta];
+  }));
+}
+for (const id of ["todoShared", "todoBoxes"]) $(id).addEventListener("input", () => { todoCollect(); updateDirty(); });
+$("PERSONEN").addEventListener("change", () => { todoRender(); updateDirty(); });
 
 async function loadCfg() {
   // Zeilen koennen durch Log-Ausgaben des Geraets zerstueckelt werden: fehlt etwas, noch einmal holen
@@ -1352,6 +1427,9 @@ async function loadCfg() {
   renderLock();
   $("homeSec").style.display = "HEIM_ADRESSE" in loaded ? "" : "none";     // erst ab Firmware 0.9.2
   $("haSec").style.display = "HA_URL" in loaded ? "" : "none";              // erst ab Firmware 0.9.8
+  $("empfBox").style.display = "EMPFINDLICHKEIT" in loaded ? "" : "none";   // erst ab der zweiten Firmware 1.0
+  $("peopleBox").style.display = "PERSONEN" in loaded ? "" : "none";
+  if (!("PERSONEN" in loaded)) { $("PERSONEN").value = ""; todoRender(); }
   $("heimMsg").textContent = "";
   $("haMsg").textContent = "";
   updateDirty();
@@ -1388,6 +1466,8 @@ function pendingChanges() {
 
 // ---- Sprache: Seite sofort umstellen, Geraet nach dem Speichern ----
 function relabel() {
+  showSens();
+  todoRender();
   $("btnConnect").textContent = port ? t("Trennen") : t("Verbinden");
   $("state").textContent = t(...stateMsg);
   for (const o of $("RUHE_BIS").options) o.text = t("{0} Uhr", o.value);
@@ -1467,8 +1547,8 @@ function updateDirty() {
   $("btnSave").textContent = n ? t(n === 1 ? "Einstellungen speichern ({0} Änderung)" : "Einstellungen speichern ({0} Änderungen)", n) : t("Einstellungen speichern");
   for (const [id, btn] of [["memText", "btnMemSave"], ["listText", "btnListSave"], ["todoText", "btnTodoSave"]]) {
     const d = !!port && $(id).value !== textBase[id];
-    $(id).classList.toggle("changed", d);
-    $(btn).classList.toggle("dirty", d);
+    for (const el of id === "todoText" ? todoAreas() : [$(id)]) el.classList.toggle("changed", d);
+    $(btn).classList.toggle("dirty", d || (id === "todoText" && changed.has("PERSONEN")));
   }
   const sd = !!port && skillDirty();
   for (const id of ["skillName", "skillId", "skillWhen", "skillTime", "skillData", "skillFieldList", "skillBody"]) $(id).classList.toggle("changed", sd);
@@ -2366,8 +2446,28 @@ $("btnMemLoad").onclick = async () => { try { $("memText").value = await readFil
 $("btnMemSave").onclick = async () => { try { await writeFile("gedaechtnis.txt", textBytes($("memText").value)); setBase("memText"); msg("memMsg", t("Gespeichert.")); } catch (e) { msg("memMsg", e.message, false); } };
 $("btnListLoad").onclick = async () => { try { $("listText").value = await readFile("liste.txt"); setBase("listText"); msg("listMsg", ""); } catch (e) { msg("listMsg", e.message, false); } };
 $("btnListSave").onclick = async () => { try { await writeFile("liste.txt", textBytes($("listText").value)); setBase("listText"); msg("listMsg", t("Gespeichert.")); } catch (e) { msg("listMsg", e.message, false); } };
-$("btnTodoLoad").onclick = async () => { try { $("todoText").value = await readFile("todo.txt"); setBase("todoText"); msg("todoMsg", ""); } catch (e) { msg("todoMsg", e.message, false); } };
-$("btnTodoSave").onclick = async () => { try { await writeFile("todo.txt", textBytes($("todoText").value)); setBase("todoText"); msg("todoMsg", t("Gespeichert.")); } catch (e) { msg("todoMsg", e.message, false); } };
+// Todo-Listen: alles steht in todo.txt, Aufgaben einer Person als "Anna: Zimmer aufräumen" (wie in main/todo.c).
+// todoText haelt die ganze Datei, die sichtbaren Felder zeigen sie je Person.
+async function loadTodo() {
+  $("todoText").value = await readFile("todo.txt");
+  todoRender();
+  todoCollect();      // gleiche Reihenfolge wie beim Speichern, sonst saehe es geaendert aus
+  setBase("todoText");
+}
+$("btnTodoLoad").onclick = async () => { try { await loadTodo(); msg("todoMsg", ""); } catch (e) { msg("todoMsg", e.message, false); } };
+$("btnTodoSave").onclick = async () => {
+  try {
+    const people = fieldGet("PERSONEN");
+    if ("PERSONEN" in loaded && people !== loaded.PERSONEN) {
+      check(await cmd("SET PERSONEN=" + people, okOrErr("SET")), "SET");
+      check(await cmd("SAVE", okOrErr("SAVE"), 8000), "SAVE");
+      loaded.PERSONEN = people;
+    }
+    await writeFile("todo.txt", textBytes($("todoText").value));
+    setBase("todoText");
+    msg("todoMsg", t("Gespeichert."));
+  } catch (e) { msg("todoMsg", e.message, false); }
+};
 
 let lastReminders = null;
 async function loadReminders() {
@@ -2415,7 +2515,7 @@ async function loadAll() {
   await loadStatus().catch(() => {});
   $("memText").value = await readFile("gedaechtnis.txt").catch(() => ""); setBase("memText");
   $("listText").value = await readFile("liste.txt").catch(() => ""); setBase("listText");
-  $("todoText").value = await readFile("todo.txt").catch(() => ""); setBase("todoText");
+  await loadTodo().catch(() => {});
   await loadSkills().catch(e => msg("skillMsg", e.message, false));
   await loadReminders().catch(() => {});
   await loadPics().catch(e => msg("picListMsg", e.message, false));

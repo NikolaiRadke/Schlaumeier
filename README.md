@@ -30,7 +30,7 @@ wake word, no audio leaves the device.
 | **Bus and train** | Departures for your home stops and connections from door to door ("How do I get to the zoo?"), via [Transitous](https://transitous.org) |
 | **Smart home** | Switches plugs, lights and more through [Home Assistant](doku/Smart-Home.md) in your home network |
 | **Pictures** | Photos from Wikipedia, your own pictures, and a picture frame when idle |
-| **Everyday helpers** | Timers, reminders, lists, weather, notes ("Remember that ...") |
+| **Everyday helpers** | Timers, reminders, lists (to-do lists per person too), weather, notes ("Remember that ...") |
 | **Stories and music** | Plays MP3s from an optional SD card and remembers where you left off |
 | **Skills** | Teach it something new with a small text file, no programming. Skills can fetch data from the internet and start on their own at set times. [Ready-made](skills): timetable, football, times tables quiz and bedtime story |
 | **Tables** | Shows results in columns, such as the league table or your lessons |
@@ -226,6 +226,17 @@ what counts.
   destination go to Transitous.
 - Wi-Fi password and API keys are stored **unencrypted** in the flash. Whoever has the device can read them.
 
+## To-do lists per person
+
+Enter the names under "Separate lists for" on the **Notes** tab of the setup page, for example "Anna, Ben". Then you can say
+"Put tidy the room on Anna's list", "What does Ben still have to do?" or "Anna has tidied her room". Tasks without a name go on
+the shared list. The names are sent to your AI provider along with your question.
+
+## Wake word sensitivity
+
+If it often misses the wake word or starts by itself, move the sensitivity slider under **Settings**. Further right it
+listens more easily but also starts by itself more often. It applies as soon as you save.
+
 ## Your own wake word
 
 Schlaumeier can also listen for a word of your choice. The notebook
@@ -242,7 +253,7 @@ ready-made firmware. How well it listens depends on the training.
 | `main/realtime.c` | Conversation with OpenAI and Gemini over WebSocket |
 | `main/chain.c` | Conversation with Mistral and custom providers: recognition, chat, speech output |
 | `main/own.c` | Custom provider: addresses, keys, cleaning up the answer |
-| `main/tools.c` | Tools for the model: timer, reminders, lists, quiet mode |
+| `main/tools.c`, `main/todo.c` | Tools for the model: timer, reminders, lists, quiet mode; to-do lists per person |
 | `main/home.c` | Smart home through Home Assistant |
 | `main/shortcut.c`, `main/skills.c`, `main/plan.c`, `main/data.c`, `main/table.c` | Shortcuts, skills with start times and data, tables from the web search |
 | `main/wake.c`, `main/mww.cc`, `main/wakeword/` | Audio front end, wake words, built-in "Schlaumeier" model |

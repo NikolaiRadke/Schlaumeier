@@ -16,6 +16,9 @@ bool mww_load(const char *tflite_path, const char *json_path);   // eigenes Mode
 bool mww_feed(const int16_t *samples, size_t n);
 // Nach einer Pause oder einem Gespraech: Verlauf vergessen
 void mww_reset(void);
+// Empfindlichkeit: 0 = Schwelle aus der Beschreibung, bis -4 strenger, bis 4 lockerer
+void mww_set_sensitivity(int level);
+float mww_threshold(float base, int level);   // dieselbe Rechnung fuer WakeNet
 const char *mww_name(void);   // z. B. "Schlaumeier"
 
 #ifdef __cplusplus

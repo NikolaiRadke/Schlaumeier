@@ -81,7 +81,7 @@ In den Anweisungen kannst du alle eingebauten Werkzeuge beim Namen nennen:
 | `abspielen` | MP3 von der SD-Karte. Danach endet das Gespräch, also ganz ans Ende damit | Titel, Kapitel; auch weiter, stopp und Liste |
 | `timer` | Timer stellen, zum Beispiel für Zähneputzen oder Kochen | Dauer, Name; Dauer 0 bricht ihn ab |
 | `erinnere` | Erinnerung, das Gerät klingelt dann | Tag und Uhrzeit, Text |
-| `liste` | Einkaufs- oder Todo-Liste | hinzufügen, entfernen, anzeigen oder leeren |
+| `liste` | Einkaufs- oder Todo-Liste | hinzufügen, entfernen, anzeigen oder leeren; bei der Todo-Liste auch für eine Person |
 | `merke`, `vergiss` | Sich dauerhaft etwas merken oder es vergessen | Notiz oder Stichwort |
 | `termine` | Termine aus deinen [Kalendern](Kalender.md) lesen, die nächsten 60 Tage | Tag, Anzahl Tage, Suchwort, Kalender |
 | `wetter` | Wetter an deinem Ort, heute und die nächsten zwei Tage | |
