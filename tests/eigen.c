@@ -108,6 +108,7 @@ int main(void)
 
     CHECK(shortcut_skill("Skill, Fußball.", "Fußball"));
     CHECK(shortcut_skill("Skill Fussball", "Fußball"));
+    CHECK(shortcut_skill("Still Fußball.", "Fußball") && !shortcut_skill("Sei still!", "Fußball"));
     CHECK(shortcut_skill("Starte bitte den Skill Fußball!", "Fußball"));
     CHECK(shortcut_skill("Skill Einmaleins", "Einmaleins-Quiz"));
     CHECK(shortcut_skill("Skill Einmaleins Quiz bitte", "Einmaleins-Quiz"));

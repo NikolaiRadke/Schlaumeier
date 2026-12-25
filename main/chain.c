@@ -126,6 +126,8 @@ static char *finish(esp_http_client_handle_t h, int *status, body_sink_t sink, v
     // In kurzen Schritten warten, damit die Taste auch hier sofort abbricht
     int64_t end = esp_timer_get_time() + (s_own ? TIMEOUT_OWN_MS : TIMEOUT_MS) * 1000LL;
     int64_t hd;
+    // meldet sonst jeden Warteschritt; das ausfuehrliche Log (console.c) stellt es wieder an
+    esp_log_level_set("HTTP_CLIENT", ESP_LOG_ERROR);
     esp_http_client_set_timeout_ms(h, 500);
     do hd = esp_http_client_fetch_headers(h);
     while (hd == -ESP_ERR_HTTP_EAGAIN && !s_stop && esp_timer_get_time() < end);
@@ -907,7 +909,6 @@ void chain_init(rt_state_cb_t cb)
 {
     s_cb = cb;
     s_own = config_provider() == PROV_OWN;
-    esp_log_level_set("HTTP_CLIENT", ESP_LOG_ERROR);   // meldet sonst jeden Warteschritt in finish()
     uint8_t *store = heap_caps_malloc(UP_BUF_BYTES + 1, MALLOC_CAP_SPIRAM);
     StaticStreamBuffer_t *sb = heap_caps_malloc(sizeof(StaticStreamBuffer_t), MALLOC_CAP_INTERNAL);
     s_up = xStreamBufferCreateStatic(UP_BUF_BYTES, FRAME * 2, store, sb);

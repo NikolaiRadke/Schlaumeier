@@ -125,7 +125,8 @@ static void squash(const char *in, char *out, int cap)
 
 bool shortcut_skill(const char *t, const char *name)
 {
-    static const char SKILL[] = "skill skills habilidad compétence abilità";
+    // "still": so versteht Whisper das Wort gern; ohne den Namen dahinter zaehlt es nicht
+    static const char SKILL[] = "skill skills skil still stil habilidad compétence abilità";
     char norm[96], want[96], said[96];
     if (!t || strlen(t) > 80 || strlen(name) > 80) return false;
     text_normalize(name, norm, sizeof(norm));
