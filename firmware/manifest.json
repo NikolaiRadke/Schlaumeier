@@ -1,30 +1,37 @@
 {
-  "version": "2026-12-24",
-  "release": "0.9.7",
+  "version": "2026-12-25",
+  "release": "0.9.8",
   "chip": "ESP32-S3",
   "flash_mb": 8,
+  "ota": 1,
   "parts": [
     {
       "file": "bootloader.bin",
       "offset": 0,
-      "size": 22496,
-      "sha256": "cf5e39d790a2735c73c5fbd7adc44b2a7382ad88f438021df5882b4ba0c8f3eb"
+      "size": 22576,
+      "sha256": "5f7cb2520689bf930ca644b1c73ea5461230b5e2a79985ce414bc6d717157a3e"
     },
     {
       "file": "partition-table.bin",
       "offset": 32768,
       "size": 3072,
-      "sha256": "0d44f9b0a31e649b6a166672f3a51d8052e1bb8a3cbd520414339db8da6e60fd"
+      "sha256": "660a32946033e83d354c68ad969d4edc5f0b7cf140ff52bb8cbd971f57d5f47a"
     },
     {
       "file": "schlaumeier.bin",
       "offset": 65536,
-      "size": 2469648,
-      "sha256": "c5309e477cc234648c2b4544838fc89b338ffd3b768a4ba73aaa4a8cbcb3a4e6"
+      "size": 2377872,
+      "sha256": "0fa0aa541d15541f6a979832da82461139a634711e57668125382566a5c25ea2"
+    },
+    {
+      "file": "ota_data_initial.bin",
+      "offset": 5439488,
+      "size": 8192,
+      "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
     },
     {
       "file": "srmodels.bin",
-      "offset": 4259840,
+      "offset": 5447680,
       "size": 860761,
       "sha256": "619edc6f4ceb347dea2f0e534f06f3ddd2a482670ce64541341f149efb69fc53"
     }
