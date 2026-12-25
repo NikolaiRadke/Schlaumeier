@@ -1,5 +1,7 @@
 # Skills für den Schlaumeier
 
+*🇬🇧 English version: [Skills.en.md](Skills.en.md)*
+
 Mit Skills bringst du dem Schlaumeier neue Fähigkeiten bei, ohne die Firmware zu ändern. Ein Skill ist eine kleine Textdatei im Speicher des Schlaumeiers. Darin steht, **wann** der Skill passt und **was** der Schlaumeier dann tun soll.
 
 Beispiele: ein Einmaleins-Quiz, eine Gute-Nacht-Geschichte, ein Vokabeltrainer, Familienrezepte oder ein Ratespiel.
