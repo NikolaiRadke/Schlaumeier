@@ -2,7 +2,7 @@
 
 ## 2026
 
-* **25.12.2026** 1.0, third build: [Skills](doku/Skills.en.md) can read calendar addresses (iCal), for example a school timetable from WebUntis. A cancelled appointment of a series no longer shows up in the calendar. Install it via USB.
+* **25.12.2026** 1.0, third build: [Skills](doku/Skills.en.md) can read calendar addresses (iCal). A cancelled appointment of a series no longer shows up in the calendar. Install it via USB.
 * **25.12.2026** 1.0, second build: To-do lists per person, and a slider for how easily it reacts to the wake word. The version number stays the same, so this one does not come over Wi-Fi: install it via USB.
 * **25.12.2026** 1.0: The first finished version. More free memory. Skills with web search, like football, now tell you the actual results. The log shows how long an answer takes, and the cards on the setup page stay in place while installing. From 0.9.8 on, the update comes over Wi-Fi.
 * **25.12.2026** 0.9.8: Switches plugs and lights through [Home Assistant](doku/Smart-Home.md). [Skills](doku/Skills.md) can fetch data from the internet and start on their own at set times. Works with [your own AI provider](doku/Eigener-Anbieter.md), even at home. Switches to a new AI model by itself when a provider replaces one. From this version on, updates come over Wi-Fi; install this one via USB.

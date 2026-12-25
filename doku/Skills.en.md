@@ -122,7 +122,7 @@ Show the next three holidays with zeige_an, art tabelle, each row with name, fir
 - **`Fields:`** only these fields reach the AI, separated by commas. That keeps the answer fast and cheap. Without this line everything is passed on, at most 6000 characters per address.
 - **Placeholders:** `{date}` becomes 2026-12-25, `{date+7}` is a week later, and there are `{year}`, `{month}` and `{day}`.
 - **`{value}`** stands for what someone asks about, such as a postcode or a word. Explain in the "When" what is meant. If it is missing, Schlaumeier asks.
-- **Calendars:** an iCal address works too (`https://` or `webcal://`). Schlaumeier turns it into a list of appointments for today and the next 13 days, with time, title and place. Cancelled appointments are marked "CANCELLED". `Fields:` has no effect here. The skill [Timetable from a calendar](../skills/en/timetable_calendar.txt) works this way. Unlike the calendars from the setup page, these appointments don't appear on the idle screen.
+- **Calendars:** an iCal address works too (`https://` or `webcal://`). Schlaumeier turns it into a list of appointments for today and the next 13 days, with time, title and place. Cancelled appointments are marked "CANCELLED". `Fields:` has no effect here. Unlike the calendars from the setup page, these appointments don't appear on the idle screen.
 - JSON works best, plain text and CSV work too. Normal web pages are not suitable, use web search for those.
 
 The AI gets the data, but not the address. Still, don't pass on a skill file if the address contains a personal key. And only install skills from others if you know the addresses in them.
