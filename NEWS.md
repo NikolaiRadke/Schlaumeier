@@ -2,6 +2,7 @@
 
 ## 2026
 
+* **25.12.2026** 0.9.8: Switches plugs and lights through [Home Assistant](doku/Smart-Home.md). [Skills](doku/Skills.md) can fetch data from the internet and start on their own at set times. Works with [your own AI provider](doku/Eigener-Anbieter.md), even at home. Switches to a new AI model by itself when a provider replaces one. From this version on, updates come over Wi-Fi; install this one via USB.
 * **24.12.2026** The manual is now available in German, English, Spanish, French and Italian.
 * **24.12.2026** 0.9.7: Fixes a bug in 0.9.6: after the wake word he sometimes could not connect and did not answer.
 * **24.12.2026** 0.9.6: Listens for its own name: say "Schlaumeier". This is the default in German, in other languages you can choose it on the setup page. Your own wake word now works with the ready-made firmware too.
