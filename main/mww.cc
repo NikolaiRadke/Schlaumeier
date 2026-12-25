@@ -301,4 +301,21 @@ void mww_reset(void)
     s_warmup = kWarmupMs / (kStepMs * s_frames_per_run);
 }
 
+// Auf der Logit-Skala macht eine Stufe ueberall aehnlich viel aus.
+// Beim eingebauten Wort (0,98) reicht das von 0,996 bis 0,90.
+float mww_threshold(float base, int level)
+{
+    float logit = std::log(base / (1.0f - base)) - 0.425f * level;
+    return 1.0f / (1.0f + std::exp(-logit));
+}
+
+void mww_set_sensitivity(int level)
+{
+    if (!s_net) return;
+    float cutoff = mww_threshold(s_set.cutoff, level);
+    // Das Modell liefert hoechstens 255, die Summe muss darueber liegen koennen
+    s_sum_needed = std::min((int)std::lround(cutoff * 255.0f * s_set.window), 255 * s_set.window - 1);
+    ESP_LOGI(TAG, "Empfindlichkeit %d, Schwelle %.3f", level, cutoff);
+}
+
 const char *mww_name(void) { return s_set.name; }

@@ -24,7 +24,7 @@ kein Ton das Gerät.
 | **Bus und Bahn** | Abfahrten an deinen Haltestellen und Verbindungen von Tür zu Tür („Wie komme ich zum Zoo?“), über [Transitous](https://transitous.org) |
 | **Smart Home** | Schaltet Steckdosen, Lampen und mehr über [Home Assistant](doku/Smart-Home.md) in deinem Heimnetz |
 | **Bilder** | Fotos aus der Wikipedia, eigene Bilder und ein Bilderrahmen im Ruhezustand |
-| **Alltag** | Timer, Erinnerungen, Listen, Wetter, Notizen („Merk dir, dass ...“) |
+| **Alltag** | Timer, Erinnerungen, Listen (Todo-Listen auch pro Person), Wetter, Notizen („Merk dir, dass ...“) |
 | **Geschichten und Musik** | Spielt MP3s von einer SD-Karte (freiwillig) und merkt sich die Stelle |
 | **Skills** | Bring ihm mit einer kleinen Textdatei Neues bei, ganz ohne Programmieren. Skills können Daten aus dem Internet holen und zu festen Zeiten von selbst starten. [Schon fertig](skills): Stundenplan, Fußball, Einmaleins-Quiz und Gute-Nacht-Geschichte |
 | **Tabellen** | Zeigt Ergebnisse in Spalten, etwa die Bundesliga-Tabelle oder deinen Stundenplan |
@@ -122,6 +122,17 @@ Mit Skills lernt der Schlaumeier Neues. Vier fertige in fünf Sprachen liegen im
 
 Mit „Skills“ zeigt er die Liste, mit „Skill Stundenplan“ startest du einen direkt. Wie du eigene schreibst, steht in
 [Skills.md](doku/Skills.md).
+
+### Todo-Listen pro Person
+
+Trag im Reiter **Notizen** unter „Eigene Listen für“ die Namen ein, zum Beispiel „Anna, Ben“. Dann geht „Schreib Zimmer
+aufräumen auf Annas Liste“, „Was muss Ben noch machen?“ oder „Anna hat das Zimmer aufgeräumt“. Aufgaben ohne Namen kommen
+auf die gemeinsame Liste. Die Namen gehen mit der Frage an deinen KI-Anbieter.
+
+### Hört er schlecht oder springt er von allein an?
+
+Unter **Einstellungen** gibt es einen Regler für die Empfindlichkeit des Wake Words. Nach rechts hört er leichter, springt
+aber öfter von allein an. Nach links ist es umgekehrt. Es gilt sofort nach dem Speichern.
 
 ### Eigenes Wake Word
 

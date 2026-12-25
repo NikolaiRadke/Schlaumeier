@@ -19,6 +19,7 @@
 #include "usage.h"
 #include "storage.h"
 #include "ui.h"
+#include "todo.h"
 #include "update.h"
 #include "cal.h"
 #include "lang.h"
@@ -36,6 +37,7 @@ static bool s_pending_full = true;    // erstes Bild mit vollem Refresh
 static bool s_widget = false;
 static bool s_screen_idle = false;    // zuletzt gezeichnet: Ruhebildschirm
 static bool s_frame_on = false;       // Ruhebildschirm zeigt gerade ein Bild (Bilderrahmen)
+static int s_who = -1, s_who_page;    // gezeigte Todo-Liste einer Person und deren Seite, -1 = keine
 static int s_home_idx = -1;           // gezeigte Seite hinter dem Startbildschirm, -1 = keine
 static bool s_player_on = false;      // MP3-Spieler ist gerade zu sehen
 static bool s_dep_on = false;         // Abfahrtstafel ist gerade zu sehen
@@ -92,6 +94,7 @@ static void begin(void)
     s_screen_idle = false;
     s_frame_on = false;
     s_home_idx = -1;
+    s_who = -1;
     s_ans_on = false;
     s_dep_on = false;
     s_player_on = false;
@@ -447,7 +450,8 @@ static void sheet_free(sheet_t *s)
     free(s->items);
 }
 
-static void sheet_load(sheet_t *s, ui_sheet_t kind)
+// who gilt nur fuer die Todo-Liste: TODO_GROUPED, TODO_FLAT oder eine Person
+static void sheet_load(sheet_t *s, ui_sheet_t kind, int who)
 {
     memset(s, 0, sizeof(*s));
     s->title = kind == SHEET_EVENTS ? T("Termine", "Appointments", "Citas", "Rendez-vous", "Appuntamenti")
@@ -463,7 +467,7 @@ static void sheet_load(sheet_t *s, ui_sheet_t kind)
         return;
     }
     s->bullets = true;
-    s->txt = storage_read(kind == SHEET_SHOP ? LIST_SHOP_FILE : LIST_TODO_FILE, NULL);
+    s->txt = kind == SHEET_SHOP ? storage_read(LIST_SHOP_FILE, NULL) : todo_lines(who);
     char *save = NULL;
     for (char *l = s->txt ? strtok_r(s->txt, "\r\n", &save) : NULL; l && s->n < SHEET_MAX; l = strtok_r(NULL, "\r\n", &save)) {
         while (*l == ' ') l++;
@@ -540,6 +544,14 @@ static int sheet_layout(const sheet_t *s, int bottom, int page)
     char buf[160];
     int y = 32, pages = 1;
     for (int i = 0; i < s->n; i++) {
+        if (s->items[i][0] == TODO_HEAD) {      // Name; darunter muss noch eine Aufgabe passen
+            const int hh = font_title.height + 2;
+            if (y > 32) y += 4;
+            if (y + hh + font_text.height > bottom) { pages++; y = 32; }
+            if (pages - 1 == page) gfx_text_box(&font_title, 6, y, 188, font_title.height, s->items[i] + 1, ALIGN_LEFT, true, BLACK);
+            y += hh;
+            continue;
+        }
         snprintf(buf, sizeof(buf), "%s%s", s->bullets ? "· " : "", s->items[i]);
         int h = gfx_text_box(&font_text, 6, y, 188, 4 * font_text.height, buf, ALIGN_LEFT, false, BLACK);
         if (y + h > bottom) { pages++; y = 32; }
@@ -570,12 +582,37 @@ static int sheet_pages(const sheet_t *s)
 
 int ui_home_index(void) { return s_home_idx; }
 
+// Seite page der Aufgaben einer Person. idx ist die Stelle, ab der die obere Taste weiterblaettert.
+static bool person_page(int who, int page, int idx)
+{
+    people_t p;
+    people_get(&p);
+    if (who >= p.n) return false;
+    sheet_t s;
+    sheet_load(&s, SHEET_TODO, who);
+    s.title = p.name[who];
+    int pages = sheet_pages(&s);
+    if (page < pages) {
+        begin();
+        sheet_draw(&s, page, pages);
+        s_home_idx = idx;
+        s_who = who;
+        s_who_page = page;
+        s_widget = true;
+        if (!page) remember(REPLAY_FRAME, false);
+        end();
+    }
+    sheet_free(&s);
+    return page < pages;
+}
+
 bool ui_home_page(int idx)
 {
+    if (s_who >= 0 && person_page(s_who, s_who_page + 1, s_home_idx)) return true;
     int first = 0;              // Nummer der ersten Seite dieses Blatts
     for (int k = 0; k < SHEET_COUNT; k++) {
         sheet_t s;
-        sheet_load(&s, k);
+        sheet_load(&s, k, TODO_GROUPED);
         int pages = sheet_pages(&s);
         bool here = idx >= first && idx < first + pages;
         if (here) {
@@ -597,7 +634,7 @@ bool ui_show_sheet(ui_sheet_t kind)
     int first = 0;
     for (int k = 0; k <= (int)kind; k++) {
         sheet_t s;
-        sheet_load(&s, k);
+        sheet_load(&s, k, TODO_GROUPED);
         int pages = sheet_pages(&s);
         if (k == (int)kind && pages) {
             begin();
@@ -614,13 +651,27 @@ bool ui_show_sheet(ui_sheet_t kind)
     return false;
 }
 
+bool ui_show_todo(int who)
+{
+    if (who < 0) return ui_show_sheet(SHEET_TODO);
+    // Danach geht es mit der letzten Seite vor dem Verlauf weiter, also hinter der Todo-Liste
+    int idx = -1;
+    for (int k = 0; k < SHEET_COUNT; k++) {
+        sheet_t s;
+        sheet_load(&s, k, TODO_GROUPED);
+        idx += sheet_pages(&s);
+        sheet_free(&s);
+    }
+    return person_page(who, 0, idx);
+}
+
 void ui_idle(void)
 {
     s_widget = false;
     sheet_t ev, shop, todo;
-    sheet_load(&ev, SHEET_EVENTS);
-    sheet_load(&shop, SHEET_SHOP);
-    sheet_load(&todo, SHEET_TODO);
+    sheet_load(&ev, SHEET_EVENTS, 0);
+    sheet_load(&shop, SHEET_SHOP, 0);
+    sheet_load(&todo, SHEET_TODO, TODO_FLAT);
     bool was_idle = s_screen_idle && !s_frame_on;   // nach einem Bild auch voll auffrischen
     begin();
     // Zurueck zum Ruhebildschirm nach einem Gespraech: einmal voll auffrischen,

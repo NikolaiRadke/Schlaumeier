@@ -233,7 +233,7 @@ static const char *const KEYS[] = {
     "EIGEN_URL", "EIGEN_KEY", "EIGEN_MODELL", "EIGEN_STT_URL", "EIGEN_STT_KEY", "EIGEN_STT_MODELL",
     "EIGEN_TTS_URL", "EIGEN_TTS_KEY", "EIGEN_TTS_MODELL", "EIGEN_STIMME", "EIGEN_PREIS", "ORT", "ORT_LAT", "ORT_LON",
     "ZEITZONE", "TAGESLIMIT", "BUDGET_MONAT", "LAUTSTAERKE", "MIKRO_DB", "RUHE_BIS", "PERSOENLICHKEIT",
-    "SUCHE", "SUCHMODELL", "RUECKFRAGE", "WAKEWORD", "HALTESTELLEN", "HEIM_ADRESSE", "HEIM_LAT", "HEIM_LON", "BILDERRAHMEN",
+    "SUCHE", "SUCHMODELL", "RUECKFRAGE", "WAKEWORD", "EMPFINDLICHKEIT", "PERSONEN", "HALTESTELLEN", "HEIM_ADRESSE", "HEIM_LAT", "HEIM_LON", "BILDERRAHMEN",
     "KINDER", "KINDER_SUCHE", "KINDER_BILDER", "HA_URL", "HA_TOKEN",
     "KALENDER1_NAME", "KALENDER1_URL", "KALENDER2_NAME", "KALENDER2_URL", "KALENDER3_NAME", "KALENDER3_URL",
     "KALENDER4_NAME", "KALENDER4_URL", "KALENDER5_NAME", "KALENDER5_URL", NULL
@@ -245,7 +245,7 @@ static bool known_key(const char *k)
     return false;
 }
 
-#define PEND_MAX 64
+#define PEND_MAX 72
 static char *s_pend_k[PEND_MAX], *s_pend_v[PEND_MAX];
 static int s_pend_n;
 
@@ -305,6 +305,8 @@ static void cmd_get(void)
     reply_model("SUCHMODELL", g_cfg.suchmodell, MODEL_OPENAI_SEARCH);
     reply_cfg("RUECKFRAGE", g_cfg.rueckfrage ? "an" : "aus");
     reply_cfg("WAKEWORD", g_cfg.wakeword);
+    snprintf(v, sizeof(v), "%d", g_cfg.empfindlichkeit); reply_cfg("EMPFINDLICHKEIT", v);
+    reply_cfg("PERSONEN", g_cfg.personen);
     reply_cfg("HALTESTELLEN", g_cfg.haltestellen);
     reply_cfg("HEIM_ADRESSE", g_cfg.heim_adresse);
     bool heim = g_cfg.heim_lat || g_cfg.heim_lon;
