@@ -8,7 +8,7 @@ Hast du es schon, geh zum nächsten Abschnitt. Sonst reicht ein Linux-Rechner mi
 
 ```
 mkdir -p ~/homeassistant
-docker run -d --name homeassistant --restart=unless-stopped --stop-timeout 60 --privileged \
+sudo docker run -d --name homeassistant --restart=unless-stopped --stop-timeout 60 --privileged \
   -e TZ=Europe/Berlin -v ~/homeassistant:/config -v /run/dbus:/run/dbus:ro --network=host \
   ghcr.io/home-assistant/home-assistant:stable
 ```
@@ -33,11 +33,11 @@ Home Assistant hört nur bei freigegebenen Geräten auf Sprache. Steckdosen, Lam
 ## Steckdosen und Lampen von Tapo und Kasa
 
 1. Richte das Gerät zuerst mit der Tapo-App im selben WLAN ein und gib ihm dort einen guten Namen.
-2. Schalte in der App unter **Ich → Dienste von Drittanbietern** die **Drittanbieter-Kompatibilität** ein (englisch: Me → Third-Party Services → Third-Party Compatibility).
+2. Schalte in der App die Kompatibilität mit Drittanbietern ein. Der Schalter steckt auf der Profilseite (letzter Reiter unten rechts oder Profilbild oben links) bei den Diensten von Drittanbietern. Auf Englisch heißt er „Third-Party Compatibility“.
 3. In Home Assistant: **Einstellungen → Geräte & Dienste**. Meist ist es unter „Entdeckt“ schon da, sonst **Integration hinzufügen → TP-Link Smart Home** und die IP-Adresse eingeben.
 4. Melde dich mit E-Mail und Passwort deines TP-Link-Kontos an. Groß- und Kleinschreibung zählt auch bei der E-Mail.
 
-Meldet Home Assistant „Unsupported device“ mit `TPAP`, ist die Drittanbieter-Kompatibilität aus. Ist sie schon an, hilft es manchen, sie aus- und wieder einzuschalten.
+Meldet Home Assistant „Unsupported device“ mit `TPAP`, ist dieser Schalter aus. Ist sie schon an, hilft es manchen, ihn aus- und wieder einzuschalten.
 
 ## In Skills
 
