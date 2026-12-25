@@ -86,7 +86,7 @@ In den Anweisungen kannst du die eingebauten Werkzeuge beim Namen nennen:
 
 Eine Tabelle verlangst du mit „zeige_an, art tabelle“. Gib am besten ein Muster vor, eine Zeile je Eintrag und die Spalten mit `|` getrennt, zum Beispiel `1|8:00|Mathe`. Ein `>` am Anfang hebt eine Zeile hervor, ein `-` allein ist ein Trennstrich. Es passen höchstens 7 Spalten und 10 Zeilen, viele Spalten brauchen kurze Texte. Wird es zu breit, stehen bei bis zu drei Einträgen die Angaben unter dem Namen, sonst kürzt er. Der [Stundenplan](../skills/de/stundenplan.txt) zeigt beides. Dafür brauchst du Firmware 0.9.5 oder neuer.
 
-Am zuverlässigsten wird eine Tabelle aus dem Internet mit `#websuche`. Steht das in der ersten Zeile der Anweisungen, führt der Schlaumeier sie selbst als Suchauftrag aus und zeigt das Ergebnis direkt an. Schreib dazu, was gesucht wird, gib ein Muster mit `Titel:` und Zeilen mit `|` vor, und sag, welche Zeile ein `>` bekommt. So arbeitet der Skill [Fußball](../skills/de/fussball.txt).
+Am zuverlässigsten wird eine Tabelle aus dem Internet mit `#websuche`. Steht das in der ersten Zeile der Anweisungen, führt der Schlaumeier sie selbst als Suchauftrag aus und zeigt das Ergebnis direkt an. Schreib dazu, was gesucht wird, gib ein Muster mit `Titel:` und Zeilen mit `|` vor, und sag, welche Zeile ein `>` bekommt. Vorgelesen wird danach nur das Wichtigste. So arbeitet der Skill [Fußball](../skills/de/fussball.txt).
 
 Beispiel: „Zeig jede Aufgabe mit zeige_an auf dem Display.“ oder „Stell am Ende mit timer einen Timer über zwei Minuten.“
 

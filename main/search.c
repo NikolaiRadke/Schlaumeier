@@ -1,6 +1,7 @@
 // Websuche: Die Realtime-API kann selbst nicht suchen. Deshalb fragt das
 // Werkzeug "suche" die Responses-API mit eingebauter Websuche und gibt das
 // Ergebnis an das Gespraech zurueck.
+#include "esp_attr.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -37,19 +38,23 @@ static const char *search_instructions(void)
 // Auftrag eines Skills: Das Ergebnis geht ohne Umweg ueber die Sprach-KI aufs Display
 static const char *table_instructions(void)
 {
-    static char buf[1300];
+    static EXT_RAM_BSS_ATTR char buf[1900];
     time_t now = time(NULL);
     struct tm t;
     localtime_r(&now, &t);
     int n = snprintf(buf, sizeof(buf), M(
         "Heute ist der %02d.%02d.%04d. Führe den Auftrag mit der Websuche aus und gib nur die fertige Tabelle zurück. "
         "Erste Zeile: \"Titel: \" und höchstens 18 Zeichen. Danach je Eintrag eine Zeile, Spalten mit | getrennt, genau wie im Muster des Auftrags. "
+        "Ganz unten eine Zeile \"Sagen: \" mit ein bis zwei kurzen Sätzen zum Vorlesen: das Wichtigste aus der Tabelle mit den echten Namen und Zahlen, "
+        "vor allem zur Zeile mit > und zu den Zeilen nach dem Strich. Datum und Ergebnisse so, wie man sie spricht. "
         "Die Werte im Muster sind erfunden, übernimm keinen davon. "
         "Keine Einleitung, kein Kommentar, keine Quellen oder Links, kein Markdown. "
         "Prüf vor der Antwort, ob alle verlangten Zeilen da und vollständig sind, und such sonst weiter. Erfinde nichts. "
         "Fehlt im Auftrag eine nötige Angabe oder findest du nichts, antworte stattdessen mit einem kurzen Satz.",
         "Today is %02d.%02d.%04d (day.month.year). Carry out the task using web search and return only the finished table. "
         "First line: \"Title: \" and at most 18 characters. Then one line per entry, columns separated by |, exactly as in the pattern of the task. "
+        "At the very bottom one line \"Say: \" with one or two short sentences to be read aloud: the essentials of the table with the real names and numbers, "
+        "above all the row with > and the rows after the divider. Dates and results the way people say them. "
         "The values in the pattern are invented, don't use any of them. "
         "No introduction, no comment, no sources or links, no Markdown. "
         "Before answering, check that all requested lines are there and complete, otherwise keep searching. Make nothing up. "
