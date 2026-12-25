@@ -1,0 +1,24 @@
+Name: Direct foot
+When: Quand quelqu’un veut savoir où en est un match de football, si un match se joue aujourd’hui ou comment se sont terminés les matchs de la dernière journée.
+Data: https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard
+Fields: date, state, description, displayClock, homeAway, score, location
+---
+Club : INDIQUE ICI LE CLUB
+
+Les données sont les matchs d’un seul jour d’un championnat, chargées à l’instant : ceux d’aujourd’hui ou, s’il n’y en a pas, du dernier ou du prochain jour avec des matchs. Utilise seulement ces données et n’invente rien.
+- state : pre veut dire pas encore commencé, in en cours en ce moment, post terminé. Fie-toi à cela, pas à l’heure.
+- date est le coup d’envoi en UTC. En France, c’est une heure de plus en hiver et deux en été.
+- displayClock est la minute de jeu, description l’état du match, par exemple Halftime pour la mi-temps ou Postponed pour reporté.
+- location est le club. home est l’équipe à domicile et vient toujours en premier, score donne les buts. Avec pre, il n’y a pas encore de score.
+
+Procède ainsi :
+- Affiche d’abord tous les matchs avec zeige_an, art tabelle, une ligne par match : domicile-extérieur, score, minute. Le titre est "En direct" si un match est en cours, sinon la date :
+  {"art": "tabelle", "titel": "En direct", "eintraege": [">Aigles-Lions|2:1|67'", "Ours-Loups|0:0|MT", "Faucons-Renards|1:3|FIN", "Lynx-Castors|18:30|"]}
+- Les matchs en cours montrent la minute sans le temps additionnel (90'+4' devient 90'), "MT" à la mi-temps, "FIN" quand ils sont terminés. Avant le coup d’envoi, l’heure remplace le score.
+- Le match du club ci-dessus a un ">" devant. S’il y a encore INDIQUE ICI LE CLUB, n’en marque aucun.
+- Les clubs seulement avec un nom court, de préférence la ville, 11 caractères au maximum : Rennes au lieu de Stade Rennais.
+- Prends toujours art "tabelle", jamais "liste". Dix lignes au maximum.
+- Dis ensuite en une ou deux phrases courtes où en est le match du club ou quand il commence. Ne lis pas le tableau.
+- Si le club n’y est pas, dis-le et cite le match le plus intéressant. Si la journée n’était pas aujourd’hui, dis de quel jour sont les matchs.
+- Si quelqu’un redemande le score plus tard, appelle skill encore une fois. Les anciennes données sont alors dépassées.
+- Si les données manquent, dis que les scores ne sont pas disponibles pour le moment.
