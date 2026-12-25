@@ -960,6 +960,22 @@ static void fit_text(const font_t *f, const char *in, int maxw, char *out, int c
 #define TBL_W    (GFX_W - 2 * TBL_X)
 typedef struct { char c[TBL_COLS][40]; int n; bool mark, rule, head, own; } tbl_row_t;   // own: eigene Aufteilung
 
+// "2027-02-01" und "01.02.2027" werden zu "1.2.", das Jahr steht nur da, wenn der Tag weit weg ist
+static void tbl_date(char *t)
+{
+    int d, m, y, used = 0;
+    if (!(sscanf(t, "%4d-%2d-%2d%n", &y, &m, &d, &used) == 3 && used == 10) &&
+        !(sscanf(t, "%2d.%2d.%4d%n", &d, &m, &y, &used) == 3 && y >= 1000)) return;
+    if (t[used] || d < 1 || d > 31 || m < 1 || m > 12) return;
+    time_t now = time(NULL);
+    struct tm n;
+    localtime_r(&now, &n);
+    int away = (y - n.tm_year - 1900) * 12 + m - n.tm_mon - 1;      // Monate
+    bool far = away < -6 || away > 11;
+    if (lang() == LANG_DE) snprintf(t, 40, far ? "%d.%d.%d" : "%d.%d.", d, m, y);
+    else snprintf(t, 40, far ? "%d/%d/%d" : "%d/%d", d, m, y);
+}
+
 static void tbl_split(const char *in, tbl_row_t *r)
 {
     while (*in == ' ') in++;
@@ -976,7 +992,8 @@ static void tbl_split(const char *in, tbl_row_t *r)
             while (l && ((unsigned char)a[l] & 0xC0) == 0x80) l--;   // UTF-8-Grenze
         }
         memcpy(r->c[r->n], a, l);
-        r->c[r->n++][l] = 0;
+        r->c[r->n][l] = 0;
+        tbl_date(r->c[r->n++]);
         if (!in[len] || r->n == TBL_COLS) return;
         in += len + 1;
     }
@@ -1032,6 +1049,40 @@ static void tbl_own_row(const font_t *f, const tbl_row_t *r, int y, int col)
     gfx_text(f, TBL_X, y + dy / 2, out, col);
     fit_text(f, right, TBL_W - 40, out, sizeof(out));
     gfx_text(f, TBL_X + TBL_W - gfx_text_width(f, out), y + dy / 2, out, col);
+}
+
+// Zu breit, aber wenige Zeilen: je Eintrag die erste Spalte gross und darunter die uebrigen.
+// false = passt auch so nicht
+static bool tbl_stacked(const char *title, const tbl_row_t *r, int nr, int cols)
+{
+    int h = 32, n = 0;
+    const int step = font_text.height + font_small.height + 6;
+    for (int i = 0; i < nr; i++) {
+        if (r[i].own || r[i].rule) return false;
+        if (!r[i].head) { h += step; n++; }
+    }
+    if (cols < 2 || !n || h - 6 > GFX_H) return false;
+    begin();
+    title_bar(title);
+    int y = 34;
+    for (int i = 0; i < nr; i++) {
+        if (r[i].head) continue;
+        char rest[200] = "", out[200];
+        for (int k = 1, o = 0; k < cols; k++)
+            if (r[i].c[k][0] && o < (int)sizeof(rest)) o += snprintf(rest + o, sizeof(rest) - o, "%s%s", o ? " – " : "", r[i].c[k]);
+        int col = r[i].mark ? WHITE : BLACK;
+        if (r[i].mark) gfx_fill_rect(0, y - 1, GFX_W, step - 3, BLACK);
+        const font_t *f = gfx_text_width(&font_text, r[i].c[0]) <= TBL_W ? &font_text : &font_small;
+        fit_text(f, r[i].c[0], TBL_W, out, sizeof(out));
+        gfx_text(f, TBL_X, y + (font_text.height - f->height) / 2, out, col);
+        fit_text(&font_small, rest, TBL_W - 10, out, sizeof(out));
+        gfx_text(&font_small, TBL_X + 10, y + font_text.height, out, col);
+        y += step;
+    }
+    s_widget = true;
+    remember(REPLAY_FRAME, false);
+    end();
+    return true;
 }
 
 void ui_show_table(const char *title, const char *head, const char **rows, int n)
@@ -1091,6 +1142,8 @@ void ui_show_table(const char *title, const char *head, const char **rows, int n
         if (f == &font_small || (sum <= TBL_W && h <= GFX_H)) break;
         f = &font_small;
     }
+    if (!title || !title[0]) title = T("Tabelle", "Table", "Tabla", "Tableau", "Tabella");
+    if (sum > TBL_W && tbl_stacked(title, r, nr, cols)) { free(r); return; }
     while (sum > TBL_W) {
         int wide = 0;
         for (int c = 1; c < cols; c++) if (w[c] > w[wide]) wide = c;
@@ -1101,7 +1154,7 @@ void ui_show_table(const char *title, const char *head, const char **rows, int n
         if (!num[c]) { int add = left / t--; w[c] += add; left -= add; }
 
     begin();
-    title_bar(title && title[0] ? title : T("Tabelle", "Table", "Tabla", "Tableau", "Tabella"));
+    title_bar(title);
     int y = 32;
     for (int i = 0; i < nr && y + (r[i].rule ? 5 : f->height) <= GFX_H; i++) {
         if (r[i].rule) { gfx_hline(TBL_X, y + 2, TBL_W, BLACK); y += 5; continue; }

@@ -83,7 +83,7 @@ In den Anweisungen kannst du die eingebauten Werkzeuge beim Namen nennen:
 | `verbindung` | Weg mit Bus und Bahn von Tür zu Tür |
 | `suche` | im Internet nachschlagen (wenn die Suche eingeschaltet ist) |
 
-Eine Tabelle verlangst du mit „zeige_an, art tabelle“. Gib am besten ein Muster vor, eine Zeile je Eintrag und die Spalten mit `|` getrennt, zum Beispiel `1|8:00|Mathe`. Ein `>` am Anfang hebt eine Zeile hervor, ein `-` allein ist ein Trennstrich. Es passen höchstens 7 Spalten und 10 Zeilen, viele Spalten brauchen kurze Texte. Der [Stundenplan](../skills/de/stundenplan.txt) zeigt beides. Dafür brauchst du Firmware 0.9.5 oder neuer.
+Eine Tabelle verlangst du mit „zeige_an, art tabelle“. Gib am besten ein Muster vor, eine Zeile je Eintrag und die Spalten mit `|` getrennt, zum Beispiel `1|8:00|Mathe`. Ein `>` am Anfang hebt eine Zeile hervor, ein `-` allein ist ein Trennstrich. Es passen höchstens 7 Spalten und 10 Zeilen, viele Spalten brauchen kurze Texte. Wird es zu breit, stehen bei bis zu drei Einträgen die Angaben unter dem Namen, sonst kürzt er. Der [Stundenplan](../skills/de/stundenplan.txt) zeigt beides. Dafür brauchst du Firmware 0.9.5 oder neuer.
 
 Am zuverlässigsten wird eine Tabelle aus dem Internet mit `#websuche`. Steht das in der ersten Zeile der Anweisungen, führt der Schlaumeier sie selbst als Suchauftrag aus und zeigt das Ergebnis direkt an. Schreib dazu, was gesucht wird, gib ein Muster mit `Titel:` und Zeilen mit `|` vor, und sag, welche Zeile ein `>` bekommt. So arbeitet der Skill [Fußball](../skills/de/fussball.txt).
 
@@ -100,7 +100,7 @@ Daten: https://openholidaysapi.org/SchoolHolidays?countryIsoCode=DE&subdivisionC
 Felder: startDate, endDate, text
 ---
 Sag, wann die nächsten Ferien beginnen, wie sie heißen und wie viele Tage es noch sind.
-Zeig die nächsten drei Ferien mit zeige_an, art tabelle, zum Beispiel Ostern|22.3.|2.4.
+Zeig die nächsten drei Ferien mit zeige_an, art tabelle, je Zeile Name, erster und letzter Tag ohne Jahr, zum Beispiel Ostern|22.3.|2.4.
 ```
 
 `DE-BE` steht für Berlin, `DE-NI` wäre Niedersachsen.
