@@ -12,8 +12,8 @@ in between: the device sits in your Wi-Fi and talks directly to the AI provider 
 wake word, no audio leaves the device.
 
 🆕 What's new?  
+* **25.12.2026** 1.0: The first finished version. More free memory, and skills like football tell you the actual results.  
 * **25.12.2026** 0.9.8: Smart home with Home Assistant, skills that start on their own, updates over Wi-Fi. Install this version via USB.  
-* **24.12.2026** 0.9.7: Listens for its own name, "Schlaumeier". Shows tables, for example your timetable.  
 * **24.12.2026** The [manual](#more-guides) is now available in five languages.  
       -- More news? Check the [newsblog](NEWS.md).  
 
