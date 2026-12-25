@@ -282,6 +282,8 @@ void cal_tick(time_t now, bool session)
     }
 }
 
+bool cal_busy(void) { return s_busy; }
+
 void cal_pause(void)
 {
     if (!s_busy) return;

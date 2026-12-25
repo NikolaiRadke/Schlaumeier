@@ -11,6 +11,7 @@
 #include "esp_crt_bundle.h"
 #include "cJSON.h"
 #include "config.h"
+#include "models.h"
 #include "usage.h"
 #include "search.h"
 #include "lang.h"
@@ -61,11 +62,6 @@ static const char *TAG = "suche";
 
 #define BODY_MAX (96 * 1024)
 
-// Preise fuer gpt-6-luna (US-Dollar): pro Suche plus Tokens pro 1 Mio.
-#define PRICE_CALL   0.010f
-#define PRICE_IN     0.10f
-#define PRICE_OUT    0.50f
-
 static char *post_json(const char *url, const char *key, const char *body, int timeout_ms, int *status)
 {
     char auth[230];
@@ -105,7 +101,9 @@ static char *post_json(const char *url, const char *key, const char *body, int t
 static bool search_mistral(const char *query, bool table, char *answer, int answer_len, char *source, int source_len)
 {
     cJSON *req = cJSON_CreateObject();
-    cJSON_AddStringToObject(req, "model", g_cfg.mistral_modell);
+    char model[MODEL_NAME_LEN];
+    model_name(MODEL_MISTRAL_CHAT, model);
+    cJSON_AddStringToObject(req, "model", model);
     cJSON_AddStringToObject(req, "instructions",
         table ? table_instructions() : search_instructions());
     if (table) {
@@ -131,6 +129,7 @@ static bool search_mistral(const char *query, bool table, char *answer, int answ
     cJSON *j = cJSON_Parse(resp);
     if (status != 200 || !j) {
         ESP_LOGW(TAG, "HTTP %d: %.300s", status, resp);
+        if (model_error(status, resp)) models_refresh();
         free(resp);
         cJSON_Delete(j);
         snprintf(answer, answer_len, M("Suche fehlgeschlagen (HTTP %d)", "search failed (HTTP %d)"), status);
@@ -162,11 +161,12 @@ static bool search_mistral(const char *query, bool table, char *answer, int answ
             }
         }
     }
-    // Kosten: Tokens zu Preisen von Mistral Small 4 (die Gebuehr je Suche ist nicht enthalten)
+    // Kosten: Tokens zu den Preisen des Textmodells (die Gebuehr je Suche ist nicht enthalten)
     const cJSON *u = cJSON_GetObjectItemCaseSensitive(j, "usage");
     const cJSON *in = cJSON_GetObjectItemCaseSensitive(u, "prompt_tokens");
     const cJSON *out = cJSON_GetObjectItemCaseSensitive(u, "completion_tokens");
-    float cost = ((cJSON_IsNumber(in) ? in->valuedouble : 0) * 0.15f + (cJSON_IsNumber(out) ? out->valuedouble : 0) * 0.60f) / 1e6f;
+    model_price_t p = model_price(MODEL_MISTRAL_CHAT);
+    float cost = ((cJSON_IsNumber(in) ? in->valuedouble : 0) * p.text_in + (cJSON_IsNumber(out) ? out->valuedouble : 0) * p.text_out) / 1e6f;
     usage_add_cost(cost);
     ESP_LOGI(TAG, "Ergebnis (%.4f $): %s [%s]", cost, answer, source);
     cJSON_Delete(j);
@@ -185,7 +185,9 @@ static bool search(const char *query, bool table, char *answer, int answer_len, 
     if (!g_cfg.openai_key[0]) { snprintf(answer, answer_len, "%s", M("Websuche braucht einen OpenAI-Key", "web search needs an OpenAI key")); return false; }
 
     cJSON *req = cJSON_CreateObject();
-    cJSON_AddStringToObject(req, "model", g_cfg.suchmodell);
+    char model[MODEL_NAME_LEN];
+    model_name(MODEL_OPENAI_SEARCH, model);
+    cJSON_AddStringToObject(req, "model", model);
     cJSON_AddStringToObject(req, "instructions",
         table ? table_instructions() : search_instructions());
     cJSON_AddStringToObject(req, "input", query);
@@ -222,6 +224,7 @@ static bool search(const char *query, bool table, char *answer, int answer_len, 
         const cJSON *err = cJSON_GetObjectItemCaseSensitive(j, "error");
         const cJSON *msg = err ? cJSON_GetObjectItemCaseSensitive(err, "message") : NULL;
         ESP_LOGW(TAG, "HTTP %d: %s", status, cJSON_IsString(msg) ? msg->valuestring : "?");
+        if (model_error(status, cJSON_IsString(msg) ? msg->valuestring : NULL)) models_refresh();
         snprintf(answer, answer_len, M("Suche fehlgeschlagen (HTTP %d)", "search failed (HTTP %d)"), status);
         cJSON_Delete(j);
         return false;
@@ -255,9 +258,10 @@ static bool search(const char *query, bool table, char *answer, int answer_len, 
     const cJSON *u = cJSON_GetObjectItemCaseSensitive(j, "usage");
     const cJSON *in = u ? cJSON_GetObjectItemCaseSensitive(u, "input_tokens") : NULL;
     const cJSON *out = u ? cJSON_GetObjectItemCaseSensitive(u, "output_tokens") : NULL;
-    float cost = (searches ? searches : 1) * PRICE_CALL +
-                 ((cJSON_IsNumber(in) ? in->valuedouble : 0) * PRICE_IN +
-                  (cJSON_IsNumber(out) ? out->valuedouble : 0) * PRICE_OUT) / 1e6f;
+    model_price_t p = model_price(MODEL_OPENAI_SEARCH);
+    float cost = (searches ? searches : 1) * p.per_search +
+                 ((cJSON_IsNumber(in) ? in->valuedouble : 0) * p.text_in +
+                  (cJSON_IsNumber(out) ? out->valuedouble : 0) * p.text_out) / 1e6f;
     usage_add_cost(cost);
     ESP_LOGI(TAG, "Ergebnis (%.4f $): %s [%s]", cost, answer, source);
     cJSON_Delete(j);

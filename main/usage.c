@@ -1,18 +1,15 @@
-// Kosten und Fragen zaehlen. Preise in US-Dollar pro 1 Mio. Tokens,
-// Stand Dezember 2026 laut OpenAI-Preisseite.
+// Kosten und Fragen zaehlen. Die Preise stehen in der Modell-Liste (modelle.json).
 #include <string.h>
 #include <time.h>
 #include "esp_log.h"
 #include "nvs.h"
 #include "config.h"
+#include "models.h"
 #include "usage.h"
 
 static const char *TAG = "usage";
 static usage_t s_u;
 
-typedef struct { float audio_in, audio_cached, audio_out, text_in, text_cached, text_out; } price_t;
-static const price_t PRICE_MINI = { 10.0f, 0.30f, 20.0f, 0.60f, 0.06f, 2.40f };  // gpt-realtime-2.1-mini
-static const price_t PRICE_FULL = { 32.0f, 0.40f, 64.0f, 4.00f, 0.40f, 24.0f };  // gpt-realtime-2.1
 
 static void today(int *day, int *month)
 {
@@ -70,7 +67,7 @@ void usage_add_response(const cJSON *u)
 {
     if (!u) return;
     roll_over();
-    const price_t *p = strstr(g_cfg.modell, "mini") ? &PRICE_MINI : &PRICE_FULL;
+    model_price_t pr = model_price(MODEL_OPENAI_VOICE), *p = &pr;
     const cJSON *in = cJSON_GetObjectItemCaseSensitive(u, "input_token_details");
     const cJSON *out = cJSON_GetObjectItemCaseSensitive(u, "output_token_details");
     const cJSON *cached = in ? cJSON_GetObjectItemCaseSensitive(in, "cached_tokens_details") : NULL;

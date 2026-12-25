@@ -10,11 +10,11 @@ typedef struct {
     char openai_key[200];
     char gemini_key[120];
     char mistral_key[120];
-    char gemini_modell[48];   // Standard: gemini-live-1
+    char gemini_modell[48];   // leer = automatisch (models.h)
     char gemini_stimme[24];   // Standard: Kore
-    char mistral_modell[48];  // Standard: mistral-small-latest
+    char mistral_modell[48];  // leer = automatisch
     char mistral_stimme[24];  // Standard: voice_481 (Heidi, deutsch)
-    char modell[48];       // Standard: gpt-realtime-2.1-mini
+    char modell[48];       // leer = automatisch
     char stimme[16];       // Standard: marin
     char ort_name[48];     // fuer das Wetter, z. B. "Hannover"
     float ort_lat;
@@ -27,7 +27,7 @@ typedef struct {
     int ruhe_bis_stunde;   // Standard 7 (fuer "sei still bis morgen frueh")
     char persoenlichkeit[400];
     char suche[8];         // "an", "zuruf" (nur auf ausdrueckliche Bitte) oder "aus"
-    char suchmodell[48];   // Modell fuer die Websuche, Standard: gpt-6-luna
+    char suchmodell[48];   // Modell fuer die Websuche, leer = automatisch
     bool rueckfrage;       // nach der Antwort ohne Wake Word weiterreden, Standard: an
     int bilderrahmen;      // Minuten: so lange stehen Uhr und eigene Bilder abwechselnd, 0 = aus, Standard 5
     char haltestellen[200]; // Heimat-Haltestellen fuer Abfahrten, mit ; getrennt (hoechstens 3)

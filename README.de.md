@@ -161,6 +161,7 @@ Geschichte.
   [Français](doku/Schlaumeier-Manuel-FR.pdf) ·
   [Italiano](doku/Schlaumeier-Manuale-IT.pdf)
 - [Skills](doku/Skills.md): Neues beibringen, mit [fertigen Skills](skills) in fünf Sprachen
+- [KI-Modelle](doku/Modelle.md): wie er mitkommt, wenn ein Anbieter ein Modell ersetzt
 - [Kalender](doku/Kalender.md): woher du die iCal-Adresse bekommst
 - [Bilder](doku/Bilder.md): eigene Bilder und Bilderrahmen
 
@@ -168,13 +169,14 @@ Geschichte.
 
 Mit `gpt-realtime-2.1-mini` von OpenAI kostet eine typische Frage (5 Sekunden Frage, 15 Sekunden Antwort) rund
 0,7 US-Cent, zehn Fragen am Tag also etwa 2 Dollar im Monat. Eine Websuche kostet etwa 1 Cent extra. Nach 10 Fragen am
-Tag macht er Feierabend; das Limit änderst du auf der Einrichtungsseite. Die Anzeige rechnet mit den Preisen vom
-Dezember 2026 aus `main/usage.c` und ist eine Schätzung. Es zählt die Abrechnung deines Anbieters.
+Tag macht er Feierabend; das Limit änderst du auf der Einrichtungsseite. Die Anzeige rechnet mit den Preisen aus
+[`modelle.json`](modelle.json) und ist eine Schätzung. Es zählt die Abrechnung deines Anbieters.
 
 ## Datenschutz
 
 - Das Wake Word erkennt der Chip selbst. Ton geht erst nach dem Wake Word oder einem Tastendruck raus.
 - Danach geht deine Stimme an den gewählten KI-Anbieter, zusammen mit den letzten Wortwechseln und deinen Notizen.
+- Einmal am Tag holt er sich die [Modell-Liste](doku/Modelle.md) von GitHub, ohne etwas über dich mitzuschicken.
 - Wetter und Ortssuche kommen von Open-Meteo, Fahrpläne von Transitous, Bilder aus der Wikipedia.
 - Die Heimatadresse ist freiwillig und bleibt auf dem Gerät. Fragst du nach einer Verbindung, gehen ihre Koordinaten
   und dein Ziel an Transitous.

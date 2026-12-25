@@ -9,6 +9,7 @@
 
 void cal_init(void);                     // Zwischenspeicher laden
 void cal_tick(time_t now, bool session); // jede Sekunde: bei Bedarf neu laden
+bool cal_busy(void);                     // laedt gerade?
 void cal_pause(void);                    // vor einem Gespraech: laufendes Laden abbrechen
 bool cal_configured(void);               // ist mindestens eine Adresse eingetragen?
 void cal_status(int *n, time_t *fetched);

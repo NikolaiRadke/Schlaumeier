@@ -8,6 +8,7 @@
 #include "nvs.h"
 #include "storage.h"
 #include "config.h"
+#include "models.h"
 #include "lang.h"
 
 static const char *TAG = "config";
@@ -34,13 +35,10 @@ static void defaults(void)
     memset(&g_cfg, 0, sizeof(g_cfg));
     memset(g_cal.name, 0, sizeof(g_cal.name));
     memset(g_cal.url, 0, sizeof(g_cal.url));
-    copy(g_cfg.modell, sizeof(g_cfg.modell), "gpt-realtime-2.1-mini");
     copy(g_cfg.stimme, sizeof(g_cfg.stimme), "marin");
     copy(g_cfg.anbieter, sizeof(g_cfg.anbieter), "openai");
     copy(g_cfg.sprache, sizeof(g_cfg.sprache), "de");
-    copy(g_cfg.gemini_modell, sizeof(g_cfg.gemini_modell), "gemini-live-1");
     copy(g_cfg.gemini_stimme, sizeof(g_cfg.gemini_stimme), "Kore");
-    copy(g_cfg.mistral_modell, sizeof(g_cfg.mistral_modell), "mistral-small-latest");
     copy(g_cfg.mistral_stimme, sizeof(g_cfg.mistral_stimme), "voice_481");
     copy(g_cfg.zeitzone, sizeof(g_cfg.zeitzone), "CET-1CEST,M3.5.0,M10.5.0/3");
     copy(g_cfg.ort_name, sizeof(g_cfg.ort_name), "Berlin");
@@ -52,10 +50,16 @@ static void defaults(void)
     g_cfg.mikro_db = 36;
     g_cfg.ruhe_bis_stunde = 7;
     copy(g_cfg.suche, sizeof(g_cfg.suche), "an");
-    copy(g_cfg.suchmodell, sizeof(g_cfg.suchmodell), "gpt-6-luna");
     g_cfg.rueckfrage = true;
     g_cfg.bilderrahmen = 5;
     copy(g_cfg.wakeword, sizeof(g_cfg.wakeword), "eigenes");
+}
+
+// Leer = automatisch aus der Modell-Liste. Bis 0.9.7 standen die Vorgaben manchmal als
+// feste Werte in der Datei; die sollen nicht fuer immer festgenagelt bleiben.
+static void copy_model(char dst[MODEL_NAME_LEN], const char *val)
+{
+    copy(dst, MODEL_NAME_LEN, model_is_old_default(val) ? "" : val);
 }
 
 static bool on_value(const char *val)
@@ -80,11 +84,11 @@ static void apply(const char *key, const char *val)
     else if (!strcasecmp(key, "SPRACHE")) { copy(g_cfg.sprache, sizeof(g_cfg.sprache), val); for (char *c = g_cfg.sprache; *c; c++) *c = tolower((unsigned char)*c); }
     else if (!strcasecmp(key, "GEMINI_KEY")) copy(g_cfg.gemini_key, sizeof(g_cfg.gemini_key), val);
     else if (!strcasecmp(key, "MISTRAL_KEY")) copy(g_cfg.mistral_key, sizeof(g_cfg.mistral_key), val);
-    else if (!strcasecmp(key, "GEMINI_MODELL")) copy(g_cfg.gemini_modell, sizeof(g_cfg.gemini_modell), val);
+    else if (!strcasecmp(key, "GEMINI_MODELL")) copy_model(g_cfg.gemini_modell, val);
     else if (!strcasecmp(key, "GEMINI_STIMME")) copy(g_cfg.gemini_stimme, sizeof(g_cfg.gemini_stimme), val);
-    else if (!strcasecmp(key, "MISTRAL_MODELL")) copy(g_cfg.mistral_modell, sizeof(g_cfg.mistral_modell), val);
+    else if (!strcasecmp(key, "MISTRAL_MODELL")) copy_model(g_cfg.mistral_modell, val);
     else if (!strcasecmp(key, "MISTRAL_STIMME")) copy(g_cfg.mistral_stimme, sizeof(g_cfg.mistral_stimme), val);
-    else if (!strcasecmp(key, "MODELL")) copy(g_cfg.modell, sizeof(g_cfg.modell), val);
+    else if (!strcasecmp(key, "MODELL")) copy_model(g_cfg.modell, val);
     else if (!strcasecmp(key, "STIMME")) copy(g_cfg.stimme, sizeof(g_cfg.stimme), val);
     else if (!strcasecmp(key, "ORT")) copy(g_cfg.ort_name, sizeof(g_cfg.ort_name), val);
     else if (!strcasecmp(key, "ORT_LAT")) g_cfg.ort_lat = strtof(val, NULL);
@@ -112,7 +116,7 @@ static void apply(const char *key, const char *val)
     else if (!strcasecmp(key, "HEIM_ADRESSE")) copy(g_cfg.heim_adresse, sizeof(g_cfg.heim_adresse), val);
     else if (!strcasecmp(key, "HEIM_LAT")) g_cfg.heim_lat = strtof(val, NULL);
     else if (!strcasecmp(key, "HEIM_LON")) g_cfg.heim_lon = strtof(val, NULL);
-    else if (!strcasecmp(key, "SUCHMODELL")) copy(g_cfg.suchmodell, sizeof(g_cfg.suchmodell), val);
+    else if (!strcasecmp(key, "SUCHMODELL")) copy_model(g_cfg.suchmodell, val);
     else ESP_LOGW(TAG, "unbekannter Eintrag: %s", key);
 }
 
