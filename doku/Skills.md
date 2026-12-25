@@ -69,20 +69,30 @@ Die Sprache musst du nicht festlegen: Der Schlaumeier antwortet immer in der ein
 
 ## Werkzeuge, die ein Skill nutzen kann
 
-In den Anweisungen kannst du die eingebauten Werkzeuge beim Namen nennen:
+In den Anweisungen kannst du alle eingebauten Werkzeuge beim Namen nennen:
 
-| Werkzeug | Wofür |
-|---|---|
-| `zeige_an` | Text, große Zahl, Stichpunkte, Tabelle, Balken oder QR-Code auf dem Display |
-| `bild` | Foto aus der Wikipedia anzeigen |
-| `timer` | Timer stellen, zum Beispiel für Zähneputzen oder Kochen |
-| `erinnere` | Erinnerung zu einer Uhrzeit |
-| `liste` | Einkaufs- oder Todo-Liste ändern |
-| `merke` / `vergiss` | sich dauerhaft etwas merken oder es vergessen |
-| `wetter`, `abfahrten` | Wetter oder Abfahrten von Bus und Bahn |
-| `verbindung` | Weg mit Bus und Bahn von Tür zu Tür |
-| `zuhause` | Steckdosen, Lampen und mehr schalten, wenn [Home Assistant](Smart-Home.md) eingerichtet ist |
-| `suche` | im Internet nachschlagen (wenn die Suche eingeschaltet ist) |
+| Werkzeug | Wofür | Das kannst du angeben |
+|---|---|---|
+| `zeige_an` | Etwas auf dem Display zeigen | Art (`text`, `zahl`, `liste`, `tabelle`, `balken` oder `qr`), Titel, Inhalt |
+| `bild` | Foto aus der Wikipedia | Suchbegriff |
+| `eigenes_bild` | Eines deiner [eigenen Bilder](Bilder.md) | Name des Bildes |
+| `abspielen` | MP3 von der SD-Karte. Danach endet das Gespräch, also ganz ans Ende damit | Titel, Kapitel; auch weiter, stopp und Liste |
+| `timer` | Timer stellen, zum Beispiel für Zähneputzen oder Kochen | Dauer, Name; Dauer 0 bricht ihn ab |
+| `erinnere` | Erinnerung, das Gerät klingelt dann | Tag und Uhrzeit, Text |
+| `liste` | Einkaufs- oder Todo-Liste | hinzufügen, entfernen, anzeigen oder leeren |
+| `merke`, `vergiss` | Sich dauerhaft etwas merken oder es vergessen | Notiz oder Stichwort |
+| `termine` | Termine aus deinen [Kalendern](Kalender.md) lesen, die nächsten 60 Tage | Tag, Anzahl Tage, Suchwort, Kalender |
+| `wetter` | Wetter an deinem Ort, heute und die nächsten zwei Tage | |
+| `abfahrten` | Nächste Abfahrten von Bus und Bahn | Haltestelle, Linie; ohne Angabe deine Heimat-Haltestellen |
+| `verbindung` | Weg mit Bus und Bahn von Tür zu Tür | Ziel, Start, Uhrzeit, Abfahrt oder Ankunft |
+| `zuhause` | Steckdosen, Lampen und mehr schalten oder abfragen, über [Home Assistant](Smart-Home.md) | ein Satz wie „Schalte die Stehlampe ein“ |
+| `suche` | Im Internet nachschlagen | Suchanfrage |
+| `verbrauch` | Fragen und Kosten von heute und diesem Monat, Akkustand | |
+| `lautstaerke` | Lauter, leiser oder ein fester Wert | 0 bis 100 |
+| `einstellung` | Eine Einstellung dauerhaft ändern | Stimme, Persönlichkeit, Ort, Suche, Ruhezeit, Rückfrage, Haltestellen oder Heimatadresse |
+| `ruhe` | Mikrofon und Wake Word ausschalten. Danach endet das Gespräch | bis zu welcher Stunde |
+
+Manche gibt es nur, wenn das Nötige da ist: `termine` braucht einen Kalender, `zuhause` Home Assistant, `eigenes_bild` ein gespeichertes Bild, `abspielen` eine SD-Karte mit MP3s und `suche` die eingeschaltete Websuche. Bei Gemini heißt die Websuche nicht `suche`, dort schreibst du besser „such im Internet“. Die Kindersicherung sperrt `einstellung` immer und `suche` und `bild`, bis du sie erlaubst.
 
 Eine Tabelle verlangst du mit „zeige_an, art tabelle“. Gib am besten ein Muster vor, eine Zeile je Eintrag und die Spalten mit `|` getrennt, zum Beispiel `1|8:00|Mathe`. Ein `>` am Anfang hebt eine Zeile hervor, ein `-` allein ist ein Trennstrich. Es passen höchstens 7 Spalten und 10 Zeilen, viele Spalten brauchen kurze Texte. Wird es zu breit, stehen bei bis zu drei Einträgen die Angaben unter dem Namen, sonst kürzt er. Der [Stundenplan](../skills/de/stundenplan.txt) zeigt beides. Dafür brauchst du Firmware 0.9.5 oder neuer.
 
