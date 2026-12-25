@@ -119,7 +119,7 @@ fix_8 = **It can’t find a memory card or any MP3s?** Switch it off, check that
 fix_9 = **It says something is blocked?** Then parental controls are on. Ask your parents, they can change that on the setup page.
 
 adult_h = For grown-ups
-adult_1 = Setup page and updates :: You change everything on the setup page. It is the file “tools/schlaumeier.html” from the project on GitHub (github.com/NikolaiRadke/Schlaumeier). Open it on a computer in Chrome, Edge or Firefox, connect Schlaumeier via USB and click “Connect”. New versions arrive over Wi-Fi: Schlaumeier tells you and shows a small arrow at the top left. Tap the talk button, then hold it to install the update. Your settings are kept.
+adult_1 = Setup page and updates :: You change everything on the setup page. It is the file “schlaumeier.html” from the latest release on GitHub (github.com/NikolaiRadke/Schlaumeier). Open it on a computer in Chrome, Edge or Firefox, connect Schlaumeier via USB and click “Connect”. New versions arrive over Wi-Fi: Schlaumeier tells you and shows a small arrow at the top left. Tap the talk button, then hold it to install the update. Your settings are kept.
 adult_2 = Wake word :: It listens for “Hi ESP”. Under “Settings” you can also choose “Schlaumeier”, “Hallo ESP” or a word you trained yourself. Does it often miss the wake word or start by itself? There is a sensitivity slider there too.
 adult_8 = To-do lists per person :: Enter your names under “Notes” in “Separate lists for”. Then everyone has their own list. Tasks without a name go on the shared list.
 adult_3 = Home address :: To tell it where to start from, enter your address under “Place and dates”. Without an address it starts at your first home stop.

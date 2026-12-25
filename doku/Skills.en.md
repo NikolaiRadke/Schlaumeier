@@ -18,7 +18,7 @@ Skills work from the next conversation on. No restart is needed.
 
 ## Creating a skill
 
-1. Connect Schlaumeier via USB and open `tools/schlaumeier.html` in Chrome, Edge or Firefox.
+1. Connect Schlaumeier via USB and open `schlaumeier.html` from the [latest release](https://github.com/NikolaiRadke/Schlaumeier/releases/latest) in Chrome, Edge or Firefox.
 2. Click **Connect**, then the **Skills** tab.
 3. Click **New** and fill in the fields:
    - **Name:** a short title, such as "Bedtime story". The file name is made from it automatically.
