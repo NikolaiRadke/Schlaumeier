@@ -18,7 +18,7 @@ Nach ein paar Minuten öffnest du `http://localhost:8123` und legst dein Benutze
 ## Schlaumeier verbinden
 
 1. Klick in Home Assistant unten links auf deinen Namen, dann auf **Sicherheit**. Ganz unten bei **Langlebige Zugriffstoken** klickst du auf **Token erstellen** und kopierst den Token. Er wird nur einmal gezeigt.
-2. Schließ den Schlaumeier per USB an, öffne `tools/schlaumeier.html` in Chrome oder Edge und klick auf **Verbinden**.
+2. Schließ den Schlaumeier per USB an, öffne `schlaumeier.html` aus dem [neuesten Release](https://github.com/NikolaiRadke/Schlaumeier/releases/latest) in Chrome, Edge oder Firefox und klick auf **Verbinden**.
 3. Trag im Reiter **Ort und Termine** unter **Smart Home** die Adresse ein, zum Beispiel `http://192.168.1.20:8123`, und den Token. Nimm die IP-Adresse des Rechners, nicht `localhost` und keinen Namen mit `.local`. `hostname -I` zeigt sie an. Am besten gibst du dem Rechner im Router eine feste Adresse.
 4. Klick auf **Speichern und Verbindung prüfen**. Der Schlaumeier fragt Home Assistant und zeigt, welche Geräte er gefunden hat.
 

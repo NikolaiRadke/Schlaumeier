@@ -18,7 +18,7 @@ Skills work from the next conversation on. No restart is needed.
 
 ## Creating a skill
 
-1. Connect Schlaumeier via USB and open `tools/schlaumeier.html` in Chrome or Edge.
+1. Connect Schlaumeier via USB and open `schlaumeier.html` from the [latest release](https://github.com/NikolaiRadke/Schlaumeier/releases/latest) in Chrome, Edge or Firefox.
 2. Click **Connect**, then the **Skills** tab.
 3. Click **New** and fill in the fields:
    - **Name:** a short title, such as "Bedtime story". The file name is made from it automatically.
@@ -96,7 +96,7 @@ You can call all built-in tools by name in the instructions. The names are Germa
 
 Some only exist if what they need is there: `termine` needs a calendar, `zuhause` Home Assistant, `eigenes_bild` a saved picture, `abspielen` an SD card with MP3s, and `suche` needs web search switched on. With Gemini, web search is not called `suche`, so better write "search the internet" there. The parental controls always block `einstellung`, and `suche` and `bild` until you allow them.
 
-You ask for a table with "zeige_an, art tabelle". It is best to give a pattern, one line per entry with the columns separated by `|`, such as `1|8:00|Maths`. A `>` at the start highlights a row, a `-` on its own is a divider. At most 7 columns and 10 rows fit, and many columns need short texts. If it gets too wide, tables with up to three entries show the details below the name, others are shortened. The [timetable](../skills/en/timetable.txt) shows both. This needs firmware 0.9.5 or newer.
+You ask for a table with "zeige_an, art tabelle". It is best to give a pattern, one line per entry with the columns separated by `|`, such as `1|8:00|Maths`. A `>` at the start highlights a row, a `-` on its own is a divider. At most 7 columns and 10 rows fit, and many columns need short texts. If it gets too wide, tables with up to three entries show the details below the name, others are shortened. The [timetable](../skills/en/timetable.txt) shows both.
 
 The most reliable way to get a table from the internet is `#websuche`. If the first line of the instructions says that, Schlaumeier runs them as a search itself and shows the result directly. Say what to look for, give a pattern with `Title:` and rows with `|`, and say which row gets a `>`. Afterwards it only reads out the essentials. The [football](../skills/en/football.txt) skill works this way.
 
@@ -150,8 +150,6 @@ Wednesday: free
 - The week must always be the same. It can't compare plans with alternating weeks. Other lines in the instructions are ignored.
 - Without `Data:` it simply shows the normal plan.
 
-This needs firmware 1.0, fourth build, or newer (see [NEWS](../NEWS.md)).
-
 ## Starting on its own
 
 With `Time:` a skill starts at set times without anyone asking:
@@ -170,7 +168,7 @@ Sum both up in at most three short sentences and say whether a jacket or an umbr
 - During a conversation, a story or quiet time, the skill waits up to ten minutes. After that it is skipped this time.
 - Each start counts as one question and costs as much as one. Once the daily limit is reached, it does not start.
 
-You don't have to write either by hand: on the setup page you find both under **Start on its own, data from the internet**. This needs firmware 0.9.8 or newer.
+You don't have to write either by hand: on the setup page you find both under **Start on its own, data from the internet**.
 
 ## Two more examples
 

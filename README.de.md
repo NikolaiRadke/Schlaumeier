@@ -25,7 +25,7 @@ kein Ton das Gerät.
 | **Smart Home** | Schaltet Steckdosen, Lampen und mehr über [Home Assistant](doku/Smart-Home.md) in deinem Heimnetz |
 | **Bilder** | Fotos aus der Wikipedia, eigene Bilder und ein Bilderrahmen im Ruhezustand |
 | **Alltag** | Timer, Erinnerungen, Listen (Todo-Listen auch pro Person), Wetter, Notizen („Merk dir, dass ...“) |
-| **Geschichten und Musik** | Spielt MP3s von einer SD-Karte (freiwillig) und merkt sich die Stelle |
+| **Geschichten und Musik** | Spielt MP3s von einer SD-Karte (optional) und merkt sich die Stelle |
 | **Skills** | Bring ihm mit einer kleinen Textdatei Neues bei, ganz ohne Programmieren. Skills können Daten aus dem Internet holen und zu festen Zeiten von selbst starten. [Schon fertig](skills): Stundenplan, Fußball, Einmaleins-Quiz und Gute-Nacht-Geschichte |
 | **Tabellen** | Zeigt Ergebnisse in Spalten, etwa die Bundesliga-Tabelle oder deinen Stundenplan |
 | **Kosten im Blick** | Tageslimit und Monatskosten auf dem Display |
@@ -39,18 +39,19 @@ Bilder findest du in der [englischen Fassung](README.md#what-it-looks-like) und 
 
 - **Waveshare ESP32-S3-ePaper-1.54 V2** (ESP32-S3-PICO-1-N8R8, 8 MB Flash, 8 MB PSRAM). Die V1 mit 4 MB Flash geht
   nicht.
-- Wenn du magst: einen **LiPo-Akku**. Der Ladestand steht oben rechts.
+- Optional: ein **LiPo-Akku**. Der Ladestand steht oben rechts.
 - Einen **API-Key** von OpenAI (Standard, am besten getestet), Google Gemini oder Mistral. Setz dort am besten ein
   Ausgabenlimit. Beim kostenlosen Gemini-Key darf Google deine Daten zum Training nutzen. Mit Mistral dauern die
   Antworten etwas länger. Ohne Key geht es mit [Modellen auf deinem eigenen Rechner](doku/Eigener-Anbieter.md).
-- Wenn du magst: eine **microSD-Karte** mit FAT32 für [MP3s](#geschichten-und-musik). Alles andere geht auch ohne.
+- Optional: eine **microSD-Karte** mit FAT32 für [MP3s](#geschichten-und-musik). Alles andere geht auch ohne.
 
 ## Aufspielen
 
 Du musst nichts installieren, ein Browser reicht:
 
-1. Lade dieses Repo herunter (**Code → Download ZIP**), entpack es und öffne `tools/schlaumeier.html` am Rechner in
-   **Chrome** oder **Edge**.
+1. Lade `schlaumeier.html` aus dem [neuesten Release](https://github.com/NikolaiRadke/Schlaumeier/releases/latest) herunter und
+   öffne die Datei am Rechner in **Chrome**, **Edge** oder **Firefox** (ab Version 151). Firefox fragt beim ersten Mal,
+   ob es ein Add-on für den USB-Zugriff installieren darf. Das musst du erlauben.
 2. Schließ das Board per USB an und klick auf **Firmware aufspielen**. Die Seite lädt die fertige Firmware aus diesem
    Repo, prüft sie und schreibt sie auf das Board.
 3. Mach beim [Einrichten](#einrichten) mit Schritt 3 weiter.
@@ -65,8 +66,7 @@ Startbildschirm einen kleinen Pfeil. Tipp auf die obere Taste, um das Update zu 
 installieren. Oder sag einfach „Update“. Das kann ein paar Minuten dauern, deine Einstellungen bleiben erhalten. Startet die neue
 Version nicht, kommt die alte von selbst zurück. Ohne dich installiert er nichts.
 
-Das geht ab Firmware 0.9.8. Die erste davon spielst du noch per USB auf: Die Einrichtungsseite sagt dir beim
-Verbinden, wenn es eine neue Version gibt.
+Auch die Einrichtungsseite sagt dir beim Verbinden, wenn es eine neue Version gibt.
 
 Er hört auf seinen Namen, „Schlaumeier“. Auf der Einrichtungsseite kannst du auch „Hallo ESP“, „Hi ESP“ oder ein eigenes
 Wake Word einstellen.
@@ -89,8 +89,8 @@ halten, kurz RESET drücken, BOOT loslassen. `idf.py flash` lässt deine Einstel
 
 ## Einrichten
 
-1. Schließ den Schlaumeier per USB an und öffne `tools/schlaumeier.html` aus dem geladenen Ordner in **Chrome** oder
-   **Edge**.
+1. Schließ den Schlaumeier per USB an und öffne `schlaumeier.html` aus dem
+   [neuesten Release](https://github.com/NikolaiRadke/Schlaumeier/releases/latest) in **Chrome**, **Edge** oder **Firefox**.
 2. Klick auf **Verbinden** und wähl oben die Sprache.
 3. Trag unter **Einstellungen** WLAN und API-Key ein und unter **Ort und Termine** deinen Ort.
    Für Verbindungen von der Haustür an kommt dort auch deine Adresse hin.

@@ -72,8 +72,9 @@ You also need an **API key** from one of these providers. Setting a spending lim
 
 You don't need to install anything, a browser is enough:
 
-1. Download this repository (**Code → Download ZIP**), unpack it and open `tools/schlaumeier.html` in **Chrome** or
-   **Edge** on a computer.
+1. Download `schlaumeier.html` from the [latest release](https://github.com/NikolaiRadke/Schlaumeier/releases/latest) and open
+   it on a computer in **Chrome**, **Edge** or **Firefox** (version 151 or newer). The first time, Firefox asks to install
+   an add-on for USB access. You need to allow it.
 2. Connect the board via USB and click **Install firmware**. The page downloads the ready-made firmware from this
    repository, checks it and writes it to the board.
 3. Continue with step 3 of the [setup](#setup).
@@ -86,8 +87,7 @@ Schlaumeier checks once a day whether there is a newer version. If so, it says s
 the home screen. Tap the top button to open the update, hold it to install. Or just say "Update". This can take a few minutes, and your settings
 are kept. If the new version does not start, the old one comes back by itself. Nothing is installed without you.
 
-This needs firmware 0.9.8 or newer. Install the first one via USB: the setup page tells you about new versions as soon as
-you connect.
+The setup page also tells you about new versions as soon as you connect.
 
 In German it listens for its name, "Schlaumeier", in the other languages for "Hi ESP". You can change that on the setup
 page, even to [your own wake word](#your-own-wake-word).
@@ -111,8 +111,8 @@ deletes them.
 
 ## Setup
 
-1. Connect Schlaumeier via USB and open [`tools/schlaumeier.html`](tools/schlaumeier.html) from the downloaded folder
-   in **Chrome** or **Edge**.
+1. Connect Schlaumeier via USB and open `schlaumeier.html` from the
+   [latest release](https://github.com/NikolaiRadke/Schlaumeier/releases/latest) in **Chrome**, **Edge** or **Firefox**.
 2. Click **Connect** and choose the language at the top.
 3. Enter Wi-Fi and API key under **Settings**, and your town under **Place and dates**. Add your home address there
    if you want connections from your door.
