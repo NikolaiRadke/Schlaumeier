@@ -50,7 +50,8 @@ Bilder findest du in der [englischen Fassung](README.md#what-it-looks-like) und 
 Du musst nichts installieren, ein Browser reicht:
 
 1. Lade dieses Repo herunter (**Code → Download ZIP**), entpack es und öffne `tools/schlaumeier.html` am Rechner in
-   **Chrome** oder **Edge**.
+   **Chrome**, **Edge** oder **Firefox** (ab Version 151). Firefox fragt beim ersten Mal, ob es ein Add-on für den
+   USB-Zugriff installieren darf. Das musst du erlauben.
 2. Schließ das Board per USB an und klick auf **Firmware aufspielen**. Die Seite lädt die fertige Firmware aus diesem
    Repo, prüft sie und schreibt sie auf das Board.
 3. Mach beim [Einrichten](#einrichten) mit Schritt 3 weiter.
@@ -89,8 +90,8 @@ halten, kurz RESET drücken, BOOT loslassen. `idf.py flash` lässt deine Einstel
 
 ## Einrichten
 
-1. Schließ den Schlaumeier per USB an und öffne `tools/schlaumeier.html` aus dem geladenen Ordner in **Chrome** oder
-   **Edge**.
+1. Schließ den Schlaumeier per USB an und öffne `tools/schlaumeier.html` aus dem geladenen Ordner in **Chrome**,
+   **Edge** oder **Firefox**.
 2. Klick auf **Verbinden** und wähl oben die Sprache.
 3. Trag unter **Einstellungen** WLAN und API-Key ein und unter **Ort und Termine** deinen Ort.
    Für Verbindungen von der Haustür an kommt dort auch deine Adresse hin.

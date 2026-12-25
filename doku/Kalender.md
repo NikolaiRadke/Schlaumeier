@@ -4,7 +4,7 @@ Der Schlaumeier kann bis zu fünf Kalender lesen, zum Beispiel den Familienkalen
 
 ## Einrichten
 
-1. Schließ den Schlaumeier per USB an und öffne `tools/schlaumeier.html` in Chrome oder Edge.
+1. Schließ den Schlaumeier per USB an und öffne `tools/schlaumeier.html` in Chrome, Edge oder Firefox.
 2. Klick auf **Verbinden** und dann auf den Reiter **Ort und Termine**.
 3. Trag einen **Namen** ein (z. B. „Familie“) und die **iCal-Adresse** (siehe unten).
 4. Klick auf **Einstellungen speichern**. Neue Adressen lädt er sofort, danach alle drei Stunden.

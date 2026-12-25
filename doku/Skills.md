@@ -18,7 +18,7 @@ Skills gelten ab dem nächsten Gespräch. Ein Neustart ist nicht nötig.
 
 ## Einen Skill anlegen
 
-1. Schließ den Schlaumeier per USB an und öffne `tools/schlaumeier.html` in Chrome oder Edge.
+1. Schließ den Schlaumeier per USB an und öffne `tools/schlaumeier.html` in Chrome, Edge oder Firefox.
 2. Klick auf **Verbinden** und dann auf den Reiter **Skills**.
 3. Klick auf **Neu** und fülle die Felder aus:
    - **Name:** ein kurzer Titel, zum Beispiel „Gute-Nacht-Geschichte“. Der Dateiname entsteht daraus automatisch.
