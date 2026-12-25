@@ -113,7 +113,7 @@ Alle drei findest du im Reiter **Schutz**.
 
 ### Skills
 
-Mit Skills lernt der Schlaumeier Neues. Vier fertige in fünf Sprachen liegen im Ordner [`skills`](skills).
+Mit Skills lernt der Schlaumeier Neues. Sechs fertige in fünf Sprachen liegen im Ordner [`skills`](skills).
 
 1. Öffne auf der Einrichtungsseite den Reiter **Skills**, klick auf **Hochladen** und wähl eine Datei aus.
 2. Eine einzelne Datei öffnet sich zum Anpassen. Beim Stundenplan trägst du die Fächer ein, beim Fußball deinen Verein.

@@ -140,7 +140,7 @@ All three are on the **Protection** tab.
 
 ### Skills
 
-Skills teach Schlaumeier something new. Four ready-made ones in five languages are in the folder [`skills`](skills).
+Skills teach Schlaumeier something new. Six ready-made ones in five languages are in the folder [`skills`](skills).
 
 1. Open the **Skills** tab of the setup page, click **Upload** and choose a file.
 2. A single file opens for editing. For the timetable, enter your subjects; for football, enter your club. Football also needs

@@ -122,6 +122,7 @@ Zeig die nächsten drei Ferien mit zeige_an, art tabelle, je Zeile Name, erster 
 - **`Felder:`** nur diese Felder kommen bei der KI an, mit Komma getrennt. Das hält die Antwort schnell und günstig. Ohne die Zeile kommt alles an, je Adresse höchstens 6000 Zeichen.
 - **Platzhalter:** `{datum}` wird zu 2026-12-25, `{datum+7}` ist eine Woche später, dazu gibt es `{jahr}`, `{monat}` und `{tag}`.
 - **`{wert}`** steht für das, wonach jemand fragt, zum Beispiel eine Postleitzahl oder ein Wort. Schreib ins „Wann“, was gemeint ist. Fehlt es, fragt der Schlaumeier nach.
+- **Kalender:** Auch eine iCal-Adresse geht (`https://` oder `webcal://`). Der Schlaumeier macht daraus eine Terminliste für heute und die nächsten 13 Tage, mit Uhrzeit, Titel und Ort. Abgesagte Termine stehen mit „ENTFÄLLT“ dabei. `Felder:` gilt dafür nicht. So arbeitet der Skill [Stundenplan aus dem Kalender](../skills/de/stundenplan_kalender.txt). Anders als bei den [Kalendern](Kalender.md) der Einrichtungsseite erscheinen diese Termine nicht auf dem Ruhebildschirm.
 - Am besten klappt es mit JSON, einfacher Text und CSV gehen auch. Normale Webseiten eignen sich nicht, dafür ist die Websuche da.
 
 Die KI bekommt die Daten, aber nicht die Adresse. Trotzdem gilt: Gib eine Skill-Datei nicht weiter, wenn in der Adresse ein persönlicher Schlüssel steht. Und spiel nur fremde Skills ein, deren Adressen du kennst.

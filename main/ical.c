@@ -24,6 +24,7 @@ typedef struct {
     char dtend[40], dtend_par[80];
     char duration[24];
     char summary[61];
+    char place[25];
     char rrule[200];
     char recid[40], recid_par[80];
     int64_t exdate[EXDATE_MAX];
@@ -47,6 +48,7 @@ struct ical {
     int depth_other;       // in VALARM o. ae.
     struct { uint32_t uid; int64_t t; } ovr[OVR_MAX];
     int n_ovr;
+    const char *cancelled;  // ical_details
 };
 
 ical_t *ical_new(int cal, time_t win_start, time_t win_end, cal_event_t *out, int max)
@@ -58,6 +60,11 @@ ical_t *ical_new(int cal, time_t win_start, time_t win_end, cal_event_t *out, in
     p->cal = cal; p->ws = win_start; p->we = win_end; p->out = out; p->max = max;
     p->at_line_start = true;
     return p;
+}
+
+void ical_details(ical_t *p, const char *cancelled)
+{
+    if (p) p->cancelled = cancelled;
 }
 
 // ---- Zeit ----
@@ -122,6 +129,18 @@ static uint32_t hash(const char *s)
     return h ? h : 1;
 }
 
+// Kopiert und kuerzt, ohne ein UTF-8-Zeichen zu zerschneiden
+static void copy_text(char *dst, size_t cap, const char *src)
+{
+    size_t n = strlen(src);
+    if (n >= cap) {
+        n = cap - 1;
+        while (n && ((unsigned char)src[n] & 0xC0) == 0x80) n--;
+    }
+    memcpy(dst, src, n);
+    dst[n] = 0;
+}
+
 // ---- Ausgabe ----
 static void emit(ical_t *p, int64_t start, int64_t end, bool allday, bool rule)
 {
@@ -138,7 +157,13 @@ static void emit(ical_t *p, int64_t start, int64_t end, bool allday, bool rule)
     }
     memset(e, 0, sizeof(*e));
     e->start = start; e->end = end; e->allday = allday; e->cal = p->cal; e->uid = p->ev.uid; e->from_rule = rule;
-    snprintf(e->title, sizeof(e->title), "%s", p->ev.summary[0] ? p->ev.summary : "?");
+    const char *title = p->ev.summary[0] ? p->ev.summary : "?";
+    if (!p->cancelled) { snprintf(e->title, sizeof(e->title), "%s", title); return; }
+    char full[160];
+    int n = snprintf(full, sizeof(full), "%s%s%s", p->ev.cancelled ? p->cancelled : "", p->ev.cancelled ? ": " : "", title);
+    if (p->ev.place[0] && n + strlen(p->ev.place) + 3 < sizeof(e->title))     // sonst lieber ohne Ort
+        snprintf(full + n, sizeof(full) - n, " (%s)", p->ev.place);
+    copy_text(e->title, sizeof(e->title), full);
 }
 
 static bool excluded(ical_t *p, int64_t t)
@@ -337,7 +362,9 @@ static void unescape(char *dst, size_t cap, const char *src)
 static void end_event(ical_t *p)
 {
     vevent_t *e = &p->ev;
-    if (e->cancelled || !e->dtstart[0]) return;
+    if (!e->dtstart[0]) return;
+    bool drop = e->cancelled && !p->cancelled;
+    if (drop && !e->recid[0]) return;
     int64_t start, end = 0;
     bool allday, ad2;
     if (!parse_dt(e->dtstart, e->dtstart_par, &start, &allday)) return;
@@ -353,7 +380,7 @@ static void end_event(ical_t *p)
             p->ovr[p->n_ovr].t = rt;
             p->n_ovr++;
         }
-        emit(p, start, start + dur, allday, false);
+        if (!drop) emit(p, start, start + dur, allday, false);   // abgesagt: ersetzt nur das Vorkommen
         return;
     }
     if (e->rrule[0]) expand(p, start, dur, allday);
@@ -400,6 +427,7 @@ static void process_line(ical_t *p, char *l)
     else if (!strcasecmp(name, "DTEND")) { snprintf(e->dtend, sizeof(e->dtend), "%s", val); snprintf(e->dtend_par, sizeof(e->dtend_par), "%s", par ? par : ""); }
     else if (!strcasecmp(name, "DURATION")) snprintf(e->duration, sizeof(e->duration), "%s", val);
     else if (!strcasecmp(name, "SUMMARY")) unescape(e->summary, sizeof(e->summary), val);
+    else if (!strcasecmp(name, "LOCATION")) unescape(e->place, sizeof(e->place), val);
     else if (!strcasecmp(name, "RRULE")) snprintf(e->rrule, sizeof(e->rrule), "%s", val);
     else if (!strcasecmp(name, "EXDATE")) add_exdates(p, par, val);
     else if (!strcasecmp(name, "UID")) e->uid = hash(val);

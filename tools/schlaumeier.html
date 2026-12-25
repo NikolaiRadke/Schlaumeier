@@ -1869,7 +1869,7 @@ function parseSkill(txt) {
 }
 const skillFields = () => ({ id: $("skillId").value.trim(), name: $("skillName").value.trim(), when: $("skillWhen").value.trim(),
   time: $("skillTime").value.trim(), data: dataLines($("skillData").value).join("\n"), fields: $("skillFieldList").value.trim(), body: $("skillBody").value.trim() });
-const dataLines = s => (s || "").split("\n").map(l => l.trim()).filter(Boolean);
+const dataLines = s => (s || "").split("\n").map(l => l.trim().replace(/^webcals?:\/\//i, "https://")).filter(Boolean);
 const buildSkill = f => `Name: ${f.name}\nWann: ${f.when}\n` + (f.time ? `Zeit: ${f.time}\n` : "") +
   dataLines(f.data).map(u => `Daten: ${u}\n`).join("") + (f.fields ? `Felder: ${f.fields}\n` : "") + `---\n${f.body}\n`;
 let skillHead = false;     // kennt die Firmware "Zeit:", "Daten:" und "Felder:"?
