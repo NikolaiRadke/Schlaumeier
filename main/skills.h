@@ -2,6 +2,7 @@
 #include <stdbool.h>
 #include <time.h>
 #include "cJSON.h"
+#include "table.h"
 
 // Skills: Textdateien skills/<id>.txt im Flash-Speicher, bearbeitet auf der Konfigseite.
 //   Name: Einmaleins-Quiz
@@ -11,6 +12,7 @@
 //   Felder: name, punkte                    (kann fehlen: nur diese Felder der Daten)
 //   ---
 //   Anweisungen ...
+// Beginnen sie mit "#websuche" oder "#stundenplan", arbeitet die Firmware sie selbst ab (siehe unten).
 // Das Modell sieht nur Name und "Wann" und laedt die Anweisungen mit dem Werkzeug "skill".
 
 #define SKILL_DIR     "skills"
@@ -29,6 +31,10 @@ cJSON *skills_tool(void);                  // Werkzeug "skill" (NULL, wenn keine
 // ausfuehrt: Sie zeigt das Ergebnis als Tabelle. Gibt den Auftrag zurueck (free), sonst NULL.
 #define SKILL_SEARCH_MARK "#websuche"
 char *skills_search_order(const char *id);
+// Steht dort "#stundenplan" (oder "#timetable"), vergleicht die Firmware die normale Woche mit den
+// Kalendern unter "Daten:" (siehe timetable.h). day: der gefragte Tag. false = kein solcher Skill (mit t = NULL nur das pruefen)
+bool skills_timetable(const char *id, const char *day, table_t *t);
+bool skills_live(const char *id);          // holt der Skill Daten aus dem Internet?
 char *skills_load(const char *id, const char *value);   // Ergebnis des Werkzeugs als JSON-Text; laedt auch die Daten
 
 // Skills mit "Zeit:". Nur aus dem Haupt-Task aufrufen

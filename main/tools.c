@@ -23,6 +23,7 @@
 #include "tools.h"
 #include "lang.h"
 #include "skills.h"
+#include "memory.h"
 #include "shortcut.h"
 #include "cal.h"
 #include "pics.h"
@@ -460,6 +461,38 @@ static char *t_skill_search(const char *order, bool *widget)
     return out;
 }
 
+// Stundenplan-Skill: Tabelle und Satz sind fertig, das Modell liest nur vor. NULL = anderer Skill
+static char *t_skill_timetable(const char *id, const char *day, bool *widget)
+{
+    static EXT_RAM_BSS_ATTR table_t t;
+    if (!skills_timetable(id, day, NULL)) return NULL;
+    ui_face(FACE_THINKING, T("Ich schaue nach…", "Let me check…", "Voy a mirar…", "Je regarde…", "Controllo…"));
+    skills_timetable(id, day, &t);
+    if (t.n) {
+        const char *rows[TABLE_ROWS];
+        for (int i = 0; i < t.n; i++) rows[i] = t.row[i];
+        ui_show_table(t.title, t.head, rows, t.n);
+    } else ui_show_text(t.title, t.say);
+    *widget = true;
+    s_table_shown = esp_timer_get_time();
+    cJSON *o = cJSON_CreateObject();
+    cJSON_AddBoolToObject(o, "ok", true);
+    cJSON_AddStringToObject(o, M("titel", "title"), t.title);
+    cJSON *arr = cJSON_AddArrayToObject(o, M("tabelle", "table"));
+    for (int i = 0; i < t.n; i++) cJSON_AddItemToArray(arr, cJSON_CreateString(t.row[i]));
+    cJSON_AddStringToObject(o, M("sagen", "say"), t.say);
+    cJSON_AddStringToObject(o, M("hinweis", "note"), M(
+        "Sag jetzt genau den Text aus \"sagen\" und sonst nichts. Er ist geprüft, rechne und vergleiche nichts selbst. "
+        "Die Tabelle steht schon auf dem Display: Ruf weder zeige_an noch termine auf. "
+        "Fragt danach jemand nach einer einzelnen Stunde dieses Tages, nimm die Tabelle. Bei einem anderen Tag ruf skill mit diesem Tag neu auf.",
+        "Now say exactly the text in \"say\" and nothing else. It has been checked, don't calculate or compare anything yourself. "
+        "The table is already on the display: call neither zeige_an nor termine. "
+        "If someone then asks about a single lesson of this day, use the table. For another day call skill again with that day."));
+    char *out = cJSON_PrintUnformatted(o);
+    cJSON_Delete(o);
+    return out;
+}
+
 static char *t_zeige_an(const cJSON *a, bool *widget)
 {
     if (s_table_shown && esp_timer_get_time() - s_table_shown < 10 * 1000000LL) {
@@ -852,7 +885,9 @@ char *tools_execute(const char *name, const char *args_json, bool *end_session, 
         out = t_erinnere(a);
     } else if (!strcmp(name, "skill")) {
         char *order = skills_search_order(str(a, "name"));
-        out = order ? t_skill_search(order, widget) : skills_load(str(a, "name"), str(a, "wert"));
+        if (order || skills_live(str(a, "name"))) memory_live();
+        out = order ? t_skill_search(order, widget) : t_skill_timetable(str(a, "name"), str(a, "wert"), widget);
+        if (!out) out = skills_load(str(a, "name"), str(a, "wert"));
         free(order);
     } else if (!strcmp(name, "termine")) {
         out = cal_tool_run(a, widget);

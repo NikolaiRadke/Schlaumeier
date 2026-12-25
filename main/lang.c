@@ -50,6 +50,8 @@ static const char *const MO[LANG_COUNT][12] = {
     { "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre" },
 };
 
+const char *lang_weekday_in(lang_t l, int d) { return WD[l][d]; }
+const char *lang_month_in(lang_t l, int m) { return MO[l][m]; }
 const char *lang_weekday(int d) { return WD[lang()][(d % 7 + 7) % 7]; }
 const char *lang_weekday_short(int d) { return WDS[lang()][(d % 7 + 7) % 7]; }
 const char *lang_month(int m) { return MO[lang()][(m % 12 + 12) % 12]; }

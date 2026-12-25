@@ -127,6 +127,31 @@ Show the next three holidays with zeige_an, art tabelle, each row with name, fir
 
 The AI gets the data, but not the address. Still, don't pass on a skill file if the address contains a personal key. And only install skills from others if you know the addresses in them.
 
+## Timetable with cancelled lessons
+
+If the first line of the instructions says `#timetable`, Schlaumeier itself compares your normal week with the calendar under `Data:`. It shows the day as a table and says what is cancelled and when lessons start and end. The AI only reads it out.
+
+```
+Name: Timetable
+When: When someone asks about the timetable, cancelled lessons or when school is over. Call it again for every question.
+Data: https://example.org/my-class.ics
+---
+#timetable
+Monday: 08:00-09:30 English, 09:55 Maths, 10:40 PE
+Tuesday: 08:45 History, 09:30-09:45 Break duty, 09:55 Art
+Wednesday: free
+```
+
+- **One line per weekday**, lessons separated by commas: the start, or start and end, then the subject. Without an end, a lesson takes 45 minutes. 90 minutes in a row are a double lesson.
+- **Write the subject** as it appears in the calendar. Upper and lower case and spaces don't matter. If something else is in the calendar at the same time, it reports a change.
+- **Cancelled** means that a lesson is in the normal plan but missing from the calendar, or cancelled there. Anything under 35 minutes, such as a break duty, is only shown.
+- **If a day is missing** or a line can't be read, it says so instead of claiming that nothing is cancelled. For a day off, write `free`.
+- **You can ask** about today, tomorrow, a weekday or a date, even far ahead. Without a day it takes the next school day.
+- The week must always be the same. It can't compare plans with alternating weeks. Other lines in the instructions are ignored.
+- Without `Data:` it simply shows the normal plan.
+
+This needs firmware 1.0, fourth build, or newer (see [NEWS](../NEWS.md)).
+
 ## Starting on its own
 
 With `Time:` a skill starts at set times without anyone asking:

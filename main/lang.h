@@ -21,6 +21,8 @@ const char *lang_pick(const char *de, const char *en, const char *es, const char
 const char *lang_weekday(int wday);
 const char *lang_weekday_short(int wday);
 const char *lang_month(int mon);
+const char *lang_weekday_in(lang_t l, int wday);     // in einer bestimmten Sprache
+const char *lang_month_in(lang_t l, int mon);
 // "Montag, 21. Dezember" / "Monday, 21 December" / "lunes, 21 de diciembre" ...
 void lang_date(char *out, int n, int wday, int mday, int mon);
 

@@ -1127,6 +1127,7 @@ static bool start(const char *skill, const char *name)
 {
     if (s_chain) return chain_start(skill, name);
     if (s_active) return true;
+    memory_new_talk();
     snprintf(s_skill, sizeof(s_skill), "%s", skill ? skill : "");
     snprintf(s_skill_name, sizeof(s_skill_name), "%s", name ? name : "");
     char uri[256], headers[300], model[MODEL_NAME_LEN];

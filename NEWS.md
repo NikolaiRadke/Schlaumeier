@@ -2,6 +2,7 @@
 
 ## 2026
 
+* **25.12.2026** 1.0, fourth build: Timetables. Schlaumeier compares your normal week with a [calendar address](doku/Skills.en.md#timetable-with-cancelled-lessons) itself and tells you which lessons are cancelled. Answers from skills with live data are no longer repeated in later conversations. Install it via USB.
 * **25.12.2026** 1.0, third build: [Skills](doku/Skills.en.md) can read calendar addresses (iCal). A cancelled appointment of a series no longer shows up in the calendar. Install it via USB.
 * **25.12.2026** 1.0, second build: To-do lists per person, and a slider for how easily it reacts to the wake word. The version number stays the same, so this one does not come over Wi-Fi: install it via USB.
 * **25.12.2026** 1.0: The first finished version. More free memory. Skills with web search, like football, now tell you the actual results. The log shows how long an answer takes, and the cards on the setup page stay in place while installing. From 0.9.8 on, the update comes over Wi-Fi.
