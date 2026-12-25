@@ -20,8 +20,8 @@
     {
       "file": "schlaumeier.bin",
       "offset": 65536,
-      "size": 2339840,
-      "sha256": "43ac5f9ca30e68fec17cf6f81d96c478d9ff63c3c7a7091f2ad81c301b8450a4"
+      "size": 2354176,
+      "sha256": "3c58d31c0de660a987c085b836eb120984558a482490ddbac6a1ecc42353f438"
     },
     {
       "file": "ota_data_initial.bin",

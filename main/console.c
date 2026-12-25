@@ -57,6 +57,7 @@
 #include "config.h"
 #include "models.h"
 #include "skills.h"
+#include "memory.h"
 #include "pics.h"
 #include "storage.h"
 #include "usage.h"
@@ -454,6 +455,13 @@ static void cmd_data(const char *b64)
     reply("OK DATA %u", (unsigned)s_w_got);
 }
 
+// Antworten nach den alten Anweisungen sollen nicht wiederholt werden
+static void skill_changed(void)
+{
+    skills_plan_reload();
+    memory_clear();
+}
+
 static void cmd_commit(void)
 {
     if (!s_w_buf) { reply("ERR COMMIT ohne WRITE"); return; }
@@ -464,7 +472,7 @@ static void cmd_commit(void)
         if (!ok) storage_remove(s_w_name);   // kein halbes Bild liegen lassen
         pics_reload();
     }
-    if (skills_valid_path(s_w_name)) skills_plan_reload();
+    if (skills_valid_path(s_w_name)) skill_changed();
     if (ok) reply("OK COMMIT %s %u", s_w_name, (unsigned)s_w_len);
     else reply("ERR COMMIT Speicher");
     write_abort();
@@ -475,7 +483,7 @@ static void cmd_delete(const char *name)
     if (strcmp(name, "wakeword.tflite") && strcmp(name, "wakeword.json") && !skills_valid_path(name) && !pics_valid_path(name)) { reply("ERR DELETE nicht erlaubt"); return; }
     storage_remove(name);
     if (pics_valid_path(name)) pics_reload();
-    if (skills_valid_path(name)) skills_plan_reload();
+    if (skills_valid_path(name)) skill_changed();
     reply("OK DELETE %s", name);
 }
 

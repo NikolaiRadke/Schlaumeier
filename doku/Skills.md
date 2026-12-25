@@ -122,10 +122,35 @@ Zeig die nächsten drei Ferien mit zeige_an, art tabelle, je Zeile Name, erster 
 - **`Felder:`** nur diese Felder kommen bei der KI an, mit Komma getrennt. Das hält die Antwort schnell und günstig. Ohne die Zeile kommt alles an, je Adresse höchstens 6000 Zeichen.
 - **Platzhalter:** `{datum}` wird zu 2026-12-25, `{datum+7}` ist eine Woche später, dazu gibt es `{jahr}`, `{monat}` und `{tag}`.
 - **`{wert}`** steht für das, wonach jemand fragt, zum Beispiel eine Postleitzahl oder ein Wort. Schreib ins „Wann“, was gemeint ist. Fehlt es, fragt der Schlaumeier nach.
-- **Kalender:** Auch eine iCal-Adresse geht (`https://` oder `webcal://`). Der Schlaumeier macht daraus eine Terminliste für heute und die nächsten 13 Tage, mit Uhrzeit, Titel und Ort. Abgesagte Termine stehen mit „ENTFÄLLT“ dabei. `Felder:` gilt dafür nicht. So arbeitet der Skill [Stundenplan aus dem Kalender](../skills/de/stundenplan_kalender.txt). Anders als bei den [Kalendern](Kalender.md) der Einrichtungsseite erscheinen diese Termine nicht auf dem Ruhebildschirm.
+- **Kalender:** Auch eine iCal-Adresse geht (`https://` oder `webcal://`). Der Schlaumeier macht daraus eine Terminliste für heute und die nächsten 13 Tage, mit Uhrzeit, Titel und Ort. Abgesagte Termine stehen mit „ENTFÄLLT“ dabei. `Felder:` gilt dafür nicht. Anders als bei den [Kalendern](Kalender.md) der Einrichtungsseite erscheinen diese Termine nicht auf dem Ruhebildschirm.
 - Am besten klappt es mit JSON, einfacher Text und CSV gehen auch. Normale Webseiten eignen sich nicht, dafür ist die Websuche da.
 
 Die KI bekommt die Daten, aber nicht die Adresse. Trotzdem gilt: Gib eine Skill-Datei nicht weiter, wenn in der Adresse ein persönlicher Schlüssel steht. Und spiel nur fremde Skills ein, deren Adressen du kennst.
+
+## Stundenplan mit Ausfall
+
+Steht in der ersten Zeile der Anweisungen `#stundenplan`, vergleicht der Schlaumeier deine normale Woche selbst mit dem Kalender unter `Daten:`. Er zeigt den Tag als Tabelle und sagt, was ausfällt, welche Stunden stattfinden und wann Schluss ist. Die KI liest nur noch vor. So arbeitet der Skill [Stundenplan aus dem Kalender](../skills/de/stundenplan_kalender.txt).
+
+```
+Name: Stundenplan
+Wann: Wenn jemand nach dem Stundenplan, Ausfall oder dem Schulschluss fragt. Bei jeder Frage neu aufrufen.
+Daten: https://example.org/meine-klasse.ics
+---
+#stundenplan
+Montag: 08:00-09:30 Deutsch, 09:55 Mathe, 10:40 Sport
+Dienstag: 08:45 Englisch, 09:30-09:45 Pausenaufsicht, 09:55 Kunst
+Mittwoch: frei
+```
+
+- **Eine Zeile je Wochentag**, die Stunden mit Komma getrennt: Beginn oder Beginn und Ende, dann das Fach. Ohne Ende dauert eine Stunde 45 Minuten. 90 Minuten am Stück sind eine Doppelstunde.
+- **Das Fach** schreibst du wie im Kalender. Groß- und Kleinschreibung und Leerzeichen sind egal. Steht zur selben Zeit etwas anderes im Kalender, meldet er eine Änderung.
+- **Ausfall** ist, was im normalen Plan steht, aber im Kalender fehlt oder dort abgesagt ist. Alles unter 35 Minuten, zum Beispiel eine Pausenaufsicht, zeigt er nur an.
+- **Fehlt ein Tag** oder ist eine Zeile nicht lesbar, sagt er das und behauptet nicht, dass nichts ausfällt. An einem freien Tag schreibst du `frei`.
+- **Gefragt** wird nach heute, morgen, einem Wochentag oder einem Datum, auch weit im Voraus. Ohne Tag nimmt er den nächsten Schultag.
+- Die Woche muss immer gleich sein. Pläne mit A- und B-Woche kann er nicht vergleichen. Andere Zeilen in den Anweisungen beachtet er nicht.
+- Ohne `Daten:` zeigt er einfach den normalen Plan.
+
+Dafür brauchst du Firmware 1.0 im vierten Stand oder neuer (siehe [NEWS](../NEWS.md)).
 
 ## Von selbst starten
 

@@ -19,9 +19,10 @@
 #define HIST_MAX 10          // 5 Wortwechsel
 #define HIST_TEXT 400
 
-typedef struct { char role; char text[HIST_TEXT]; } hist_t;
+typedef struct { char role; bool live; char text[HIST_TEXT]; } hist_t;
 static EXT_RAM_BSS_ATTR hist_t s_hist[HIST_MAX];   // PSRAM
 static int s_count;
+static volatile bool s_live;
 
 static void save(void)
 {
@@ -29,6 +30,7 @@ static void save(void)
     char *buf = calloc(1, cap);
     if (!buf) return;
     for (int i = 0; i < s_count; i++) {
+        if (s_hist[i].live) continue;
         size_t n = strlen(buf);
         snprintf(buf + n, cap - n, "%c:%s\n", s_hist[i].role, s_hist[i].text);
     }
@@ -46,6 +48,7 @@ void memory_init(void)
         if (strlen(l) < 3 || l[1] != ':') continue;
         if (s_count == HIST_MAX) { memmove(s_hist, s_hist + 1, sizeof(hist_t) * (HIST_MAX - 1)); s_count--; }
         s_hist[s_count].role = l[0];
+        s_hist[s_count].live = false;
         strncpy(s_hist[s_count].text, l + 2, HIST_TEXT - 1);
         s_hist[s_count].text[HIST_TEXT - 1] = 0;
         s_count++;
@@ -58,13 +61,40 @@ void memory_add(char role, const char *text)
     if (!text || !text[0]) return;
     if (s_count == HIST_MAX) { memmove(s_hist, s_hist + 1, sizeof(hist_t) * (HIST_MAX - 1)); s_count--; }
     s_hist[s_count].role = role;
+    s_hist[s_count].live = false;
     // Zeilenumbrueche entfernen
     int o = 0;
     for (const char *p = text; *p && o < HIST_TEXT - 1; p++) s_hist[s_count].text[o++] = (*p == '\n' || *p == '\r') ? ' ' : *p;
     s_hist[s_count].text[o] = 0;
     s_count++;
+    if (s_live && role != 'U') {
+        // samt der Frage und einer Ansage davor ("Ich schaue nach")
+        for (int i = s_count - 1; i >= 0; i--) { s_hist[i].live = true; if (s_hist[i].role == 'U') break; }
+        s_live = false;
+    }
     // Eine Frage kommt mit ihrer Antwort in den Flash: Schreiben haelt sonst die Antwort auf
     if (role != 'U') save();
+}
+
+void memory_live(void) { s_live = true; }
+
+void memory_new_talk(void)
+{
+    int n = 0;
+    for (int i = 0; i < s_count; i++) {
+        if (s_hist[i].live) continue;
+        if (n != i) s_hist[n] = s_hist[i];
+        n++;
+    }
+    s_count = n;
+    s_live = false;
+}
+
+void memory_clear(void)
+{
+    s_count = 0;
+    s_live = false;
+    save();
 }
 
 void memory_history_events(cJSON *events)

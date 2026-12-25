@@ -11,6 +11,7 @@
 #include "skills.h"
 #include "plan.h"
 #include "data.h"
+#include "timetable.h"
 #include "shortcut.h"
 
 static const char *TAG = "skills";
@@ -74,6 +75,7 @@ void skills_init(void)
 }
 
 #define SKILL_DATA_MAX 3
+#define TT_EVENTS_MAX 250
 
 typedef struct {
     char id[SKILL_ID_MAX + 1];
@@ -83,6 +85,7 @@ typedef struct {
     char data[SKILL_DATA_MAX][DATA_URL_MAX];
     char fields[DATA_FIELDS_MAX];
     int n_data;
+    bool timetable;     // Anweisungen beginnen mit "#stundenplan"
     const char *body;   // zeigt in den gelesenen Text
 } skill_t;
 
@@ -91,6 +94,18 @@ static const char *header(const char *line, const char *de, const char *en)
 {
     size_t a = strlen(de), b = strlen(en);
     return !strncasecmp(line, de, a) ? line + a : !strncasecmp(line, en, b) ? line + b : NULL;
+}
+
+// Steht der Text hinter "#stundenplan"? Gibt ihn zurueck, sonst NULL
+static const char *timetable_mark(const char *b)
+{
+    static const char *const MARK[] = { "#stundenplan", "#timetable" };
+    while (isspace((unsigned char)*b)) b++;
+    for (int i = 0; i < 2; i++) {
+        size_t n = strlen(MARK[i]);
+        if (!strncasecmp(b, MARK[i], n) && (!b[n] || isspace((unsigned char)b[n]))) return b + n;
+    }
+    return NULL;
 }
 
 // Kopfzeilen "Name:", "Wann:", "Zeit:", "Daten:" und "Felder:" lesen (auch englisch); der Rest (nach "---" oder der
@@ -128,7 +143,7 @@ static void parse(char *txt, skill_t *s)
             dst = s->data[s->n_data++];
             cap = DATA_URL_MAX;
         }
-        else if (!strcasecmp(line, SKILL_SEARCH_MARK)) { s->body = p; return; }
+        else if (!strcasecmp(line, SKILL_SEARCH_MARK) || timetable_mark(line)) { s->body = p; return; }
         else if (line[0] == '#' || !line[0]) { p = next; s->body = next; continue; }
         if (!dst) { s->body = p; return; }   // erste Anweisungszeile
         while (*v == ' ') v++;
@@ -163,6 +178,7 @@ static int read_all(skill_t *out, int max)
         parse(txt, s);
         bool has_body = false;
         for (const char *b = s->body; *b; b++) if (!isspace((unsigned char)*b)) { has_body = true; break; }
+        s->timetable = timetable_mark(s->body) != NULL;
         s->body = NULL;
         free(txt);
         if (!has_body) continue;
@@ -253,15 +269,23 @@ cJSON *skills_tool(void)
         for (int i = 0; i < n; i++) cJSON_AddItemToArray(en, cJSON_CreateString(s[i].id));
         cJSON *req = cJSON_AddArrayToObject(par, "required");
         cJSON_AddItemToArray(req, cJSON_CreateString("name"));
-        // Manche Skills schlagen etwas nach, das der Nutzer nennt
-        static EXT_RAM_BSS_ATTR char ids[SKILL_MAX * (SKILL_ID_MAX + 2) + 1];
-        ids[0] = 0;
-        for (int i = 0; i < n; i++)
-            if (needs_value(&s[i])) { if (ids[0]) strcat(ids, ", "); strcat(ids, s[i].id); }
-        if (ids[0]) {
-            static EXT_RAM_BSS_ATTR char d[sizeof(ids) + 160];
-            snprintf(d, sizeof(d), M("Nur für %s: wonach der Nutzer fragt, siehe Beschreibung des Skills. Fehlt es, frag erst nach.",
-                                     "Only for %s: what the user is asking about, see the description of the skill. If it is missing, ask first."), ids);
+        // Manche Skills schlagen etwas nach, das der Nutzer nennt, Stundenplaene brauchen den Tag
+        static EXT_RAM_BSS_ATTR char ask[SKILL_MAX * (SKILL_ID_MAX + 2) + 1], day[sizeof(ask)], d[2 * sizeof(ask) + 500];
+        ask[0] = day[0] = d[0] = 0;
+        for (int i = 0; i < n; i++) {
+            char *ids = s[i].timetable ? day : needs_value(&s[i]) ? ask : NULL;
+            if (!ids) continue;
+            if (ids[0]) strcat(ids, ", ");
+            strcat(ids, s[i].id);
+        }
+        size_t l = 0;
+        if (ask[0]) l = snprintf(d, sizeof(d), M("Für %s: wonach der Nutzer fragt, siehe Beschreibung des Skills. Fehlt es, frag erst nach. ",
+                                                 "For %s: what the user is asking about, see the description of the skill. If it is missing, ask first. "), ask);
+        if (day[0]) l += snprintf(d + l, sizeof(d) - l, M(
+            "Für %s: der gefragte Tag als JJJJ-MM-TT, heute, morgen oder ein Wochentag wie Montag. Nennt niemand einen Tag, lass wert weg und frag nicht nach. ",
+            "For %s: the day in question as YYYY-MM-DD, today, tomorrow or a weekday such as Monday. If nobody names a day, leave out wert and don't ask. "), day);
+        if (l) {
+            snprintf(d + l, sizeof(d) - l, "%s", M("Bei anderen Skills weglassen.", "Leave it out for other skills."));
             cJSON *val = cJSON_AddObjectToObject(props, "wert");
             cJSON_AddStringToObject(val, "type", "string");
             cJSON_AddStringToObject(val, "description", d);
@@ -271,17 +295,69 @@ cJSON *skills_tool(void)
     return t;
 }
 
-char *skills_search_order(const char *id)
+// Einen Skill lesen. s->body zeigt in den Text, den der Aufrufer freigibt. NULL = gibt es nicht
+static char *read_one(const char *id, skill_t *s)
 {
-    if (!skills_valid_id(id)) return NULL;
+    if (!s || !skills_valid_id(id)) return NULL;
     char path[64];
     snprintf(path, sizeof(path), SKILL_DIR "/%s.txt", id);
     char *txt = storage_read(path, NULL);
     if (!txt) return NULL;
     if (strlen(txt) > SKILL_FILE_MAX) txt[SKILL_FILE_MAX] = 0;
-    skill_t *s = heap_caps_calloc(1, sizeof(skill_t), MALLOC_CAP_SPIRAM);
-    if (!s) { free(txt); return NULL; }
     parse(txt, s);
+    return txt;
+}
+
+bool skills_live(const char *id)
+{
+    skill_t *s = heap_caps_calloc(1, sizeof(skill_t), MALLOC_CAP_SPIRAM);
+    char *txt = read_one(id, s);
+    bool live = txt && s->n_data;
+    free(txt);
+    free(s);
+    return live;
+}
+
+bool skills_timetable(const char *id, const char *day, table_t *t)
+{
+    skill_t *s = heap_caps_calloc(1, sizeof(skill_t), MALLOC_CAP_SPIRAM);
+    char *txt = read_one(id, s);
+    const char *plan = txt ? timetable_mark(s->body) : NULL;
+    if (!plan || !t) { free(txt); free(s); return plan != NULL; }
+    time_t now = time(NULL), d = tt_midnight(now, 0);
+    int asked = tt_day(day, now, &d);
+    ESP_LOGI(TAG, "Skill %s: Stundenplan fuer \"%s\"", id, day ? day : "");
+    if (asked < 0) {
+        memset(t, 0, sizeof(*t));
+        snprintf(t->title, sizeof(t->title), "%.47s", s->name);
+        snprintf(t->say, sizeof(t->say), "%s", T("Diesen Tag habe ich nicht verstanden. Nenn mir bitte ein Datum oder einen Wochentag.",
+            "I didn’t understand that day. Please tell me a date or a weekday.", "No he entendido ese día. Dime una fecha o un día de la semana.",
+            "Je n’ai pas compris ce jour. Dis-moi une date ou un jour de la semaine.", "Non ho capito il giorno. Dimmi una data o un giorno della settimana."));
+    } else {
+        cal_event_t *ev = heap_caps_calloc(TT_EVENTS_MAX, sizeof(cal_event_t), MALLOC_CAP_SPIRAM);
+        tt_cal_t cal = !s->n_data ? TT_NO_CAL : ev ? TT_CAL_OK : TT_CAL_FAILED;
+        int n = 0;
+        // Fehlt ein Kalender, waere jede Aussage ueber Ausfall falsch
+        for (int i = 0; i < s->n_data && cal == TT_CAL_OK; i++) {
+            char url[DATA_URL_MAX + 100];
+            int k = data_url(s->data[i], NULL, now, url, sizeof(url))
+                ? data_calendar(url, d, tt_midnight(d, TT_CAL_DAYS), TT_CANCELLED, ev + n, TT_EVENTS_MAX - n) : -1;
+            if (k < 0) cal = TT_CAL_FAILED;
+            else n += k;
+        }
+        tt_build(plan, ev, n, cal, d, asked > 0, now, t);
+        free(ev);
+    }
+    free(txt);
+    free(s);
+    return true;
+}
+
+char *skills_search_order(const char *id)
+{
+    skill_t *s = heap_caps_calloc(1, sizeof(skill_t), MALLOC_CAP_SPIRAM);
+    char *txt = read_one(id, s);
+    if (!txt) { free(s); return NULL; }
     const char *b = s->body;
     free(s);
     while (isspace((unsigned char)*b)) b++;
@@ -324,19 +400,12 @@ static void add_data(cJSON *o, const skill_t *s, const char *value)
 char *skills_load(const char *id, const char *value)
 {
     cJSON *o = cJSON_CreateObject();
-    char path[64];
-    char *txt = NULL;
-    if (skills_valid_id(id)) {
-        snprintf(path, sizeof(path), SKILL_DIR "/%s.txt", id);
-        txt = storage_read(path, NULL);
-    }
     skill_t *s = heap_caps_calloc(1, sizeof(skill_t), MALLOC_CAP_SPIRAM);
-    if (!txt || !s) {
+    char *txt = read_one(id, s);
+    if (!txt) {
         cJSON_AddBoolToObject(o, "ok", false);
         cJSON_AddStringToObject(o, M("fehler", "error"), M("Diesen Skill gibt es nicht.", "This skill does not exist."));
     } else {
-        if (strlen(txt) > SKILL_FILE_MAX) txt[SKILL_FILE_MAX] = 0;
-        parse(txt, s);
         cJSON_AddBoolToObject(o, "ok", true);
         if (s->name[0]) cJSON_AddStringToObject(o, "name", s->name);
         cJSON_AddStringToObject(o, M("anweisungen", "instructions"), s->body);

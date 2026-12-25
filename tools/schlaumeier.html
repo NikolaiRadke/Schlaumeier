@@ -1860,7 +1860,7 @@ function parseSkill(txt) {
     else if ((m = l.match(/^(zeit|time):\s*(.*)$/i))) f.time = m[2];
     else if ((m = l.match(/^(felder|fields):\s*(.*)$/i))) f.fields = m[2];
     else if ((m = l.match(/^(daten|data):\s*(.*)$/i))) f.data += (f.data && m[2] ? "\n" : "") + m[2];
-    else if (/^#websuche$/i.test(l)) break;
+    else if (/^#(websuche|stundenplan|timetable)$/i.test(l)) break;
     else if (l === "" || l.startsWith("#")) continue;
     else break;
   }

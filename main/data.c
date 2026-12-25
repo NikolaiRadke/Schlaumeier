@@ -181,42 +181,36 @@ static const char *TAG = "daten";
 #define CAL_BYTES_MAX (4 * 1024 * 1024)     // wird beim Laden gelesen, nicht gespeichert
 #define EVENTS_MAX 200
 
-// Liest einen Kalender zu Ende, buf enthaelt schon die ersten got Bytes. NULL bei einem Fehler
-static char *read_ical(esp_http_client_handle_t h, char *buf, int got, bool *cut)
+typedef struct {
+    time_t from, to;
+    const char *cancelled;
+    cal_event_t *ev;
+    int max, n;                    // n: gefunden, -1 = es war kein Kalender
+    bool cut;                      // es fehlt etwas
+} cal_read_t;
+
+// Liest einen Kalender zu Ende, buf enthaelt schon die ersten got Bytes
+static bool read_ical(esp_http_client_handle_t h, char *buf, int got, cal_read_t *c)
 {
-    time_t now = time(NULL);
-    struct tm t;
-    localtime_r(&now, &t);
-    t.tm_hour = t.tm_min = t.tm_sec = 0;
-    t.tm_isdst = -1;
-    time_t from = mktime(&t);
-    t.tm_mday += DATA_CAL_DAYS;
-    t.tm_isdst = -1;
-    time_t to = mktime(&t);
-    char *txt = heap_caps_malloc(DATA_TEXT_MAX + 1, MALLOC_CAP_SPIRAM);
-    cal_event_t *ev = heap_caps_calloc(EVENTS_MAX, sizeof(cal_event_t), MALLOC_CAP_SPIRAM);
-    ical_t *p = txt && ev ? ical_new(0, from, to, ev, EVENTS_MAX) : NULL;
-    if (!p) { free(txt); free(ev); return NULL; }
-    ical_details(p, M("ENTFÄLLT", "CANCELLED"));
+    ical_t *p = ical_new(0, c->from, c->to, c->ev, c->max);
+    if (!p) return false;
+    ical_details(p, c->cancelled);
     int total = 0, r = got;
     while (r > 0) {
         ical_feed(p, buf, r);
         total += r;
-        if (total >= CAL_BYTES_MAX) { ESP_LOGW(TAG, "Kalender zu gross, Rest ignoriert"); *cut = true; break; }
+        if (total >= CAL_BYTES_MAX) { ESP_LOGW(TAG, "Kalender zu gross, Rest ignoriert"); c->cut = true; break; }
         r = esp_http_client_read(h, buf, BODY_MAX - 1);
     }
-    int n = ical_finish(p);
-    if (r < 0) { free(txt); free(ev); return NULL; }
-    if (!data_events(ev, n, lang() == LANG_DE, txt, DATA_TEXT_MAX + 1)) *cut = true;
-    ESP_LOGI(TAG, "Kalender: %d Termine in %d Tagen aus %d KB", n, DATA_CAL_DAYS, total / 1024);
-    if (!n) strcpy(txt, M("Keine Termine in den nächsten 14 Tagen.", "No appointments in the next 14 days."));
-    free(ev);
-    return txt;
+    c->n = ical_finish(p);
+    if (r < 0) return false;
+    ESP_LOGI(TAG, "Kalender: %d Termine in %d Tagen aus %d KB", c->n, (int)((c->to - c->from + 43200) / 86400), total / 1024);
+    return true;
 }
 
 // Die Adresse kommt nicht ins Log, sie kann einen Schluessel enthalten
-// ical: der Text ist schon die fertige Terminliste. cut: es fehlt etwas
-static char *get(const char *url, int *status, bool *ical, bool *cut)
+// Bei einem Kalender stehen die Termine in cal, cal->n bleibt sonst -1
+static char *get(const char *url, int *status, cal_read_t *cal)
 {
     esp_http_client_config_t c = {
         .url = url,
@@ -229,6 +223,7 @@ static char *get(const char *url, int *status, bool *ical, bool *cut)
     };
     esp_http_client_handle_t h = esp_http_client_init(&c);
     char *body = NULL;
+    cal->n = -1;
     *status = 0;
     if (!h) return NULL;
     for (int hop = 0; hop < 5; hop++) {
@@ -246,10 +241,7 @@ static char *get(const char *url, int *status, bool *ical, bool *cut)
     while (body && got < BODY_MAX - 1 && (r = esp_http_client_read(h, body + got, BODY_MAX - 1 - got)) > 0) {
         got += r;
         if (got == r && data_is_ical(body, got)) {
-            char *txt = read_ical(h, body, got, cut);
-            free(body);
-            body = txt;
-            *ical = true;
+            if (!read_ical(h, body, got, cal)) { free(body); body = NULL; }
             goto out;
         }
     }
@@ -260,11 +252,38 @@ out:
     return body;
 }
 
+int data_calendar(const char *url, time_t from, time_t to, const char *cancelled, cal_event_t *ev, int max)
+{
+    cal_read_t c = { .from = from, .to = to, .cancelled = cancelled, .ev = ev, .max = max };
+    int status;
+    char *body = get(url, &status, &c);
+    bool ok = body && c.n >= 0 && !c.cut && c.n < max;
+    if (!ok) ESP_LOGW(TAG, "Kalender nicht gelesen (HTTP %d)", status);
+    free(body);
+    return ok ? c.n : -1;
+}
+
 void data_fetch(const char *url, const char *fields, cJSON *o)
 {
-    int status;
-    bool ical = false, cut = false;
-    char *body = get(url, &status, &ical, &cut), *txt = NULL;
+    time_t now = time(NULL);
+    struct tm t;
+    localtime_r(&now, &t);
+    t.tm_hour = t.tm_min = t.tm_sec = 0;
+    t.tm_isdst = -1;
+    cal_read_t c = { .from = mktime(&t), .cancelled = M("ENTFÄLLT", "CANCELLED"), .max = EVENTS_MAX };
+    t.tm_mday += DATA_CAL_DAYS;
+    t.tm_isdst = -1;
+    c.to = mktime(&t);
+    c.ev = heap_caps_calloc(EVENTS_MAX, sizeof(cal_event_t), MALLOC_CAP_SPIRAM);
+    int status = 0;
+    char *body = c.ev ? get(url, &status, &c) : NULL, *txt = NULL;
+    if (body && c.n >= 0) {                        // aus dem Kalender wird eine Terminliste
+        free(body);
+        body = heap_caps_malloc(DATA_TEXT_MAX + 1, MALLOC_CAP_SPIRAM);
+        if (body && !data_events(c.ev, c.n, lang() == LANG_DE, body, DATA_TEXT_MAX + 1)) c.cut = true;
+        if (body && !c.n) strcpy(body, M("Keine Termine in den nächsten 14 Tagen.", "No appointments in the next 14 days."));
+    }
+    free(c.ev);
     if (!body) {
         ESP_LOGW(TAG, "nicht geladen (HTTP %d)", status);
         cJSON_AddStringToObject(o, M("fehler", "error"), status == 404 ?
@@ -272,8 +291,8 @@ void data_fetch(const char *url, const char *fields, cJSON *o)
             M("Die Daten sind gerade nicht erreichbar.", "The data is unavailable right now."));
         return;
     }
-    if (ical) {
-        if (cut) cJSON_AddBoolToObject(o, M("gekuerzt", "truncated"), true);
+    if (c.n >= 0) {
+        if (c.cut) cJSON_AddBoolToObject(o, M("gekuerzt", "truncated"), true);
         cJSON_AddStringToObject(o, M("daten", "data"), body);
         free(body);
         return;

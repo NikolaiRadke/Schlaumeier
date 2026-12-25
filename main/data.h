@@ -22,5 +22,8 @@ void data_pick(cJSON *j, const char *fields);
 bool data_is_ical(const char *b, size_t n);
 // Termine sortieren und als kurzen Text schreiben, ein Tag je Absatz. false = nicht alles passte hinein
 bool data_events(cal_event_t *ev, int n, bool de, char *out, size_t cap);
+// Nur die Termine eines Kalenders von from bis to (abgesagte mit dem Wort cancelled davor).
+// Gibt die Anzahl zurueck, -1 = nicht geladen, kein Kalender oder unvollstaendig
+int data_calendar(const char *url, time_t from, time_t to, const char *cancelled, cal_event_t *ev, int max);
 // Laden und kuerzen, Kalender (iCal) werden zu einer Terminliste. Haengt "daten" oder "fehler" an o an
 void data_fetch(const char *url, const char *fields, cJSON *o);

@@ -943,6 +943,7 @@ bool chain_start(const char *skill, const char *name)
 {
     if (s_active) return true;
     if (!s_rec || !s_up) return false;
+    memory_new_talk();
     snprintf(s_skill, sizeof(s_skill), "%s", skill ? skill : "");
     snprintf(s_skill_name, sizeof(s_skill_name), "%s", name ? name : "");
     s_stop = false;

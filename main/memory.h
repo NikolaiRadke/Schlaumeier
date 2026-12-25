@@ -5,6 +5,11 @@
 // Gespraechsverlauf: die letzten Wortwechsel als Text (verlauf.txt)
 void memory_init(void);
 void memory_add(char role, const char *text);   // role: 'U' (du) oder 'A' (Schlaumeier)
+// Die laufende Antwort beruht auf Daten, die sich aendern (Skills mit Daten oder Websuche): Sie gilt
+// nur fuer dieses Gespraech. Sonst wiederholt das Modell sie spaeter, statt neu nachzusehen
+void memory_live(void);
+void memory_new_talk(void);     // ein neues Gespraech beginnt: solche Antworten vergessen
+void memory_clear(void);        // alles vergessen
 // Haengt die gespeicherten Wortwechsel als conversation.item.create-Ereignisse an 'events' an
 void memory_history_events(cJSON *events);
 // Instruktionen fuer die Sitzung (Persoenlichkeit, Notizen, mit 'with_now' auch Datum und Limit)
