@@ -1,7 +1,12 @@
-// Prueft main/own.c: Adressen, wem welcher Key gehoert und das Aufraeumen der Antwort
+// Prueft main/own.c (Adressen, wem welcher Key gehoert, Aufraeumen der Antwort) und ob
+// main/shortcut.c "Skill <Name>" erkennt
 #include <stdio.h>
 #include <string.h>
 #include "own.h"
+#include "lang.h"
+#include "shortcut.h"
+
+lang_t lang(void) { return LANG_DE; }
 
 static int s_bad;
 #define CHECK(x) do { if (!(x)) { printf("Zeile %d: %s\n", __LINE__, #x); s_bad++; } } while (0)
@@ -100,6 +105,18 @@ int main(void)
     clean("## Liste\n- Milch\n- Brot", "Liste Milch Brot");
     clean("3 * 4 ist 12, minus 5 - 2", "3 * 4 ist 12, minus 5 - 2");
     clean("Grüße aus Köln: `ja`", "Grüße aus Köln: ja");
+
+    CHECK(shortcut_skill("Skill, Fußball.", "Fußball"));
+    CHECK(shortcut_skill("Skill Fussball", "Fußball"));
+    CHECK(shortcut_skill("Starte bitte den Skill Fußball!", "Fußball"));
+    CHECK(shortcut_skill("Skill Einmaleins", "Einmaleins-Quiz"));
+    CHECK(shortcut_skill("Skill Einmaleins Quiz bitte", "Einmaleins-Quiz"));
+    CHECK(shortcut_skill("Habilidad fútbol", "Fútbol"));
+    CHECK(!shortcut_skill("Skill Fußball", "Stundenplan"));
+    CHECK(!shortcut_skill("Skill", "Fußball") && !shortcut_skill("Skills.", "Fußball") && !shortcut_skill("", "Fußball"));
+    CHECK(!shortcut_skill("Wer hat den Fußball erfunden?", "Fußball"));
+    CHECK(!shortcut_skill("Skill Fu", "Fußball"));
+    CHECK(shortcut_match("Skills") == SC_SKILLS);
 
     if (!s_bad) printf("Eigener Anbieter: alles in Ordnung\n");
     return s_bad != 0;

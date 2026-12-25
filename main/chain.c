@@ -30,6 +30,7 @@
 #include "memory.h"
 #include "tools.h"
 #include "shortcut.h"
+#include "skills.h"
 #include "mp3.h"
 #include "ui.h"
 #include "realtime.h"
@@ -316,48 +317,111 @@ static cJSON *chat_request(const char *model, int max_tokens)
     cJSON *sys = cJSON_CreateObject();
     cJSON_AddStringToObject(sys, "role", "system");
     // Lokale Server merken sich den Anfang der letzten Anfrage und lesen nur Neues. Darum steht
-    // bei eigenen Anbietern die Uhrzeit nicht hier, sondern in der letzten Frage.
+    // bei eigenen Anbietern die Uhrzeit nicht hier, sondern bei der Frage (own_question).
     char *instr = memory_build_instructions(!s_own);
     cJSON_AddStringToObject(sys, "content", instr ? instr : "");
     free(instr);
     cJSON_AddItemToArray(msgs, sys);
-    memory_history_messages(msgs);
+    if (!s_own) memory_history_messages(msgs);
     cJSON_AddItemToObject(req, "tools", chat_tools());
     cJSON_AddStringToObject(req, "tool_choice", "auto");
     return req;
 }
 
-// Viele Modelle verlangen, dass sich Frage und Antwort abwechseln, sonst meldet der Server einen
-// Fehler. Fragen ohne Antwort (Fehler, Abbruch) fallen darum weg, ebenso eine Antwort ganz vorn.
-static void alternate(cJSON *msgs)
+static const char *msg_str(const cJSON *m, const char *key)
 {
-    for (int i = 1; i < cJSON_GetArraySize(msgs); ) {
-        const char *a = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(cJSON_GetArrayItem(msgs, i), "role"));
-        const char *b = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(cJSON_GetArrayItem(msgs, i + 1), "role"));
-        if (a && ((b && !strcmp(a, b)) || (i == 1 && !strcmp(a, "assistant")))) cJSON_DeleteItemFromArray(msgs, i);
-        else i++;
-    }
+    const char *v = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(m, key));
+    return v ? v : "";
 }
 
-static void add_now(cJSON *msgs)
+// Eigener Anbieter: Verlauf, Uhrzeit und Frage stehen zusammen in einer einzigen Nachricht. Ollama
+// setzt die Werkzeuge bei manchen Modellen vor die letzte Frage; steht davor noch der Verlauf, liest
+// der Server sie jedes Mal neu. Manche Modelle verlangen ausserdem, dass sich Frage und Antwort
+// strikt abwechseln, das geht nach einem Abbruch sonst schief.
+static cJSON *own_question(void)
 {
-    cJSON *q = cJSON_GetObjectItemCaseSensitive(cJSON_GetArrayItem(msgs, cJSON_GetArraySize(msgs) - 1), "content");
-    char *now = memory_now(), *t;
-    if (now && now[0] && cJSON_IsString(q) && asprintf(&t, "(%s)\n%s", now, q->valuestring) >= 0) {
-        cJSON_SetValuestring(q, t);
-        free(t);
+    cJSON *h = cJSON_CreateArray();
+    memory_history_messages(h);
+    int n = cJSON_GetArraySize(h);
+    size_t cap = 600;
+    const cJSON *m;
+    cJSON_ArrayForEach(m, h) cap += strlen(msg_str(m, "content")) + 16;
+    char *b = heap_caps_malloc(cap, MALLOC_CAP_SPIRAM), *now = memory_now();
+    cJSON *q = cJSON_CreateObject();
+    cJSON_AddStringToObject(q, "role", "user");
+    if (b) {
+        size_t o = 0;
+        bool any = false;
+        for (int i = 0; i + 1 < n; i++) {
+            m = cJSON_GetArrayItem(h, i);
+            bool user = !strcmp(msg_str(m, "role"), "user");
+            if (user && !strcmp(msg_str(cJSON_GetArrayItem(h, i + 1), "role"), "user")) continue;   // blieb ohne Antwort
+            if (!any) o += snprintf(b + o, cap - o, "%s", M("Bisheriges Gespräch, nur zur Erinnerung:\n", "Conversation so far, for reference only:\n"));
+            any = true;
+            o += snprintf(b + o, cap - o, "%s: %s\n", user ? M("Nutzer", "User") : M("Du", "You"), msg_str(m, "content"));
+        }
+        if (any) o += snprintf(b + o, cap - o, "\n");
+        if (now && now[0]) o += snprintf(b + o, cap - o, "%s\n", now);
+        snprintf(b + o, cap - o, "%s%s", any ? M("Neue Frage: ", "New question: ") : "", n ? msg_str(cJSON_GetArrayItem(h, n - 1), "content") : "");
+        cJSON_AddStringToObject(q, "content", b);
     }
+    free(b);
     free(now);
+    cJSON_Delete(h);
+    return q;
+}
+
+// Werkzeug ausfuehren und das Ergebnis an die Nachrichten haengen
+static void run_tool(cJSON *msgs, const char *id, const char *name, const char *args, bool *end_session)
+{
+    ESP_LOGI(TAG, "Werkzeug: %s %s", name, !strstr(args, "heimatadresse") ? args : "");
+    bool end = false, widget = false;
+    char *res = tools_execute(name, args, &end, &widget);
+    if (end) *end_session = true;
+    if (widget) s_widget = true;
+    cJSON *tm = cJSON_CreateObject();
+    cJSON_AddStringToObject(tm, "role", "tool");
+    if (id) cJSON_AddStringToObject(tm, "tool_call_id", id);
+    cJSON_AddStringToObject(tm, "name", name);
+    cJSON_AddStringToObject(tm, "content", res ? res : "{}");
+    free(res);
+    cJSON_AddItemToArray(msgs, tm);
+}
+
+// "Skill Fußball": Kleine Modelle uebersehen das gern und erfinden dann etwas. Darum steht der
+// Aufruf schon in der Anfrage, als haette das Modell ihn selbst gemacht.
+static void start_skill(cJSON *msgs, const char *id, bool *end_session)
+{
+    static const char CALL[] = "skill0001";       // Mistral verlangt genau 9 Zeichen
+    char args[SKILL_ID_MAX + 16];
+    snprintf(args, sizeof(args), "{\"name\":\"%s\"}", id);
+    cJSON *m = cJSON_CreateObject();
+    cJSON_AddStringToObject(m, "role", "assistant");
+    cJSON_AddStringToObject(m, "content", "");
+    cJSON *c = cJSON_CreateObject();
+    cJSON_AddStringToObject(c, "id", CALL);
+    cJSON_AddStringToObject(c, "type", "function");
+    cJSON *f = cJSON_AddObjectToObject(c, "function");
+    cJSON_AddStringToObject(f, "name", "skill");
+    cJSON_AddStringToObject(f, "arguments", args);
+    cJSON_AddItemToArray(cJSON_AddArrayToObject(m, "tool_calls"), c);
+    cJSON_AddItemToArray(msgs, m);
+    run_tool(msgs, CALL, "skill", args, end_session);
 }
 
 // Liefert den Antworttext (oder NULL); fuehrt Werkzeuge aus. Die Frage steht schon im Verlauf.
-static char *chat(bool *end_session)
+static char *chat(const char *question, bool *end_session)
 {
     char model[80], *answer = NULL, url[256];
     step_model(OWN_CHAT, model);
     if (!step_url(OWN_CHAT, model, url, sizeof(url))) return NULL;
     cJSON *req = chat_request(model, 600), *msgs = cJSON_GetObjectItemCaseSensitive(req, "messages");
-    if (s_own) { alternate(msgs); add_now(msgs); }
+    if (s_own) {
+        char id[SKILL_ID_MAX + 1];
+        cJSON_AddItemToArray(msgs, own_question());
+        if (skills_called(question, id)) start_skill(msgs, id, end_session);
+    }
+    int failed = 0;
     for (int round = 0; round < 5 && !s_stop; round++) {
         int status;
         char *resp = post_chat(url, req, &status);
@@ -365,6 +429,17 @@ static char *chat(bool *end_session)
             // neuere Modelle von OpenAI kennen nur den neuen Namen
             cJSON_AddItemToObject(req, "max_completion_tokens", cJSON_DetachItemFromObject(req, "max_tokens"));
             free(resp);
+            continue;
+        }
+        if (s_own && status >= 500 && failed < 2) {
+            // Ollama meldet Fehler 500, wenn sich ein kleines Modell ein Werkzeug ausdenkt: noch
+            // einmal fragen, dann ohne Werkzeuge
+            ESP_LOGW(TAG, "HTTP %d, neuer Versuch: %.200s", status, resp ? resp : "");
+            free(resp);
+            if (++failed == 2) {
+                cJSON_DeleteItemFromObject(req, "tools");
+                cJSON_DeleteItemFromObject(req, "tool_choice");
+            }
             continue;
         }
         if (http_error(OWN_CHAT, status, resp)) { free(resp); break; }
@@ -387,19 +462,8 @@ static char *chat(bool *end_session)
                 const cJSON *id = cJSON_GetObjectItemCaseSensitive(c, "id");
                 if (!cJSON_IsString(nm)) continue;
                 char *args = cJSON_IsString(ar) ? strdup(ar->valuestring) : (ar ? cJSON_PrintUnformatted(ar) : strdup("{}"));
-                ESP_LOGI(TAG, "Werkzeug: %s %s", nm->valuestring, args && !strstr(args, "heimatadresse") ? args : "");
-                bool end = false, widget = false;
-                char *res = tools_execute(nm->valuestring, args ? args : "{}", &end, &widget);
+                run_tool(msgs, cJSON_GetStringValue(id), nm->valuestring, args ? args : "{}", end_session);
                 free(args);
-                if (end) *end_session = true;
-                if (widget) s_widget = true;
-                cJSON *tm = cJSON_CreateObject();
-                cJSON_AddStringToObject(tm, "role", "tool");
-                if (cJSON_IsString(id)) cJSON_AddStringToObject(tm, "tool_call_id", id->valuestring);
-                cJSON_AddStringToObject(tm, "name", nm->valuestring);
-                cJSON_AddStringToObject(tm, "content", res ? res : "{}");
-                free(res);
-                cJSON_AddItemToArray(msgs, tm);
             }
             cJSON_Delete(j);
             if (tools_no_question() || shortcut_pending()) break;
@@ -430,7 +494,7 @@ static char *chat(bool *end_session)
 #define WARM_US          (4 * 60 * 1000000LL)      // Ollama behaelt ein Modell 5 Minuten im Speicher
 typedef struct { char url[256]; char *body; } warm_t;
 static volatile bool s_warming, s_warm_req;
-static int64_t s_last_chat = -WARM_US;
+static int64_t s_last_chat = -WARM_US;             // letzte Antwort des Modells
 
 static void warm_task(void *arg)
 {
@@ -441,8 +505,10 @@ static void warm_task(void *arg)
     if (h) {
         // Bis zur Antwort warten: Trennt man die Verbindung, bricht Ollama ab
         esp_http_client_set_timeout_ms(h, TIMEOUT_OWN_MS);
-        if (esp_http_client_write(h, w->body, len) == len && esp_http_client_fetch_headers(h) >= 0)
-            ESP_LOGI(TAG, "vorgewaermt: HTTP %d nach %.1f s", esp_http_client_get_status_code(h), (esp_timer_get_time() - t0) / 1e6f);
+        int status = 0;
+        if (esp_http_client_write(h, w->body, len) == len && esp_http_client_fetch_headers(h) >= 0) status = esp_http_client_get_status_code(h);
+        if (status == 200) s_last_chat = esp_timer_get_time();
+        ESP_LOGI(TAG, "vorgewaermt: HTTP %d nach %.1f s", status, (esp_timer_get_time() - t0) / 1e6f);
         esp_http_client_cleanup(h);
     }
     free(w->body);
@@ -460,7 +526,6 @@ static void warm_up(void)
     cJSON_AddStringToObject(m, "role", "user");
     cJSON_AddStringToObject(m, "content", "Hallo");
     cJSON_AddItemToArray(cJSON_GetObjectItemCaseSensitive(req, "messages"), m);
-    alternate(cJSON_GetObjectItemCaseSensitive(req, "messages"));
     w->body = cJSON_PrintUnformatted(req);
     cJSON_Delete(req);
     s_warming = true;
@@ -470,7 +535,6 @@ static void warm_up(void)
         s_warming = false;
         return;
     }
-    s_last_chat = esp_timer_get_time();
 }
 
 // ---- Sprachausgabe (Voxtral TTS, gestreamt als WAV) ------------------------------
@@ -793,8 +857,8 @@ static void session(void)
         s_widget = false;
         s_last_answer[0] = 0;
         bool end = false;
-        char *a = chat(&end);
-        s_last_chat = esp_timer_get_time();
+        char *a = chat(q, &end);
+        if (a) s_last_chat = esp_timer_get_time();
         free(q);
         if (end) end_after = true;
         if (s_stop) { free(a); break; }

@@ -74,6 +74,7 @@ Ohne schnelle Grafikkarte braucht die erste Frage Geduld: Anweisungen und Werkze
 ## Was anders ist
 
 - **Websuche:** Dafür nimmt er den Key von OpenAI oder Mistral, wenn einer eingetragen ist. Ohne schlägt er nichts nach.
+- **Skills:** Sagst du „Skill“ und einen Namen, öffnet der Schlaumeier die Datei gleich selbst, denn kleine Modelle übersehen das gern.
 - **Kindersicherung:** Die Regeln bekommt auch ein eigenes Modell. Kleine Modelle halten sich aber weniger zuverlässig daran, und einen zusätzlichen Filter gibt es nicht. Probier es vorher selbst aus.
 - **Kosten:** Der Schlaumeier kennt deine Preise nicht. Trag `EIGEN_PREIS` ein, wenn er mitrechnen soll.
 - **Stimme:** Sie lässt sich nur hier ändern, nicht im Gespräch.

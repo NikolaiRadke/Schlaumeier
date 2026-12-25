@@ -111,6 +111,44 @@ shortcut_t shortcut_match(const char *t)
     return SC_NONE;
 }
 
+// Nur Buchstaben und Ziffern, "ß" wie "ss": "Einmaleins-Quiz" wird zu "einmaleinsquiz"
+static void squash(const char *in, char *out, int cap)
+{
+    int n = 0;
+    for (const char *p = in; *p && n < cap - 2; p++) {
+        if (*p == ' ') continue;
+        if (!strncmp(p, "\xC3\x9F", 2)) { out[n++] = 's'; out[n++] = 's'; p++; }
+        else out[n++] = *p;
+    }
+    out[n] = 0;
+}
+
+bool shortcut_skill(const char *t, const char *name)
+{
+    static const char SKILL[] = "skill skills habilidad compétence abilità";
+    char norm[96], want[96], said[96];
+    if (!t || strlen(t) > 80 || strlen(name) > 80) return false;
+    text_normalize(name, norm, sizeof(norm));
+    squash(norm, want, sizeof(want));
+    text_normalize(t, norm, sizeof(norm));
+    char *p = norm;
+    for (int i = 0; i < 4; i++) {              // "Skill Fußball", "starte den Skill Fußball"
+        while (*p == ' ') p++;
+        char *end = p + strcspn(p, " ");
+        bool last = !*end;
+        *end = 0;
+        bool hit = in_list(SKILL, p);
+        if (last) return false;
+        p = end + 1;
+        if (!hit) continue;
+        squash(p, said, sizeof(said));
+        size_t s = strlen(said), w = strlen(want);
+        // "Skill Einmaleins" meint "Einmaleins-Quiz", und "bitte" am Ende stoert nicht
+        return s >= 4 && w >= 4 ? !strncmp(said, want, s < w ? s : w) : s && !strcmp(said, want);
+    }
+    return false;
+}
+
 // Richtig geschrieben, durch Komma getrennt
 static const char *const HINTS[LANG_COUNT] = {
     "Skills,Skill,Status,Info,Bildergalerie,Abfahrten,Einkaufsliste,To-do-Liste,Termine,Wetter,Update",

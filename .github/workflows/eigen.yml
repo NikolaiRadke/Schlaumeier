@@ -4,9 +4,9 @@ name: Eigener Anbieter
 on:
   push:
     branches: [main]
-    paths: [main/own.c, main/own.h, tests/eigen.*, .github/workflows/eigen.yml]
+    paths: [main/own.c, main/own.h, main/shortcut.c, tests/eigen.*, .github/workflows/eigen.yml]
   pull_request:
-    paths: [main/own.c, main/own.h, tests/eigen.*, .github/workflows/eigen.yml]
+    paths: [main/own.c, main/own.h, main/shortcut.c, tests/eigen.*, .github/workflows/eigen.yml]
 
 permissions:
   contents: read

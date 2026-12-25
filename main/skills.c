@@ -8,6 +8,7 @@
 #include "storage.h"
 #include "lang.h"
 #include "skills.h"
+#include "shortcut.h"
 
 static const char *TAG = "skills";
 
@@ -151,6 +152,20 @@ int skills_names(char names[][64], int max)
     for (int i = 0; i < n && i < max; i++) memcpy(names[i], s[i].name, 64);
     free(s);
     return n;
+}
+
+bool skills_called(const char *transcript, char id[SKILL_ID_MAX + 1])
+{
+    skill_t *s = heap_caps_calloc(SKILL_MAX, sizeof(skill_t), MALLOC_CAP_SPIRAM);
+    if (!s) return false;
+    int n = read_all(s, SKILL_MAX);
+    bool hit = false;
+    for (int i = 0; i < n && !hit; i++) {
+        hit = shortcut_skill(transcript, s[i].name) || shortcut_skill(transcript, s[i].id);
+        if (hit) strcpy(id, s[i].id);
+    }
+    free(s);
+    return hit;
 }
 
 char *skills_summary(void)

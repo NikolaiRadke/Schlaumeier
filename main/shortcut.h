@@ -8,6 +8,8 @@ typedef enum { SC_NONE, SC_GALLERY, SC_DEPARTURES, SC_SHOPPING, SC_TODO, SC_EVEN
 void text_normalize(const char *in, char *out, int cap);
 // Ist die Abschrift nichts als ein Kurzbefehl (in der eingestellten Sprache)?
 shortcut_t shortcut_match(const char *transcript);
+// Verlangt die Abschrift diesen Skill beim Namen ("Skill Fußball")?
+bool shortcut_skill(const char *transcript, const char *name);
 // Wortliste fuer die Abschrift: Kurzbefehle und Namen der Skills, damit kurze Woerter nicht
 // verhoert werden ("Skills" kam als "Hilf" an). Rueckgabe: Anzahl.
 #define SHORTCUT_HINTS 20
