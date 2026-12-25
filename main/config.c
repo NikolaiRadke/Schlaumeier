@@ -10,6 +10,7 @@
 #include "config.h"
 #include "models.h"
 #include "own.h"
+#include "home.h"
 #include "lang.h"
 
 static const char *TAG = "config";
@@ -37,6 +38,7 @@ static void defaults(void)
     memset(g_cal.name, 0, sizeof(g_cal.name));
     memset(g_cal.url, 0, sizeof(g_cal.url));
     own_defaults();
+    home_defaults();
     copy(g_cfg.stimme, sizeof(g_cfg.stimme), "marin");
     copy(g_cfg.anbieter, sizeof(g_cfg.anbieter), "openai");
     copy(g_cfg.sprache, sizeof(g_cfg.sprache), "de");
@@ -119,7 +121,7 @@ static void apply(const char *key, const char *val)
     else if (!strcasecmp(key, "HEIM_LAT")) g_cfg.heim_lat = strtof(val, NULL);
     else if (!strcasecmp(key, "HEIM_LON")) g_cfg.heim_lon = strtof(val, NULL);
     else if (!strcasecmp(key, "SUCHMODELL")) copy_model(g_cfg.suchmodell, val);
-    else if (!own_apply(key, val)) ESP_LOGW(TAG, "unbekannter Eintrag: %s", key);
+    else if (!own_apply(key, val) && !home_apply(key, val)) ESP_LOGW(TAG, "unbekannter Eintrag: %s", key);
 }
 
 // schlaumeier.txt hat Vorrang; die Einstellungen werden zusaetzlich im NVS
@@ -344,7 +346,7 @@ const char *config_active_key(void)
 // Zeile "KEY=..." (auch eine auskommentierte "# KEY=...") oder haengt sie an.
 static bool secret_key(const char *key)
 {
-    return strcasestr(key, "KEY") || strcasestr(key, "PASSWORT") || strcasestr(key, "_URL");
+    return strcasestr(key, "KEY") || strcasestr(key, "PASSWORT") || strcasestr(key, "TOKEN") || strcasestr(key, "_URL");
 }
 
 static const char *s_last_error = "";
@@ -370,6 +372,7 @@ static char *dump_text(void)
         g_cfg.wakeword, g_cfg.bilderrahmen,
         g_cfg.kinder ? "an" : "aus", g_cfg.kinder_suche ? "an" : "aus", g_cfg.kinder_bilder ? "an" : "aus");
     if (n < cap) n += own_dump(t + n, cap - n);
+    if (n < cap) n += home_dump(t + n, cap - n);
     if (n < cap && g_cfg.haltestellen[0]) n += snprintf(t + n, cap - n, "HALTESTELLEN=%s\n", g_cfg.haltestellen);
     if (n < cap && g_cfg.heim_adresse[0])
         n += snprintf(t + n, cap - n, "HEIM_ADRESSE=%s\nHEIM_LAT=%.5f\nHEIM_LON=%.5f\n", g_cfg.heim_adresse, g_cfg.heim_lat, g_cfg.heim_lon);

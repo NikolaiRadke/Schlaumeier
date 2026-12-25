@@ -16,6 +16,7 @@
 //   @SM UP groesse pfad       -> MP3 auf die SD-Karte, Pfad unter mp3/ in base64. OK UP <Block> <Fenster>,
 //                                danach binaer (siehe upload.h), je Block ACK <Bytes>, zuletzt OK UPEND
 //   @SM DELMP3 pfad           -> MP3 loeschen, Pfad in base64
+//   @SM HATEST                -> Home Assistant erreichbar? OK HATEST <Version>|<Geraete> oder ERR HATEST <Grund> (home.h)
 //   @SM REBOOT
 //   @SM LOCK                  -> @SM OK LOCK <Passwort gesetzt> <offen> <Pause in s>
 //   @SM LOGIN passwort        -> OK LOGIN, ERR LOGIN falsch <Pause>, ERR LOGIN warten <Pause>
@@ -52,6 +53,7 @@
 #include "hal/usb_serial_jtag_ll.h"
 #include "mbedtls/base64.h"
 #include "own.h"
+#include "home.h"
 #include "config.h"
 #include "models.h"
 #include "skills.h"
@@ -232,7 +234,7 @@ static const char *const KEYS[] = {
     "EIGEN_TTS_URL", "EIGEN_TTS_KEY", "EIGEN_TTS_MODELL", "EIGEN_STIMME", "EIGEN_PREIS", "ORT", "ORT_LAT", "ORT_LON",
     "ZEITZONE", "TAGESLIMIT", "BUDGET_MONAT", "LAUTSTAERKE", "MIKRO_DB", "RUHE_BIS", "PERSOENLICHKEIT",
     "SUCHE", "SUCHMODELL", "RUECKFRAGE", "WAKEWORD", "HALTESTELLEN", "HEIM_ADRESSE", "HEIM_LAT", "HEIM_LON", "BILDERRAHMEN",
-    "KINDER", "KINDER_SUCHE", "KINDER_BILDER",
+    "KINDER", "KINDER_SUCHE", "KINDER_BILDER", "HA_URL", "HA_TOKEN",
     "KALENDER1_NAME", "KALENDER1_URL", "KALENDER2_NAME", "KALENDER2_URL", "KALENDER3_NAME", "KALENDER3_URL",
     "KALENDER4_NAME", "KALENDER4_URL", "KALENDER5_NAME", "KALENDER5_URL", NULL
 };
@@ -312,6 +314,8 @@ static void cmd_get(void)
     reply_cfg("KINDER", g_cfg.kinder ? "an" : "aus");
     reply_cfg("KINDER_SUCHE", g_cfg.kinder_suche ? "an" : "aus");
     reply_cfg("KINDER_BILDER", g_cfg.kinder_bilder ? "an" : "aus");
+    reply_cfg("HA_URL", g_home.url);
+    reply_cfg("HA_TOKEN", g_home.token[0] ? "<gesetzt>" : "");
     for (int i = 0; i < CAL_N; i++) {
         char k[24];
         snprintf(k, sizeof(k), "KALENDER%d_NAME", i + 1); reply_cfg(k, g_cal.name[i]);
@@ -359,6 +363,14 @@ static void cmd_status(void)
           (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL), (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
           (long long)(esp_timer_get_time() / 1000000), wake_word_name(),
           cal_n, (long long)cal_t, __DATE__, __TIME__);
+}
+
+static void cmd_home_test(void)
+{
+    char buf[600];
+    if (!net_wifi_connected()) { reply("ERR HATEST wlan"); return; }
+    bool ok = home_test(buf, sizeof(buf));
+    reply("%s HATEST %s", ok ? "OK" : "ERR", buf);
 }
 
 // ---- Dateien ----------------------------------------------------------------------
@@ -659,6 +671,7 @@ static void execute(char *l)
     else if (!strcmp(cmd, "SET")) cmd_set(arg);
     else if (!strcmp(cmd, "SAVE")) cmd_save();
     else if (!strcmp(cmd, "STATUS")) cmd_status();
+    else if (!strcmp(cmd, "HATEST")) cmd_home_test();
     else if (!strcmp(cmd, "READ")) cmd_read(arg);
     else if (!strcmp(cmd, "WRITE")) cmd_write(arg);
     else if (!strcmp(cmd, "DATA")) cmd_data(arg);

@@ -26,6 +26,7 @@
 #include "cal.h"
 #include "pics.h"
 #include "mp3.h"
+#include "home.h"
 
 #define TIMETABLE_TXT T("Ich schaue auf den Fahrplan…", "Checking the timetable…", "Miro el horario…", "Je regarde les horaires…", "Guardo l’orario…")
 
@@ -245,6 +246,9 @@ cJSON *tools_definitions(void)
     // Kalender nur, wenn welche eingetragen sind
     cJSON *ct = cal_tool();
     if (ct) cJSON_AddItemToArray(t, ct);
+    // Smart Home nur, wenn Home Assistant eingetragen ist
+    cJSON *ht = home_tool();
+    if (ht) cJSON_AddItemToArray(t, ht);
     // Eigene Bilder nur, wenn welche hochgeladen sind
     cJSON *pt = pics_tool();
     if (pt) cJSON_AddItemToArray(t, pt);
@@ -831,6 +835,9 @@ char *tools_execute(const char *name, const char *args_json, bool *end_session, 
         free(order);
     } else if (!strcmp(name, "termine")) {
         out = cal_tool_run(a, widget);
+    } else if (!strcmp(name, "zuhause")) {
+        ui_face(FACE_THINKING, T("Einen Moment…", "One moment…", "Un momento…", "Un instant…", "Un momento…"));
+        out = home_run(str(a, "satz"));
     } else if (!strcmp(name, "eigenes_bild")) {
         out = pics_tool_run(str(a, "name"), widget);
     } else if (!strcmp(name, "abspielen")) {

@@ -22,6 +22,7 @@ kein Ton das Gerät.
 | **Startbildschirm** | Uhr, Datum, Termine, Einkaufs- und Todo-Liste, Fragen und Kosten |
 | **Kalender** | Liest bis zu fünf iCal-Adressen (Google, Nextcloud, iCloud, Outlook, Müllabfuhr) |
 | **Bus und Bahn** | Abfahrten an deinen Haltestellen und Verbindungen von Tür zu Tür („Wie komme ich zum Zoo?“), über [Transitous](https://transitous.org) |
+| **Smart Home** | Schaltet Steckdosen, Lampen und mehr über [Home Assistant](doku/Smart-Home.md) in deinem Heimnetz |
 | **Bilder** | Fotos aus der Wikipedia, eigene Bilder und ein Bilderrahmen im Ruhezustand |
 | **Alltag** | Timer, Erinnerungen, Listen, Wetter, Notizen („Merk dir, dass ...“) |
 | **Geschichten und Musik** | Spielt MP3s von einer SD-Karte (freiwillig) und merkt sich die Stelle |
@@ -174,6 +175,7 @@ Geschichte.
 - [Eigener Anbieter](doku/Eigener-Anbieter.md): andere Dienste oder Modelle zu Hause, etwa mit Ollama
 - [Anbieter-Datei](doku/Anbieter.md): was hilft, wenn ein Anbieter seine Schnittstelle ändert
 - [Kalender](doku/Kalender.md): woher du die iCal-Adresse bekommst
+- [Smart Home](doku/Smart-Home.md): Steckdosen und Lampen schalten, mit Home Assistant
 - [Bilder](doku/Bilder.md): eigene Bilder und Bilderrahmen
 
 ## Kosten
@@ -190,6 +192,7 @@ Tag macht er Feierabend; das Limit änderst du auf der Einrichtungsseite. Die An
   Bei einem [eigenen Anbieter](doku/Eigener-Anbieter.md) zu Hause bleibt beides in deinem Netz.
 - Einmal am Tag holt er sich die [Modell-Liste](doku/Modelle.md) und die [Anbieter-Datei](doku/Anbieter.md) von GitHub und
   schaut nach einer neuen Version, ohne etwas über dich mitzuschicken.
+- Adresse und Token von Home Assistant bleiben auf dem Gerät. Der KI-Anbieter sieht deine Bitte und die Antwort.
 - Wetter und Ortssuche kommen von Open-Meteo, Fahrpläne von Transitous, Bilder aus der Wikipedia.
 - Die Heimatadresse ist freiwillig und bleibt auf dem Gerät. Fragst du nach einer Verbindung, gehen ihre Koordinaten
   und dein Ziel an Transitous.
