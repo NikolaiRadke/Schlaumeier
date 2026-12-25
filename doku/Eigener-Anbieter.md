@@ -86,7 +86,7 @@ Ohne schnelle Grafikkarte braucht die erste Frage Geduld: Anweisungen und Werkze
 | „Keine Antwort von …“ | Rechner aus, falsche Adresse, Firewall, oder Ollama hört nur auf den eigenen Rechner |
 | „… kennt das Modell oder die Adresse nicht“ | Name falsch geschrieben oder Modell noch nicht geladen |
 | „… lehnt den API-Key ab“ | Key fehlt oder ist falsch |
-| „Die Adresse … geht nicht“ | `http` außerhalb des Heimnetzes |
+| „Die Adresse … stimmt nicht“ | Tippfehler, zum Beispiel ein Semikolon statt des Doppelpunkts, oder `http` außerhalb des Heimnetzes |
 
 ## Was getestet ist
 

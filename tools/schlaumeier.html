@@ -639,6 +639,8 @@ const I18N = {
   "Bleibt eine Adresse leer, gilt die darüber, samt Key. Neue Adresse: den Key bitte neu eingeben, der alte wird gelöscht.": ["If an address is left empty, the one above applies, including its key. New address: please enter the key again, the old one is deleted.", "Si una dirección queda vacía, vale la de arriba, con su clave. Dirección nueva: vuelve a introducir la clave, la antigua se borra.", "Si une adresse reste vide, celle du dessus s’applique, avec sa clé. Nouvelle adresse : saisis à nouveau la clé, l’ancienne est supprimée.", "Se un indirizzo resta vuoto, vale quello sopra, con la sua chiave. Nuovo indirizzo: inserisci di nuovo la chiave, quella vecchia viene cancellata."],
   "http geht nur im Heimnetz, im Internet muss es https sein. Im Heimnetz am besten die IP-Adresse des Rechners nehmen, nicht „localhost“.": ["http only works in your home network, on the internet it must be https. At home it’s best to use the computer’s IP address, not “localhost”.", "http solo funciona en la red doméstica; en internet debe ser https. En casa, usa mejor la dirección IP del ordenador, no «localhost».", "http ne marche que sur le réseau local ; sur Internet, il faut https. À la maison, utilise plutôt l’adresse IP de l’ordinateur, pas « localhost ».", "http funziona solo nella rete di casa; su internet serve https. In casa usa preferibilmente l’indirizzo IP del computer, non «localhost»."],
   "Die Websuche braucht zusätzlich einen Key von OpenAI oder Mistral: oben kurz den Anbieter umstellen, Key eintragen, zurückstellen und speichern.": ["Web search also needs a key from OpenAI or Mistral: briefly switch the provider above, enter the key, switch back and save.", "La búsqueda web necesita además una clave de OpenAI o Mistral: cambia un momento el proveedor arriba, introduce la clave, vuelve atrás y guarda.", "La recherche web a aussi besoin d’une clé d’OpenAI ou de Mistral : change brièvement le fournisseur ci-dessus, saisis la clé, reviens et enregistre.", "La ricerca web richiede anche una chiave di OpenAI o Mistral: cambia un attimo il fornitore qui sopra, inserisci la chiave, torna indietro e salva."],
+  "Die Adresse {0} stimmt nicht. Sie sieht zum Beispiel so aus: {1}": ["The address {0} is not valid. It looks like this, for example: {1}", "La dirección {0} no es correcta. Tiene, por ejemplo, este aspecto: {1}", "L’adresse {0} n’est pas correcte. Elle ressemble par exemple à ceci : {1}", "L’indirizzo {0} non è corretto. Ha per esempio questo aspetto: {1}"],
+  "Die Adresse {0} liegt nicht im Heimnetz, dort muss es https sein.": ["The address {0} is outside your home network, where it must be https.", "La dirección {0} no está en la red doméstica; ahí debe ser https.", "L’adresse {0} n’est pas sur le réseau local ; il faut alors https.", "L’indirizzo {0} non è nella rete di casa; lì serve https."],
   "OpenAI-API-Key": ["OpenAI API key", "Clave API de OpenAI", "Clé API OpenAI", "Chiave API OpenAI"],
   "Sprachmodell": ["Voice model", "Modelo de voz", "Modèle vocal", "Modello vocale"],
   "Modell für die Websuche": ["Model for web search", "Modelo para la búsqueda web", "Modèle pour la recherche web", "Modello per la ricerca web"],
@@ -1261,6 +1263,7 @@ function fieldGet(k) {
   const el = $(k);
   let v = el.value;
   if (k === "PERSOENLICHKEIT") v = v.replace(/\s*\n\s*/g, " ").trim();
+  if (/^EIGEN_.*(URL|MODELL)$/.test(k)) v = v.trim();
   return v;
 }
 function fieldSet(k, v) {
@@ -1459,10 +1462,25 @@ $("dirtyBadge").onclick = () => {
 };
 window.addEventListener("beforeunload", e => { if (isDirty() || mpJob) { e.preventDefault(); e.returnValue = ""; } });
 
+// Adresse eines eigenen Anbieters: dieselben Regeln wie in main/own.c. Rueckgabe: Meldung oder ""
+function ownUrlError(u) {
+  const m = /^(https?:\/\/)?([a-z0-9._-]{1,79})(?::(\d{1,5}))?(\/[^\s?#\\"]*)?$/i.exec(u);
+  if (!m || (m[3] && (+m[3] < 1 || +m[3] > 65535))) return t("Die Adresse {0} stimmt nicht. Sie sieht zum Beispiel so aus: {1}", u, "http://192.168.1.20:11434/v1");
+  const h = m[2], n = h.split(".");
+  const home = /^[\d.]+$/.test(h)
+    ? n.length === 4 && n.every(x => /^\d{1,3}$/.test(x) && +x < 256) && (n[0] == 10 || (n[0] == 192 && n[1] == 168) || (n[0] == 172 && n[1] > 15 && n[1] < 32) || (n[0] == 169 && n[1] == 254))
+    : n.length === 1 || /.\.(local|lan|home\.arpa|internal|fritz\.box)$/i.test(h);
+  return /^http:/i.test(u) && !home ? t("Die Adresse {0} liegt nicht im Heimnetz, dort muss es https sein.", u) : "";
+}
+
 async function saveCfg() {
   await resolveHome();
   const changes = pendingChanges();
   if (!changes.length) { msg("saveMsg", t("Nichts geändert.")); return; }
+  for (const [k, v] of changes) {
+    const bad = v && /^EIGEN_.*URL$/.test(k) && ownUrlError(v);
+    if (bad) throw new Error(bad);
+  }
   for (const [k, v] of changes) {
     if (/[\r\n]/.test(v)) throw new Error(t("{0} enthält einen Zeilenumbruch", k));
     check(await cmd(`SET ${k}=${v}`, okOrErr("SET")), "SET");
