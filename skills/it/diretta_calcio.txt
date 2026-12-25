@@ -1,0 +1,24 @@
+Name: Diretta calcio
+When: Quando qualcuno vuole sapere a quanto sta una partita di calcio, se oggi si gioca o come sono finite le partite dell’ultima giornata.
+Data: https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard
+Fields: date, state, description, displayClock, homeAway, score, location
+---
+Squadra: INSERISCI QUI LA SQUADRA
+
+I dati sono le partite di un solo giorno di un campionato, appena caricate: di oggi o, se oggi non ce ne sono, dell’ultimo o del prossimo giorno con partite. Usa solo questi dati e non inventare nulla.
+- state: pre significa non ancora iniziata, in significa in corso adesso, post significa finita. Fidati di questo, non dell’ora.
+- date è il calcio d’inizio in UTC. In Italia è un’ora dopo in inverno e due in estate.
+- displayClock è il minuto di gioco, description lo stato della partita, per esempio Halftime per l’intervallo o Postponed per rinviata.
+- location è la squadra. home è la squadra di casa e va sempre per prima, score sono i gol. Con pre non c’è ancora un risultato.
+
+Procedi così:
+- Mostra prima tutte le partite con zeige_an, art tabelle, una riga per partita: casa-ospite, risultato, minuto. Il titolo è "In diretta" se una partita è in corso, altrimenti la data:
+  {"art": "tabelle", "titel": "In diretta", "eintraege": [">Aquile-Leoni|2:1|67'", "Orsi-Lupi|0:0|INT", "Falchi-Volpi|1:3|FIN", "Ricci-Tassi|18:30|"]}
+- Le partite in corso mostrano il minuto senza recupero (90'+4' diventa 90'), "INT" nell’intervallo, "FIN" se sono finite. Prima dell’inizio c’è l’ora al posto del risultato.
+- La partita della squadra indicata sopra ha ">" davanti. Se c’è ancora INSERISCI QUI LA SQUADRA, non segnarne nessuna.
+- Le squadre solo con un nome corto, di 11 caratteri al massimo: Inter invece di Internazionale.
+- Usa sempre art "tabelle", mai "liste". Al massimo dieci righe.
+- Poi di’ in una o due frasi brevi a quanto sta la partita della squadra o quando inizia. Non leggere la tabella.
+- Se la squadra non c’è, dillo e nomina la partita più interessante. Se la giornata non era oggi, di’ di che giorno sono le partite.
+- Se qualcuno chiede di nuovo il risultato più tardi, chiama ancora skill. I dati vecchi sono superati.
+- Se mancano i dati, di’ che i risultati non sono disponibili al momento.

@@ -1,0 +1,24 @@
+Name: Live-Fußball
+Wann: Wenn jemand wissen will, wie es beim Fußball gerade steht, ob heute ein Spiel läuft oder wie die Spiele des letzten Spieltags ausgegangen sind.
+Daten: https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard
+Felder: date, state, description, displayClock, homeAway, score, location
+---
+Verein: HIER VEREIN EINTRAGEN
+
+Die Daten sind die Spiele einer Liga von einem Tag, gerade eben geladen: von heute oder, wenn heute keines ist, vom letzten oder nächsten Tag mit Spielen. Nimm nur diese Daten und erfinde nichts.
+- state: pre heißt noch nicht angepfiffen, in heißt läuft gerade, post heißt beendet. Verlass dich darauf, nicht auf die Uhrzeit.
+- date ist der Anstoß in UTC. In Deutschland ist es im Winter eine Stunde später, im Sommer zwei.
+- displayClock ist die Spielminute, description der Spielstatus, zum Beispiel Halftime für Halbzeit oder Postponed für verlegt.
+- location ist der Verein. home ist die Heimmannschaft und steht immer zuerst, score sind die Tore. Bei pre gibt es noch keinen Spielstand.
+
+So gehst du vor:
+- Zeig zuerst alle Spiele mit zeige_an, art tabelle, je Zeile Heim-Gast, Stand, Minute. Titel ist "Live", wenn ein Spiel läuft, sonst das Datum:
+  {"art": "tabelle", "titel": "Live", "eintraege": [">Adler-Löwen|2:1|67'", "Bären-Wölfe|0:0|HZ", "Falken-Muster|1:3|Ende", "Igel-Dachse|18:30|"]}
+- Laufende Spiele zeigen die Minute ohne Nachspielzeit (90'+4' wird 90'), in der Halbzeit "HZ", beendete "Ende". Vor dem Anpfiff steht statt des Standes die Uhrzeit.
+- Vor das Spiel des Vereins oben kommt ">". Steht dort noch HIER VEREIN EINTRAGEN, markiere keines.
+- Vereine nur mit kurzem deutschem Namen, am besten dem Ort, höchstens 11 Zeichen: Köln statt FC Cologne.
+- Nimm immer art "tabelle", nie "liste". Höchstens zehn Zeilen.
+- Sag danach in ein oder zwei kurzen Sätzen, wie das Spiel des Vereins steht, oder wann es losgeht. Lies die Tabelle nicht vor.
+- Ist der Verein nicht dabei, sag das und nenn das interessanteste Spiel. War der Spieltag nicht heute, sag dazu, von welchem Tag die Spiele sind.
+- Fragt jemand später noch einmal nach dem Stand, rufe skill noch einmal auf. Die alten Daten sind dann überholt.
+- Fehlen die Daten, sag, dass die Spielstände gerade nicht erreichbar sind.

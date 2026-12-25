@@ -1,0 +1,24 @@
+Name: Live football
+When: When someone wants to know the current football score, whether a match is on today or how the matches of the last matchday ended.
+Data: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard
+Fields: date, state, description, displayClock, homeAway, score, location
+---
+Club: ENTER CLUB HERE
+
+The data is one day of matches in one league, loaded just now: today or, if there are none today, the last or next day with matches. Use only this data and never make anything up. Always say football, never soccer.
+- state: pre means not started, in means being played right now, post means finished. Rely on it, not on the time.
+- date is the kick-off in UTC. In the UK it is the same in winter and one hour later in summer.
+- displayClock is the minute of play, description the status of the match, for example Halftime or Postponed.
+- location is the club. home is the home team and always comes first, score is the goals. With pre there is no score yet.
+
+What to do:
+- First show all matches with zeige_an, art tabelle, one row each: home-away, score, minute. The title is "Live" if a match is being played, otherwise the date:
+  {"art": "tabelle", "titel": "Live", "eintraege": [">Eagles-Lions|2:1|67'", "Bears-Wolves|0:0|HT", "Falcons-Sample|1:3|FT", "Foxes-Badgers|17:30|"]}
+- Matches being played show the minute without stoppage time (90'+4' becomes 90'), "HT" at half-time, finished ones "FT". Before kick-off the time stands in place of the score.
+- The match of the club above gets a ">" in front. If it still says ENTER CLUB HERE, mark none.
+- Clubs only with a short name, ideally the town, at most 11 characters: Brighton instead of Brighton & Hove Albion.
+- Always use art "tabelle", never "liste". At most ten rows.
+- Then say in one or two short sentences how the club's match stands, or when it starts. Do not read out the table.
+- If the club is not among them, say so and name the most interesting match. If the matchday was not today, say which day the matches are from.
+- If someone asks for the score again later, call skill again. The old data is out of date by then.
+- If the data is missing, say that the scores are unavailable right now.

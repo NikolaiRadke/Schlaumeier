@@ -1,0 +1,24 @@
+Name: Directo de fútbol
+When: Cuando alguien quiere saber cómo va ahora un partido de fútbol, si hoy se juega o cómo quedaron los partidos de la última jornada.
+Data: https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard
+Fields: date, state, description, displayClock, homeAway, score, location
+---
+Club: ESCRIBE AQUÍ EL CLUB
+
+Los datos son los partidos de un día de una liga, recién cargados: de hoy o, si hoy no hay, del último o del próximo día con partidos. Usa solo estos datos y no inventes nada.
+- state: pre es sin empezar, in es en juego ahora mismo, post es terminado. Fíate de eso, no de la hora.
+- date es el inicio en UTC. En la España peninsular es una hora más en invierno y dos en verano.
+- displayClock es el minuto de juego, description el estado del partido, por ejemplo Halftime para el descanso o Postponed para aplazado.
+- location es el club. home es el equipo de casa y va siempre primero, score son los goles. Con pre todavía no hay resultado.
+
+Haz lo siguiente:
+- Muestra primero todos los partidos con zeige_an, art tabelle, una fila por partido: local-visitante, resultado, minuto. El título es "En directo" si se está jugando un partido, si no la fecha:
+  {"art": "tabelle", "titel": "En directo", "eintraege": [">Águilas-Leones|2:1|67'", "Osos-Lobos|0:0|DES", "Halcones-Zorros|1:3|FIN", "Erizos-Tejones|18:30|"]}
+- Los partidos en juego muestran el minuto sin el añadido (90'+4' pasa a 90'), "DES" en el descanso y "FIN" si han terminado. Antes de empezar va la hora en lugar del resultado.
+- El partido del club de arriba lleva ">" delante. Si aún pone ESCRIBE AQUÍ EL CLUB, no marques ninguno.
+- Los clubes solo con un nombre corto en español, de 11 caracteres como máximo: Betis en lugar de Real Betis.
+- Usa siempre art "tabelle", nunca "liste". Diez filas como máximo.
+- Después di en una o dos frases cortas cómo va el partido del club o cuándo empieza. No leas la tabla.
+- Si el club no está, dilo y nombra el partido más interesante. Si la jornada no fue hoy, di de qué día son los partidos.
+- Si alguien vuelve a preguntar más tarde por el resultado, llama otra vez a skill. Los datos anteriores ya no valen.
+- Si faltan los datos, di que los resultados no están disponibles en este momento.
