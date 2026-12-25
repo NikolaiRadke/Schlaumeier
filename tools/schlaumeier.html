@@ -43,10 +43,12 @@
   nav.tabs button.has-changes::after { content: ""; position: absolute; top: 7px; right: 6px; width: 9px; height: 9px; border-radius: 50%;
                     background: var(--coral); box-shadow: 0 0 0 2px #fff; }
   main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 22px 20px 90px; }
-  .tab { display: none; columns: 2 420px; column-gap: 18px; animation: pop .25s ease-out; }
+  .tab { display: none; column-gap: 18px; animation: pop .25s ease-out; }
   .tab.active { display: block; }
   .tab > section, .tab > .welcome { break-inside: avoid; page-break-inside: avoid; margin: 0 0 18px; width: 100%; }
   .tab > section { display: block; }
+  /* Die zweite Spalte beginnt immer bei .col2: sonst springen Karten hin und her, sobald eine waechst */
+  @media (min-width: 900px) { .tab { columns: 2; } .tab > .col2 { break-before: column; } }
   @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   section { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px;
             box-shadow: 0 2px 0 var(--line), 0 8px 24px rgba(37, 49, 59, .05); }
@@ -135,7 +137,7 @@
   .mpfile { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 3px 0; }
   .mpfile span { flex: 1; overflow-wrap: anywhere; } .mpfile small { color: var(--muted); white-space: nowrap; }
   .mpfile button { padding: 0; width: 26px; height: 26px; line-height: 1; flex: none; }
-  @media (max-width: 560px) { .tab { columns: 1; } .row, .row3 { grid-template-columns: 1fr; } .brand h1 { font-size: 20px; } }
+  @media (max-width: 560px) { .row, .row3 { grid-template-columns: 1fr; } .brand h1 { font-size: 20px; } }
 </style>
 </head>
 <body class="disabled-all">
@@ -198,7 +200,7 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
     <div class="hint">Passt nur auf das Waveshare ESP32-S3-ePaper-1.54 V2. Was jetzt darauf läuft, wird ersetzt.</div>
     <div class="hint">Steht das Gerät nicht in der Liste? Schalte es aus, zieh das USB-Kabel ab, halte die obere Taste gedrückt und steck das Kabel wieder ein.</div>
   </section>
-  <section class="always offline">
+  <section class="col2 always offline">
     <h2><span class="ico">🔌</span>Schon eingerichtet</h2>
     <div class="hint" style="margin-top:0">Der Schlaumeier läuft schon? Dann verbinde dich, um etwas zu ändern.</div>
     <div class="actions"><button class="ghost" id="btnConnect2">Verbinden</button></div>
@@ -208,7 +210,7 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
     <div class="stats" id="stats" data-dyn="1"></div>
     <div class="actions"><button class="ghost" id="btnStatus">Aktualisieren</button></div>
   </section>
-  <section>
+  <section class="col2">
     <h2><span class="ico">⏰</span>Erinnerungen</h2>
     <div id="reminders" class="hint" style="margin-top:0" data-dyn="1">–</div>
     <div class="actions"><button class="ghost" id="btnRem">Laden</button></div>
@@ -305,7 +307,7 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
       <div><label for="BUDGET_MONAT">Budget pro Monat (US-$, nur Anzeige)</label><input type="number" id="BUDGET_MONAT" min="0" step="0.5"></div>
     </div>
   </section>
-  <section>
+  <section class="col2">
     <h2><span class="ico">🎭</span>Charakter und Ton</h2>
     <div class="hint" style="margin-top:0">Die Stimme stellst du oben beim KI-Anbieter ein.</div>
     <label for="PERSOENLICHKEIT">Persönlichkeit (ein, zwei Sätze)</label>
@@ -365,7 +367,7 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
     <div class="msg" id="heimMsg" data-dyn="1"></div>
     <div class="hint">Die Adresse steht nur auf dem Gerät. Bei der Suche hier und bei jeder Frage nach einer Verbindung geht sie als Suchtext oder Koordinate an den Fahrplandienst Transitous, sonst nirgendwohin.</div>
   </section>
-  <section>
+  <section class="col2">
     <h2><span class="ico">📅</span>Kalender</h2>
     <div class="hint" style="margin-top:0">Bis zu fünf Kalender als iCal-Adresse, nur lesend. Die nächsten Termine stehen auf dem Ruhebildschirm, und du kannst fragen: „Was steht morgen an?“</div>
     <div id="cals" data-dyn="1"></div>
@@ -396,7 +398,7 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
     <textarea id="listText"></textarea>
     <div class="actions"><button id="btnListSave">Speichern</button><button class="ghost" id="btnListLoad">Laden</button><span class="msg" data-dyn="1" id="listMsg"></span></div>
   </section>
-  <section>
+  <section class="col2">
     <h2><span class="ico">✅</span>Todo-Liste</h2>
     <div class="hint" style="margin-top:0">Eine Zeile pro Eintrag.</div>
     <textarea id="todoText"></textarea>
@@ -422,7 +424,7 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
     <div class="hint">So rufst du es auf: „Zeig mir das Bild von Oma.“ Die KI erfährt nur die Namen, nicht die Bilder.</div>
     <div class="actions"><button id="btnPicSave">Auf den Schlaumeier laden</button><span class="msg" data-dyn="1" id="picMsg"></span></div>
   </section>
-  <section>
+  <section class="col2">
     <h2><span class="ico">🖼️</span>Auf dem Schlaumeier</h2>
     <div class="hint" style="margin-top:0" id="picInfo" data-dyn="1"></div>
     <div class="pics" id="picList" data-dyn="1"></div>
@@ -450,7 +452,7 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
     <progress id="mpProg" max="1" value="0" style="display:none"></progress>
     <div class="hint">Ganze Sammlungen gehen schneller mit einem Kartenleser: Leg am Computer den Ordner „mp3“ auf der Karte an und kopier die Dateien hinein.</div>
   </section>
-  <section>
+  <section class="col2">
     <h2><span class="ico">💾</span>Auf der Speicherkarte</h2>
     <div class="hint" style="margin-top:0" id="mpInfo" data-dyn="1"></div>
     <div class="mplist" id="mpList" data-dyn="1"></div>
@@ -511,7 +513,7 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
     </div>
     <div class="hint">Die KI hält sich meistens an die Regeln, aber nicht garantiert. Die Sperren gelten immer. Setz am besten auch ein Passwort, sonst kann jeder mit USB-Kabel die Kindersicherung ausschalten.</div>
   </section>
-  <section>
+  <section class="col2">
     <h2><span class="ico">🔑</span>Passwort</h2>
     <div class="hint" style="margin-top:0" id="pwInfo" data-dyn="1"></div>
     <div class="row">
@@ -542,13 +544,12 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
     </div>
     <div class="hint">Danach „Wake Word: eigenes“ einstellen und neu starten.</div>
   </section>
-  <section class="always">
+  <section class="col2 always">
     <h2><span class="ico">💾</span>Firmware aktualisieren</h2>
     <div class="hint" style="margin-top:0">Holt die neueste fertige Firmware und spielt sie auf. Einstellungen und gespeicherte Daten bleiben erhalten.</div>
     <div class="hint" id="fwState" data-dyn="1"></div>
-    <div class="actions"><button id="btnUpdate">Neueste Firmware aufspielen</button></div>
-    <progress id="updProg" value="0" max="1" style="display:none"></progress>
-    <div class="actions"><span class="msg" data-dyn="1" id="updMsg" style="margin-left:0"></span></div>
+    <div class="actions"><button id="btnUpdate">Neueste Firmware aufspielen</button><span class="msg" data-dyn="1" id="updMsg"></span></div>
+    <progress id="updProg" value="0" max="1" style="display:block;visibility:hidden"></progress>
   </section>
   <section class="always">
     <h2><span class="ico">🧰</span>Selbst gebaute Firmware</h2>
@@ -556,8 +557,8 @@ Dieser Browser kann nicht mit USB-Geräten sprechen. Bitte die Seite in <b>Chrom
       <code>idf.py build &amp;&amp; idf.py merge-bin --format hex -o schlaumeier.hex</code><br>
       Sie liegt dann in <code>build/schlaumeier.hex</code>. Einstellungen und gespeicherte Daten bleiben erhalten.</div>
     <label for="fwFile">Firmware (.hex)</label><input type="file" id="fwFile" accept=".hex">
-    <progress id="fwProg" value="0" max="1" style="display:none"></progress>
     <div class="actions"><button id="btnFlash">Aufspielen</button><span class="msg" data-dyn="1" id="fwMsg"></span></div>
+    <progress id="fwProg" value="0" max="1" style="display:block;visibility:hidden"></progress>
   </section>
   </div>
   <div class="tab" id="tab-log">
@@ -1167,7 +1168,7 @@ function offerInstall(empty) {
   emptyDevice = empty;
   $("newBox").classList.toggle("attention", empty);
   $("newIntro").textContent = t(empty ? "Hier läuft noch kein Schlaumeier. Soll ich die Firmware jetzt aufspielen?" : "Noch kein Schlaumeier drauf? Die fertige Firmware kommt direkt von hier, du musst nichts installieren.");
-  if (empty) { showTab("start", false); $("newBox").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+  if (empty && !flashing) { showTab("start", false); $("newBox").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
 }
 
 // ---- Passwort ----
@@ -2427,6 +2428,7 @@ async function loadAll() {
 const zweig = new URLSearchParams(location.search).get("zweig") || "main";
 const FW_BASE = `https://raw.githubusercontent.com/NikolaiRadke/Schlaumeier/${/^[\w-]+(\/[\w-]+)*$/.test(zweig) ? zweig : "main"}/firmware/`;
 let fwManifest = null;
+let flashing = false;
 let fwOnDevice = null;    // Version auf dem verbundenen Geraet, "" = unbekannt (vor 0.9.1), null = nicht verbunden
 // Ist Version a neuer als b? "0.10" > "0.9.1"; "" ist aelter als alles
 function newer(a, b) {
@@ -2449,7 +2451,7 @@ function renderFwInfo() {
   const update = known && newer(latest, fwOnDevice), mine = fwOnDevice || t("eine ältere Version");
   $("updBox").style.display = update ? "" : "none";
   $("updText").textContent = update ? t("Version {0} ist da. Auf dem Schlaumeier läuft {1}. Deine Einstellungen bleiben erhalten.", latest, mine) : "";
-  $("fwState").textContent = !known ? "" : latest === fwOnDevice ? t("Der Schlaumeier ist aktuell (Version {0}).", latest) : t("Auf dem Schlaumeier: {0} · Neueste: {1}", mine, latest);
+  if (known || !flashing) $("fwState").textContent = !known ? "" : latest === fwOnDevice ? t("Der Schlaumeier ist aktuell (Version {0}).", latest) : t("Auf dem Schlaumeier: {0} · Neueste: {1}", mine, latest);
   if (!fwManifest) return;
   const mb = fwManifest.parts.reduce((n, p) => n + p.size, 0) / 1e6;
   const date = new Date(fwManifest.version + "T12:00").toLocaleDateString(LOCALE[lang]), size = mb.toLocaleString(LOCALE[lang], { maximumFractionDigits: 1 });
@@ -2508,7 +2510,6 @@ async function reopen(p) {
   return false;
 }
 
-let flashing = false;
 // getParts(esptool) liefert [{ data, address }]
 async function flash(getParts, msgId, progId) {
   if (flashing) return;
@@ -2540,7 +2541,7 @@ async function flash(getParts, msgId, progId) {
     const size = await loader.detectFlashSize();
     if (parseInt(size) < 8) throw new Error(t("Dieses Board hat nur {0} Flash-Speicher. Der Schlaumeier braucht 8 MB (Waveshare V2). Ich habe nichts verändert.", size));
     const total = parts.reduce((s, x) => s + x.data.length, 0);
-    prog.style.display = "block"; prog.value = 0;
+    prog.style.display = "block"; prog.style.visibility = ""; prog.value = 0;
     msg(msgId, t("Schreibe … Bitte das Kabel nicht abziehen."));
     await loader.writeFlash({
       fileArray: parts, flashMode: "keep", flashFreq: "keep", flashSize: "keep", eraseAll: false, compress: true,
@@ -2572,8 +2573,9 @@ async function flash(getParts, msgId, progId) {
       msg(msgId, t("Aufgespielt. Schalte den Schlaumeier jetzt aus und wieder ein und klick dann auf „Verbinden“."));
     }
   }
-  prog.style.display = "none";
+  prog.style.visibility = "hidden";   // der Platz bleibt, damit nichts springt
   flashing = false;
+  renderFwInfo();
   for (const b of btns) $(b).disabled = false;
 }
 $("btnInstall").onclick = () => flash(downloadFirmware, "insMsg", "insProg");
