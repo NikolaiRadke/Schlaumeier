@@ -117,6 +117,17 @@ bool own_url(own_step_t s, char *out, size_t len)
     return w > 0 && (size_t)w < len;
 }
 
+bool own_address(const char *u, const char *port, char *out, size_t len)
+{
+    addr_t a;
+    if (!split(u, &a)) return false;
+    int n = strlen(a.path);
+    while (n && a.path[n - 1] == '/') n--;
+    bool add = !a.port[0] && !a.tls;
+    int w = snprintf(out, len, "%s://%s%s%s%.*s", a.tls ? "https" : "http", a.host, add ? ":" : a.port, add ? port : "", n, a.path);
+    return w > 0 && (size_t)w < len;
+}
+
 bool own_local(own_step_t s)
 {
     addr_t a;

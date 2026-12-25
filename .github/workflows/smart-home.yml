@@ -1,0 +1,21 @@
+# Prueft die Anbindung an Home Assistant (siehe doku/Smart-Home.md)
+name: Smart Home
+
+on:
+  push:
+    branches: [main]
+    paths: [main/home.*, main/own.*, tests/home.*, .github/workflows/smart-home.yml]
+  pull_request:
+    paths: [main/home.*, main/own.*, tests/home.*, .github/workflows/smart-home.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y libcjson-dev
+      - run: sh tests/home.sh

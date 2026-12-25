@@ -27,6 +27,7 @@ wake word, no audio leaves the device.
 | **Home screen** | Clock, date, appointments, shopping and to-do list, questions and cost |
 | **Calendar** | Reads up to five iCal addresses (Google, Nextcloud, iCloud, Outlook, waste collection) |
 | **Bus and train** | Departures for your home stops and connections from door to door ("How do I get to the zoo?"), via [Transitous](https://transitous.org) |
+| **Smart home** | Switches plugs, lights and more through [Home Assistant](doku/Smart-Home.md) in your home network |
 | **Pictures** | Photos from Wikipedia, your own pictures, and a picture frame when idle |
 | **Everyday helpers** | Timers, reminders, lists, weather, notes ("Remember that ...") |
 | **Stories and music** | Plays MP3s from an optional SD card and remembers where you left off |
@@ -198,6 +199,7 @@ These guides are in German:
 - [Custom provider](doku/Eigener-Anbieter.md): other services or models at home, for example with Ollama
 - [Provider file](doku/Anbieter.md): what to do when a provider changes its interface
 - [Calendar](doku/Kalender.md): where to find the iCal address
+- [Smart home](doku/Smart-Home.md): switch plugs and lights, with Home Assistant
 - [Pictures](doku/Bilder.md): your own pictures and the picture frame
 
 ## What it costs
@@ -216,6 +218,7 @@ what counts.
   With a [custom provider](doku/Eigener-Anbieter.md) at home, both stay in your network.
 - Once a day it fetches the [model list](modelle.json) and the [provider file](anbieter.json) from GitHub and checks for a
   new version. Nothing about you is sent along.
+- The address and token of Home Assistant stay on the device. The AI provider sees your request and the reply.
 - Weather and place search use Open-Meteo, timetables Transitous, pictures Wikipedia.
 - The home address is optional and stays on the device. When you ask for a connection, its coordinates and your
   destination go to Transitous.

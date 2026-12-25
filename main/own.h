@@ -24,6 +24,9 @@ int own_dump(char *out, size_t len);                    // Zeilen fuer schlaumei
 bool own_url(own_step_t s, char *out, size_t len);
 bool own_local(own_step_t s);                           // steht der Server im Heimnetz?
 const char *own_key(own_step_t s);
+// Adresse eines anderen Dienstes nach denselben Regeln: "http://192.168.1.20:8123", ohne Schraegstrich am Ende.
+// port = Vorgabe im Heimnetz ohne Verschluesselung, falls keiner dasteht
+bool own_address(const char *u, const char *port, char *out, size_t len);
 void own_host(own_step_t s, char *out, size_t len);     // "192.168.1.20:11434", fuer Meldungen
 // Antwort zum Vorlesen aufraeumen: Denktext, Markdown und Emojis weg
 void own_clean(char *txt);
