@@ -210,7 +210,8 @@ Tag macht er Feierabend; das Limit änderst du auf der Einrichtungsseite. Die An
 
 ## Mehr
 
-Aufbau des Codes, Quellen und Lizenzen stehen in der [englischen Fassung](README.md). Der
+Auf Englisch gibt es eine [Übersicht über den Code](doku/Code.md) und eine kurze Anleitung, wie du den Schlaumeier auf
+[andere Hardware überträgst](doku/Porting.md). Quellen und Lizenzen stehen in der [englischen Fassung](README.md). Der
 Schlaumeier steht unter der **GNU General Public License, Version 3 oder neuer**, siehe [LICENSE](LICENSE). Zusätzlich ist
 erlaubt, ihn zusammen mit den Bibliotheken von Espressif (etwa ESP-SR) weiterzugeben. Den verbindlichen Wortlaut dieser
 Ausnahme findest du in der [englischen Fassung](README.md).
