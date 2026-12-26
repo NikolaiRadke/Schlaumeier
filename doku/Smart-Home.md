@@ -43,7 +43,7 @@ Meldet Home Assistant „Unsupported device“ mit `TPAP`, ist dieser Schalter a
 
 Mit [Music Assistant](https://www.music-assistant.io), einem kostenlosen Zusatz zu Home Assistant, startet und steuert der Schlaumeier Musik auf Lautsprechern im Heimnetz, zum Beispiel von Sonos: „Spiel das Album Thriller in der Küche“, „Pausiere die Musik in der Küche“, „Mach die Musik im Wohnzimmer leiser“. Die Musik kommt aus der Box, nicht aus dem Schlaumeier.
 
-> Geprüft ist das mit Home Assistant und einem nachgebauten Lautsprecher, noch nicht mit Spotify und einer echten Box.
+> Am Gerät geprüft ist die Steuerung eines Internetradios. Spotify und eine echte Box sind noch nicht getestet, nur ein nachgebauter Lautsprecher.
 
 Du brauchst Spotify Premium, das kostenlose Spotify reicht nicht.
 
