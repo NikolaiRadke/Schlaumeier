@@ -89,7 +89,7 @@ static const char *TOOLS_JSON_DE =
  "\"description\":\"Kosten und Anzahl der Fragen heute und im Monat, dazu der Akkustand in Prozent (-1 = kein Akku). Zeigt die Kosten auch auf dem Display.\","
  "\"parameters\":{\"type\":\"object\",\"properties\":{}}},"
 "{\"type\":\"function\",\"name\":\"lautstaerke\","
- "\"description\":\"Aendert die Lautstaerke (0 bis 100) oder relativ.\","
+ "\"description\":\"Aendert nur deine eigene Lautstaerke (0 bis 100) oder relativ, nie die von Radio, Lautsprecher oder Musik in einem Raum.\","
  "\"parameters\":{\"type\":\"object\",\"properties\":{\"wert\":{\"type\":\"integer\"},\"richtung\":{\"type\":\"string\",\"enum\":[\"lauter\",\"leiser\"]}}}},"
 "{\"type\":\"function\",\"name\":\"einstellung\","
  "\"description\":\"Aendert eine Einstellung des Geraets dauerhaft. stimme: eine von alloy, ash, ballad, cedar, coral, echo, marin, sage, shimmer, verse (gilt ab dem naechsten Gespraech). "
@@ -161,7 +161,7 @@ static const char *TOOLS_JSON_EN =
  "\"description\":\"Cost and number of questions today and this month, plus the battery level in percent (-1 = no battery). Also shows the cost on the display.\","
  "\"parameters\":{\"type\":\"object\",\"properties\":{}}},"
 "{\"type\":\"function\",\"name\":\"lautstaerke\","
- "\"description\":\"Changes the volume (0 to 100) or relatively (lauter = louder, leiser = quieter).\","
+ "\"description\":\"Changes only your own volume (0 to 100) or relatively (lauter = louder, leiser = quieter), never that of a radio, a speaker or music in a room.\","
  "\"parameters\":{\"type\":\"object\",\"properties\":{\"wert\":{\"type\":\"integer\"},\"richtung\":{\"type\":\"string\",\"enum\":[\"lauter\",\"leiser\"]}}}},"
 "{\"type\":\"function\",\"name\":\"einstellung\","
  "\"description\":\"Permanently changes a device setting. stimme (voice): one of alloy, ash, ballad, cedar, coral, echo, marin, sage, shimmer, verse (from the next conversation). "
@@ -838,6 +838,9 @@ char *tools_execute(const char *name, const char *args_json, bool *end_session, 
         // Auch wenn das Modell es trotzdem versucht (z. B. in einem laufenden Gespraech)
         out = strdup(M("{\"fehler\":\"Durch die Kindersicherung gesperrt. Das aendern nur die Eltern auf der Einrichtungsseite.\"}",
                        "{\"error\":\"Blocked by parental controls. Only the parents can change this on the setup page.\"}"));
+    } else if ((!strcmp(name, "lautstaerke") || !strcmp(name, "abspielen")) && (out = home_instead(memory_heard(), str(a, "titel")))) {
+        // Das Radio war gemeint: nichts verstellen, das Modell nimmt mit dem Hinweis das richtige Werkzeug
+        ESP_LOGI(TAG, "Gemeint ist ein Geraet in der Wohnung, nicht %s", name);
     } else if (!strcmp(name, "zeige_an")) {
         out = t_zeige_an(a, widget);
     } else if (!strcmp(name, "wetter")) {

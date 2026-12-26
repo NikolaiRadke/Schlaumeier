@@ -59,7 +59,9 @@ Du brauchst Spotify Premium, das kostenlose Spotify reicht nicht.
 5. Gib je Raum nur **einen** Lautsprecher für Sprache frei, und zwar den von Music Assistant. Ist dieselbe Box auch über die Sonos-Integration da, nimm die unter **Verfügbarkeit** heraus. Sonst weiß Home Assistant nicht, welche gemeint ist, und lehnt alle Musikbefehle für den Raum ab.
 6. Lade auf der Einrichtungsseite im Reiter **Skills** den Skill [Musik](../skills/de/musik.txt) hoch.
 
-**Raum oder Speicherkarte?** Nennst du einen Raum oder Lautsprecher, spielt die Box. Ohne Raum („Spiel Bibi Blocksberg“) spielt der Schlaumeier die MP3s von seiner Speicherkarte.
+**Internetradios** mit Frontier-Chip (bedienbar mit der App UNDOK) bindest du unter **Integration hinzufügen → Frontier Silicon** ein, ohne Music Assistant und ohne Spotify. Ein- und Ausschalten und die Lautstärke gehen dann per Sprache, einzelne Lieder nicht.
+
+**Raum oder Speicherkarte?** Nennst du einen Raum, ein Radio oder einen Lautsprecher, ist dieses Gerät gemeint, auch bei „leiser“ und „aus“. Ohne Raum („Spiel Bibi Blocksberg“) spielt der Schlaumeier die MP3s von seiner Speicherkarte.
 
 Nicht möglich sind „Was läuft gerade?“ und mehrere Räume im Takt. Nennst du zwei Räume, startet er sie nacheinander. Auf Französisch und Italienisch versteht Home Assistant 2026.2 das Abspielen noch nicht, nimm dafür die neueste Version.
 

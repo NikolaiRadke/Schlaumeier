@@ -18,6 +18,9 @@ int home_dump(char *out, size_t len);                   // Zeilen fuer schlaumei
 bool home_ready(void);                                  // Adresse und Token eingetragen?
 cJSON *home_tool(void);                                 // Werkzeug "zuhause", NULL = nicht eingerichtet
 char *home_run(const char *sentence);                   // Ergebnis fuers Modell (free())
+// Fragt jemand nach dem Radio oder der Musik in einem Raum (heard), obwohl das Modell lautstaerke oder
+// abspielen (title = Titel) gerufen hat? Dann der Hinweis fuers Modell (free()), sonst NULL
+char *home_instead(const char *heard, const char *title);
 // Verbindung pruefen (Einrichtungsseite). true: out = "<Version>|<Geraet>, <Geraet>",
 // false: out = "adresse", "netz", "token" oder "http <Status>"
 bool home_test(char *out, size_t len);
