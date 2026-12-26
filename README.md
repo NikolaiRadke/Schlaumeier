@@ -109,6 +109,9 @@ and release BOOT.
 Your settings live in their own flash partition. `idf.py flash` leaves them alone, only `idf.py erase-flash`
 deletes them.
 
+Which file does what is listed in [Code.md](doku/Code.md). Want to run Schlaumeier on other hardware? See
+[Porting.md](doku/Porting.md).
+
 ## Setup
 
 1. Connect Schlaumeier via USB and open `schlaumeier.html` from the
@@ -243,27 +246,6 @@ Schlaumeier can also listen for a word of your choice. The notebook
 [microWakeWord](https://github.com/OHF-Voice/micro-wake-word) model in Google Colab. You upload the two resulting files on the setup
 page, on the **Wake word and firmware** tab, and set the wake word to your own under **Settings**. This works with the
 ready-made firmware. How well it listens depends on the training.
-
-## Where to find things
-
-| Path | Content |
-|---|---|
-| `main/main.c` | Start, main loop, buttons |
-| `main/realtime.c` | Conversation with OpenAI and Gemini over WebSocket |
-| `main/chain.c` | Conversation with Mistral and custom providers: recognition, chat, speech output |
-| `main/own.c` | Custom provider: addresses, keys, cleaning up the answer |
-| `main/tools.c`, `main/todo.c` | Tools for the model: timer, reminders, lists, quiet mode; to-do lists per person |
-| `main/home.c` | Smart home through Home Assistant |
-| `main/shortcut.c`, `main/skills.c`, `main/plan.c`, `main/data.c`, `main/table.c` | Shortcuts, skills with start times and data, tables from the web search |
-| `main/wake.c`, `main/mww.cc`, `main/wakeword/` | Audio front end, wake words, built-in "Schlaumeier" model |
-| `main/ui.c`, `main/gfx.c`, `main/epd.c` | Screens, graphics, e-paper driver |
-| `main/lang.h` | Languages; texts are written as `T(de, en, es, fr, it)` |
-| `main/cal.c`, `main/transit.c`, `main/weather.c`, `main/image.c`, `main/pics.c` | Calendar, departures, weather, pictures |
-| `main/mp3.c`, `main/mp3file.c`, `main/card.c` | MP3 player, decoding, SD card |
-| `main/models.c`, `main/api.c`, `main/update.c` | Model list, provider file, updates over Wi-Fi |
-| `main/console.c`, `main/upload.c` | USB protocol of the setup page, receiving MP3s |
-| `tools/` | Setup page, font and logo generators |
-| `doku/` | Guides; `doku/quelle/bauen.sh` draws the screens on a PC and builds the manual in all languages from `doku/quelle/texte/` |
 
 ## 💙 Support Schlaumeier
 
