@@ -1,7 +1,9 @@
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <time.h>
 #include "home.h"
 #include "lang.h"
 #include "own.h"
@@ -51,10 +53,10 @@ cJSON *home_tool(void)
     if (!home_ready()) return NULL;
     char d[700];
     snprintf(d, sizeof(d), M(
-        "Smart Home: schaltet Geraete in der Wohnung und fragt ihren Zustand ab (Steckdosen, Lampen, Heizung, Rolllaeden, Szenen). "
+        "Smart Home: schaltet Geraete in der Wohnung und fragt ihren Zustand ab (Steckdosen, Lampen, Heizung, Rolllaeden, Szenen, Lautsprecher). "
         "Fuer jede solche Bitte und Frage aufrufen, auch wenn du das Geraet nicht kennst. Nie sagen, dass etwas geschaltet ist, ohne dass "
         "das Werkzeug es bestaetigt hat.%s",
-        "Smart home: switches devices in the home and asks for their state (plugs, lights, heating, blinds, scenes). "
+        "Smart home: switches devices in the home and asks for their state (plugs, lights, heating, blinds, scenes, speakers). "
         "Call it for every such request or question, even if you do not know the device. Never say that something was switched unless "
         "the tool confirmed it. The sentence must be in %s."), lang() == LANG_DE ? "" : lang_name_en());
     cJSON *t = cJSON_CreateObject();
@@ -66,7 +68,7 @@ cJSON *home_tool(void)
     cJSON *s = cJSON_AddObjectToObject(cJSON_AddObjectToObject(p, "properties"), "satz");
     cJSON_AddStringToObject(s, "type", "string");
     cJSON_AddStringToObject(s, "description", M(
-        "Ein kurzer, einfacher Satz auf Deutsch, ein Auftrag je Aufruf: 'Schalte die Stehlampe ein', 'Schalte alle Lichter im Bad aus', 'Ist die Steckdose an?'",
+        "Ein kurzer, einfacher Satz auf Deutsch, ein Auftrag je Aufruf: 'Schalte die Stehlampe ein', 'Schalte alle Lichter im Bad aus', 'Ist die Steckdose an?', 'Radio leiser' (nicht: Mach das Radio leiser), 'Radio auf 30 Prozent'",
         "One short, simple sentence, one task per call, such as 'Turn on the floor lamp', 'Turn off all lights in the bathroom', 'Is the plug on?'"));
     cJSON_AddItemToArray(cJSON_AddArrayToObject(p, "required"), cJSON_CreateString("satz"));
     return t;
@@ -100,17 +102,72 @@ static cJSON *names(void)
     return j;
 }
 
-static const char *text(const cJSON *j, const char *k)
-{
-    const cJSON *v = cJSON_GetObjectItemCaseSensitive(j, k);
-    return cJSON_IsString(v) ? v->valuestring : "";
-}
-
 static char *finish(cJSON *o)
 {
     char *s = cJSON_PrintUnformatted(o);
     cJSON_Delete(o);
     return s;
+}
+
+// ---- Radio und Lautsprecher -------------------------------------------------
+// Name und Raum aller Lautsprecher
+static const char SPEAKERS[] =
+    "{{ {'n':(states.media_player|map(attribute='name')|unique|list)[:30],"
+    "'r':(states.media_player|map(attribute='entity_id')|map('area_name')|select|unique|list)[:30]}|tojson }}";
+
+static bool wordy(char c) { return isalnum((unsigned char)c) || (unsigned char)c >= 0x80; }
+
+static bool has_word(const char *s, const char *w)
+{
+    size_t n = strlen(w);
+    if (n < 2) return false;
+    for (const char *p = s; (p = strcasestr(p, w)); p++)
+        if ((p == s || !wordy(p[-1])) && !wordy(p[n])) return true;
+    return false;
+}
+
+static const cJSON *speakers(void)
+{
+    static cJSON *s_list;
+    static time_t s_until;
+    time_t now = time(NULL);
+    if (now < s_until && s_until - now <= 600) return s_list;
+    int status;
+    cJSON *b = cJSON_CreateObject();
+    cJSON_AddStringToObject(b, "template", SPEAKERS);
+    char *r = call("/api/template", b, &status);
+    cJSON_Delete(b);
+    cJSON_Delete(s_list);
+    s_list = r && status == 200 ? cJSON_Parse(r) : NULL;
+    free(r);
+    s_until = time(NULL) + (s_list ? 600 : 300);     // auch merken, dass es gerade nicht geht: sonst wartet jedes "lauter"
+    return s_list;
+}
+
+char *home_instead(const char *heard, const char *title)
+{
+    if (!home_ready() || !heard[0]) return NULL;
+    const cJSON *l = speakers(), *it;
+    const cJSON *name = cJSON_GetObjectItemCaseSensitive(l, "n"), *room = cJSON_GetObjectItemCaseSensitive(l, "r");
+    // Der Schlaumeier selbst hat kein Radio. Im Titel einer Geschichte darf das Wort vorkommen
+    bool hit = has_word(heard, "radio") && !title[0];
+    cJSON_ArrayForEach(it, name) if (cJSON_IsString(it) && has_word(heard, it->valuestring) && !has_word(title, it->valuestring)) hit = true;
+    cJSON_ArrayForEach(it, room) if (cJSON_IsString(it) && has_word(heard, it->valuestring) && !has_word(title, it->valuestring)) hit = true;
+    if (!hit) return NULL;
+    cJSON *o = cJSON_CreateObject();
+    cJSON_AddStringToObject(o, M("fehler", "error"), M(
+        "Nicht ausgefuehrt: Gemeint ist ein Geraet in der Wohnung, nicht du. Ruf jetzt zuhause auf, mit genau dem Namen aus der Liste. "
+        "Muster: 'Radio leiser', 'Radio auf 30 Prozent', 'Schalte das Radio aus', 'Musik in der Küche leiser'.",
+        "Not done: a device in the home is meant, not you. Call zuhause now, with exactly the name from the list."));
+    if (name) cJSON_AddItemToObject(o, M("geraete", "devices"), cJSON_Duplicate(name, true));
+    if (room) cJSON_AddItemToObject(o, M("raeume", "rooms"), cJSON_Duplicate(room, true));
+    return finish(o);
+}
+
+static const char *text(const cJSON *j, const char *k)
+{
+    const cJSON *v = cJSON_GetObjectItemCaseSensitive(j, k);
+    return cJSON_IsString(v) ? v->valuestring : "";
 }
 
 static char *fail(const char *why)
@@ -208,6 +265,7 @@ bool home_test(char *out, size_t len)
 #include "esp_http_client.h"
 
 #define REPLY_MAX (32 * 1024)      // PSRAM
+#define WAIT_MS 25000              // Musik suchen und starten dauert laenger als schalten
 
 char *home_http(const char *url, const char *body, int *status)
 {
@@ -229,7 +287,8 @@ char *home_http(const char *url, const char *body, int *status)
     esp_http_client_set_header(h, "Authorization", auth);
     if (body) esp_http_client_set_header(h, "Content-Type", "application/json");
     int n = body ? strlen(body) : 0;
-    if (esp_http_client_open(h, n) == ESP_OK && (!n || esp_http_client_write(h, body, n) == n) && esp_http_client_fetch_headers(h) >= 0) {
+    if (esp_http_client_open(h, n) == ESP_OK && (!n || esp_http_client_write(h, body, n) == n)
+        && esp_http_client_set_timeout_ms(h, n ? WAIT_MS : c.timeout_ms) == ESP_OK && esp_http_client_fetch_headers(h) >= 0) {
         *status = esp_http_client_get_status_code(h);
         r = heap_caps_malloc(REPLY_MAX, MALLOC_CAP_SPIRAM);
         int got = 0, k = 0;

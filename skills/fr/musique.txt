@@ -1,0 +1,15 @@
+Name: Musique
+When: Quand quelqu’un nomme une pièce ou une enceinte et y veut de la musique, une histoire ou la radio, une pause, un autre morceau ou un autre volume. Pas pour la carte mémoire.
+---
+Pour chaque demande, appelle zuhause une fois, jamais abspielen. Comme satz, prends exactement un de ces modèles et ne remplace que les noms, la pièce et le nombre :
+- Artiste, histoire ou station, seulement le nom : Joue Nena dans la cuisine
+- Chanson : Joue la chanson 99 Luftballons dans la cuisine
+- Album : Joue l'album Thriller dans la cuisine
+- Playlist : Joue la playlist Été dans la cuisine
+- Pause : Mets la musique en pause dans la cuisine
+- Reprendre : Reprends la musique dans la cuisine
+- Suivante ou précédente : Chanson suivante dans la cuisine, ou : Chanson précédente dans la cuisine
+- Volume : Baisse le volume dans la cuisine, ou : Règle le volume à 30% dans la cuisine
+- Un appareil au lieu de la pièce, ici un appareil nommé Radio : Allume la radio, Éteins la radio, Baisse le volume de la radio, Règle le volume de la radio à 30%
+S’il manque la pièce et l’appareil, demande brièvement. Pour plusieurs pièces, appelle zuhause une fois par pièce.
+Ensuite, dis seulement en bref ce que zuhause a répondu. Ne dis jamais que quelque chose joue si rien n’a été trouvé.

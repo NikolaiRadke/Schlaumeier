@@ -22,11 +22,11 @@ kein Ton das Gerät.
 | **Startbildschirm** | Uhr, Datum, Termine, Einkaufs- und Todo-Liste, Fragen und Kosten |
 | **Kalender** | Liest bis zu fünf iCal-Adressen (Google, Nextcloud, iCloud, Outlook, Müllabfuhr) |
 | **Bus und Bahn** | Abfahrten an deinen Haltestellen und Verbindungen von Tür zu Tür („Wie komme ich zum Zoo?“), über [Transitous](https://transitous.org) |
-| **Smart Home** | Schaltet Steckdosen, Lampen und mehr über [Home Assistant](doku/Smart-Home.md) in deinem Heimnetz |
+| **Smart Home** | Schaltet Steckdosen, Lampen, Radios, Lautsprecher und mehr über [Home Assistant](doku/Smart-Home.md) in deinem Heimnetz |
 | **Bilder** | Fotos aus der Wikipedia, eigene Bilder und ein Bilderrahmen im Ruhezustand |
 | **Alltag** | Timer, Erinnerungen, Listen (Todo-Listen auch pro Person), Wetter, Notizen („Merk dir, dass ...“) |
 | **Geschichten und Musik** | Spielt MP3s von einer SD-Karte (optional) und merkt sich die Stelle |
-| **Skills** | Bring ihm mit einer kleinen Textdatei Neues bei, ganz ohne Programmieren. Skills können Daten aus dem Internet holen und zu festen Zeiten von selbst starten. [Schon fertig](skills): Stundenplan, Fußball, Einmaleins-Quiz und Gute-Nacht-Geschichte |
+| **Skills** | Bring ihm mit einer kleinen Textdatei Neues bei, ganz ohne Programmieren. Skills können Daten aus dem Internet holen und zu festen Zeiten von selbst starten. [Schon fertig](skills): Stundenplan, Fußball, Einmaleins-Quiz, Gute-Nacht-Geschichte und Musik auf Lautsprechern |
 | **Tabellen** | Zeigt Ergebnisse in Spalten, etwa die Bundesliga-Tabelle oder deinen Stundenplan |
 | **Kosten im Blick** | Tageslimit und Monatskosten auf dem Display |
 | **Kindersicherung** | Kindgerechte Antworten, Websuche und Wikipedia-Fotos sperrbar, Einstellungen geschützt |

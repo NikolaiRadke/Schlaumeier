@@ -1,0 +1,16 @@
+Name: Musik
+Wann: Wenn jemand einen Raum, Lautsprecher oder ein Radio nennt und dort Ton starten, stoppen, weiterschalten, lauter oder leiser haben will. Nicht für die Speicherkarte.
+---
+Ruf für jeden Wunsch einmal zuhause auf, nie abspielen. Nimm als satz genau eines dieser Muster und ersetze nur Namen, Raum und Zahl:
+- Künstler: Spiel Musik von Nena in der Küche
+- Lied: Spiel das Lied 99 Luftballons in der Küche
+- Album: Spiel das Album Thriller in der Küche
+- Playlist: Spiel die Playlist Sommerhits in der Küche
+- Hörspiel oder Radiosender, nur der Name: Spiel Bibi Blocksberg in der Küche
+- Anhalten: Pausiere die Musik in der Küche
+- Weiter: Musik in der Küche fortsetzen
+- Nächstes oder voriges: Nächstes Lied in der Küche
+- Lautstärke: Mach die Musik in der Küche leiser, oder: Stelle die Lautstärke in der Küche auf 30 Prozent
+- Ein Gerät statt des Raums, hier eins namens Radio: Schalte das Radio ein, Schalte das Radio aus, Radio leiser, Radio lauter, Radio auf 30 Prozent
+Fehlen Raum und Gerät, frag kurz danach. Bei mehreren Räumen ruf zuhause für jeden Raum einzeln auf.
+Sag danach nur kurz, was zuhause geantwortet hat. Behaupte nie, dass etwas spielt, wenn es nichts gefunden hat.

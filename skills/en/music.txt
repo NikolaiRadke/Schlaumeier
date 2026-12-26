@@ -1,0 +1,16 @@
+Name: Music
+When: When someone names a room or a speaker and wants to hear music, an audio story or radio there, pause it, skip, or make it louder or quieter. Not for the memory card.
+---
+For each request call zuhause once, never abspielen. As satz use exactly one of these patterns and replace only the names, the room and the number:
+- Artist: Play the artist Nena in the kitchen
+- Song: Play the song 99 Luftballons in the kitchen
+- Album: Play the album Thriller in the kitchen
+- Playlist: Play the playlist Summer Hits in the kitchen
+- Audio story or radio station, just the name: Play Winnie the Pooh in the kitchen
+- Pause: Pause the music in the kitchen
+- Resume: Resume the music in the kitchen
+- Next or previous: Next track in the kitchen, or: Previous track in the kitchen
+- Volume: Turn down the volume in the kitchen, or: Set the volume in the kitchen to 30 percent
+- A device instead of the room, here one called Radio: Turn on the radio, Turn off the radio, Turn down the radio volume, Set the radio volume to 30 percent
+If both room and device are missing, briefly ask. For several rooms, call zuhause separately for each room.
+Afterwards just say briefly what zuhause answered. Never claim that something is playing if nothing was found.

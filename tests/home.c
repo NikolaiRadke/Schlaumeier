@@ -12,7 +12,7 @@ const char *lang_code(void) { return "de"; }
 const char *lang_name_en(void) { return "German"; }
 
 static int s_bad, s_calls, s_status;
-static const char *s_reply, *s_live;
+static const char *s_reply, *s_live, *s_speakers = "{\"n\":[\"Kenwood M-7000S\",\"Box\"],\"r\":[\"Küche\",\"Bad\"]}";
 static char s_url[256], s_body[2000];
 #define CHECK(x) do { if (!(x)) { printf("Zeile %d: %s\n", __LINE__, #x); s_bad++; } } while (0)
 
@@ -42,6 +42,10 @@ char *home_http(const char *url, const char *body, int *status)
 {
     s_calls++;
     if (s_live) return curl(url, body, status);
+    if (strstr(body ? body : "", "area_name")) {
+        *status = s_speakers ? 200 : 0;
+        return s_speakers ? strdup(s_speakers) : NULL;
+    }
     if (strstr(url, "/api/template")) { *status = 200; return strdup("[\"Steckdose\",\"Stehlampe\"]"); }
     snprintf(s_url, sizeof(s_url), "%s", url);
     snprintf(s_body, sizeof(s_body), "%s", body ? body : "");
@@ -66,6 +70,13 @@ static void address(const char *in, const char *want)
     if (strcmp(o, want)) { printf("Adresse %s: %s statt %s\n", in, o, want); s_bad++; }
 }
 
+static void instead(const char *heard, const char *title, bool want)
+{
+    char *r = home_instead(heard, title);
+    if (!!r != want) { printf("\"%s\" (%s): %s\n", heard, title, r ? r : "NULL"); s_bad++; }
+    free(r);
+}
+
 int main(int argc, char **argv)
 {
     char o[600];
@@ -80,6 +91,7 @@ int main(int argc, char **argv)
         return 0;
     }
     CHECK(!home_ready() && !home_tool());
+    instead("Mach das Radio leiser.", "", false);
     address("192.168.1.20", "http://192.168.1.20:8123");
     address("http://192.168.1.20:8123/", "http://192.168.1.20:8123");
     address("http://homeassistant.local:80", "http://homeassistant.local:80");
@@ -94,6 +106,23 @@ int main(int argc, char **argv)
     cJSON *t = home_tool();
     CHECK(t && cJSON_GetObjectItem(t, "parameters"));
     cJSON_Delete(t);
+
+    // Radio und Lautsprecher in der Wohnung statt eigener Lautstaerke und Speicherkarte
+    instead("Mach das Radio leiser.", "", true);
+    instead("Schalt Radio aus.", "", true);
+    instead("Mach die Musik in der Küche leiser.", "", true);
+    instead("Spiel Bibi Blocksberg in der Küche", "Bibi Blocksberg", true);
+    instead("Pause auf der Box", "", true);
+    instead("Kenwood M-7000S aus", "", true);
+    instead("Mach leiser.", "", false);
+    instead("Spiel Bibi Blocksberg", "Bibi Blocksberg", false);
+    instead("Spiel Monster in der Küche", "Monster in der Küche", false);
+    instead("Spiel Radio Rock", "Radio Rock", false);
+    instead("Wir gehen ins Badezimmer, sei leiser", "", false);
+    instead("", "", false);
+    s_calls = 0;
+    instead("Lauter", "", false);
+    CHECK(!s_calls);      // die Liste ist gemerkt
 
     run(200, "{\"response\":{\"speech\":{\"plain\":{\"speech\":\"Steckdose eingeschaltet\"}},\"response_type\":\"action_done\",\"data\":{\"success\":[{\"name\":\"Steckdose\"}],\"failed\":[]}}}", "\"ok\":true,\"antwort\":\"Steckdose eingeschaltet\"", 1);
     CHECK(!strcmp(s_url, "http://192.168.1.20:8123/api/conversation/process"));

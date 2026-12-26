@@ -402,9 +402,9 @@ cJSON *mp3_tool(void)
     cJSON_AddStringToObject(t, "name", "abspielen");
     cJSON_AddStringToObject(t, "description", M(
         "Spielt Hörgeschichten und Musik von der Speicherkarte. abspielen: starten, mit titel (er macht da weiter, wo man aufgehört hat); "
-        "weiter: das Letzte fortsetzen; stopp: beenden; liste: was es gibt.",
+        "weiter: das Letzte fortsetzen; stopp: beenden; liste: was es gibt. Nicht für Radio oder Lautsprecher in der Wohnung.",
         "Plays audio stories and music from the memory card. abspielen: start, with titel (it continues where the user left off); "
-        "weiter: resume the last one; stopp: stop; liste: what is available."));
+        "weiter: resume the last one; stopp: stop; liste: what is available. Not for a radio or speakers in the home."));
     cJSON *par = cJSON_AddObjectToObject(t, "parameters");
     cJSON_AddStringToObject(par, "type", "object");
     cJSON *props = cJSON_AddObjectToObject(par, "properties");

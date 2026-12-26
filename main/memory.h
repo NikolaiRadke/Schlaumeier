@@ -5,6 +5,7 @@
 // Gespraechsverlauf: die letzten Wortwechsel als Text (verlauf.txt)
 void memory_init(void);
 void memory_add(char role, const char *text);   // role: 'U' (du) oder 'A' (Schlaumeier)
+const char *memory_heard(void);                    // letzte Frage, "" = keine
 // Die laufende Antwort beruht auf Daten, die sich aendern (Skills mit Daten oder Websuche): Sie gilt
 // nur fuer dieses Gespraech. Sonst wiederholt das Modell sie spaeter, statt neu nachzusehen
 void memory_live(void);

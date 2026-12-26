@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-25",
+  "version": "2026-12-26",
   "release": "1.0",
   "chip": "ESP32-S3",
   "flash_mb": 8,
@@ -9,7 +9,7 @@
       "file": "bootloader.bin",
       "offset": 0,
       "size": 22576,
-      "sha256": "d0eddc6b32504c82c9cff147eb2c72d408ab477f13e6c30f5090eea7fb1d5fbb"
+      "sha256": "7e2372dd04d0ac2941130ec6073f9e5f76463f615fad3d2f0bf8c50d5ac8491f"
     },
     {
       "file": "partition-table.bin",
@@ -20,8 +20,8 @@
     {
       "file": "schlaumeier.bin",
       "offset": 65536,
-      "size": 2354176,
-      "sha256": "3c58d31c0de660a987c085b836eb120984558a482490ddbac6a1ecc42353f438"
+      "size": 2356576,
+      "sha256": "1e231334ced1139cd8d75c077f5a77fd3688396ddea56dd3d4464879473ecaf5"
     },
     {
       "file": "ota_data_initial.bin",

@@ -8,6 +8,7 @@ Ready-made skills for Schlaumeier, one folder per language. Fertige Skills für 
 | Bedtime story | [gutenacht](de/gutenacht.txt) | [bedtime](en/bedtime.txt) | [cuento](es/cuento.txt) | [histoire](fr/histoire.txt) | [buonanotte](it/buonanotte.txt) |
 | Football: table, last and next match of your club | [fussball](de/fussball.txt) | [football](en/football.txt) | [futbol](es/futbol.txt) | [football](fr/football.txt) | [calcio](it/calcio.txt) |
 | Live football: current scores of one league | [livefussball](de/livefussball.txt) | [live_football](en/live_football.txt) | [futbol_directo](es/futbol_directo.txt) | [foot_direct](fr/foot_direct.txt) | [diretta_calcio](it/diretta_calcio.txt) |
+| Music on speakers in the home, through Home Assistant | [musik](de/musik.txt) | [music](en/music.txt) | [musica](es/musica.txt) | [musique](fr/musique.txt) | [musica](it/musica.txt) |
 | Timetable: one school day or the whole week | [stundenplan](de/stundenplan.txt) | [timetable](en/timetable.txt) | [horario](es/horario.txt) | [emploi](fr/emploi.txt) | [orario](it/orario.txt) |
 | Timetable from a calendar address, for example WebUntis (German only) | [stundenplan_kalender](de/stundenplan_kalender.txt) | – | – | – | – |
 
@@ -20,5 +21,9 @@ Ready-made skills for Schlaumeier, one folder per language. Fertige Skills für 
 **Live-Fußball:** Trag deinen Verein ein und ändere bei Bedarf die Liga in der Datenadresse: `ger.1` und `ger.2` sind Bundesliga und 2. Bundesliga, die anderen stehen oben. Die 3. Liga gibt es dort nicht. Der Skill braucht keine Websuche. Die Stände kommen von der öffentlichen, aber nicht dokumentierten Schnittstelle von ESPN und können deshalb ohne Vorwarnung ausfallen.
 
 **Stundenplan aus dem Kalender** (nur Deutsch): Liest den Stundenplan von einer iCal-Adresse. Trag sie in die Datenadresse des Skills ein und nimm diesen Skill statt des anderen Stundenplans. In WebUntis erstellst du sie unter **iCal-Abo verwalten**, wenn die Schule das freigeschaltet hat. Der normale öffentliche Link geht nicht, er verlangt eine Anmeldung. WebUntis lässt ausgefallene Stunden weg: Trag im Skill die normale Woche ein, dann erkennt der Schlaumeier sie ([so geht das](../doku/Skills.md#stundenplan-mit-ausfall)). Die Adresse ist wie ein Passwort, gib die ausgefüllte Datei also nicht weiter. Die KI sieht die Stunden, aber nicht die Adresse.
+
+**Music:** Plays music on speakers such as Sonos and controls them. It needs [Home Assistant with Music Assistant](../doku/Smart-Home.md#musik) (guide in German) and, for example, Spotify Premium. Always name the room: "Play the album Thriller in the kitchen". Without a room, Schlaumeier plays the MP3s on its memory card. It also switches a radio in Home Assistant on, off, louder and quieter, without Spotify. Spotify and real speakers are not tested yet.
+
+**Musik:** Spielt Musik auf Lautsprechern wie Sonos und steuert sie. Der Skill braucht [Home Assistant mit Music Assistant](../doku/Smart-Home.md#musik) und zum Beispiel Spotify Premium. Nenn immer den Raum: „Spiel das Album Thriller in der Küche“. Ohne Raum spielt der Schlaumeier die MP3s von der Speicherkarte. Ein Radio in Home Assistant schaltet er auch ohne Spotify ein, aus, lauter und leiser. Spotify und echte Boxen sind noch nicht getestet.
 
 Write your own: [doku/Skills.en.md](../doku/Skills.en.md) · Eigene Skills schreiben: [doku/Skills.md](../doku/Skills.md)

@@ -12,6 +12,7 @@ in between: the device sits in your Wi-Fi and talks directly to the AI provider 
 wake word, no audio leaves the device.
 
 🆕 What's new?  
+* **26.12.2026** Controls radios and speakers through [Home Assistant](doku/Smart-Home.md#musik).  
 * **25.12.2026** 1.0: The first finished version. More free memory, and skills like football tell you the actual results.  
 * **25.12.2026** 0.9.8: Smart home with Home Assistant, skills that start on their own, updates over Wi-Fi.  
 * **24.12.2026** The [manual](#more-guides) is now available in five languages.  
@@ -28,11 +29,11 @@ wake word, no audio leaves the device.
 | **Home screen** | Clock, date, appointments, shopping and to-do list, questions and cost |
 | **Calendar** | Reads up to five iCal addresses (Google, Nextcloud, iCloud, Outlook, waste collection) |
 | **Bus and train** | Departures for your home stops and connections from door to door ("How do I get to the zoo?"), via [Transitous](https://transitous.org) |
-| **Smart home** | Switches plugs, lights and more through [Home Assistant](doku/Smart-Home.md) in your home network |
+| **Smart home** | Switches plugs, lights, radios, speakers and more through [Home Assistant](doku/Smart-Home.md) in your home network |
 | **Pictures** | Photos from Wikipedia, your own pictures, and a picture frame when idle |
 | **Everyday helpers** | Timers, reminders, lists (to-do lists per person too), weather, notes ("Remember that ...") |
 | **Stories and music** | Plays MP3s from an optional SD card and remembers where you left off |
-| **Skills** | Teach it something new with a small text file, no programming. Skills can fetch data from the internet and start on their own at set times. [Ready-made](skills): timetable, football, times tables quiz and bedtime story |
+| **Skills** | Teach it something new with a small text file, no programming. Skills can fetch data from the internet and start on their own at set times. [Ready-made](skills): timetable, football, times tables quiz, bedtime story and music on speakers |
 | **Tables** | Shows results in columns, such as the league table or your lessons |
 | **Cost control** | Daily question limit and monthly cost on the display |
 | **Parental controls** | Child-friendly answers, web search and Wikipedia photos can be blocked, settings locked |

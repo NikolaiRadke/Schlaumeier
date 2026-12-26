@@ -15,6 +15,7 @@
 #include "cal.h"
 #include "pics.h"
 #include "card.h"
+#include "home.h"
 
 #define HIST_MAX 10          // 5 Wortwechsel
 #define HIST_TEXT 400
@@ -23,6 +24,14 @@ typedef struct { char role; bool live; char text[HIST_TEXT]; } hist_t;
 static EXT_RAM_BSS_ATTR hist_t s_hist[HIST_MAX];   // PSRAM
 static int s_count;
 static volatile bool s_live;
+
+// Was zuletzt gefragt wurde, "" = noch nichts
+const char *memory_heard(void)
+{
+    for (int i = s_count - 1; i >= 0; i--)
+        if (s_hist[i].role == 'U') return s_hist[i].text;
+    return "";
+}
 
 static void save(void)
 {
@@ -312,6 +321,12 @@ char *memory_build_instructions(bool with_now)
             "rufe sofort abspielen auf, ohne vorher etwas zu sagen. Erzähl die Geschichte nicht selbst.\n",
             "- The memory card holds audio stories or music. If someone wants to listen to something (\"Play ...\", \"continue\", \"What can you play?\"), "
             "call abspielen right away without saying anything first. Don't tell the story yourself.\n"));
+    if (home_ready())
+        n += snprintf(b + n, cap - n, "%s", M(
+            "- Nennt jemand einen Raum, ein Radio oder einen Lautsprecher (\"Radio leiser\", \"Schalte das Radio aus\", \"Spiel ... in der Küche\"), "
+            "bist nicht du gemeint: nie lautstaerke oder abspielen, sondern ein passender Skill, sonst zuhause.\n",
+            "- If someone names a room, a radio or a speaker (\"Turn down the radio\", \"Switch off the radio\", \"Play ... in the kitchen\"), "
+            "they don't mean you: never call lautstaerke or abspielen, but use a matching skill, otherwise zuhause.\n"));
     if (n >= (int)cap) n = cap - 1;
     char *sk = skills_summary();
     if (sk) n += snprintf(b + n, cap - n, "%s", sk);
