@@ -216,6 +216,9 @@ static void send_session_update(void)
         cJSON *kw = cJSON_AddArrayToObject(tr, "keywords");
         int n = shortcut_hints(hints, SHORTCUT_HINTS);
         for (int i = 0; i < n; i++) cJSON_AddItemToArray(kw, cJSON_CreateString(hints[i]));
+        // Einzelne kurze Woerter versteht die Abschrift sonst leicht falsch ("Lauter" wurde zu "Ja")
+        cJSON_AddItemToArray(kw, cJSON_CreateString(T("lauter", "louder", "más alto", "plus fort", "più forte")));
+        cJSON_AddItemToArray(kw, cJSON_CreateString(T("leiser", "quieter", "más bajo", "moins fort", "più piano")));
         free(hints);
     }
     cJSON *nr = cJSON_AddObjectToObject(in, "noise_reduction");
