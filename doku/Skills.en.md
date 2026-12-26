@@ -87,7 +87,7 @@ You can call all built-in tools by name in the instructions. The names are Germa
 | `wetter` | Weather in your town, today and the next two days | |
 | `abfahrten` | Next bus and train departures | Stop, line; your home stops if left out |
 | `verbindung` | Route by bus and train from door to door | Destination, start, time, departure or arrival |
-| `zuhause` | Switch or check plugs, lights and more, through [Home Assistant](Smart-Home.md) | A sentence such as "Turn on the floor lamp" |
+| `zuhause` | Switch or check plugs, lights, speakers and more, through [Home Assistant](Smart-Home.md) | A sentence such as "Turn on the floor lamp" |
 | `suche` | Look something up on the internet | Search query |
 | `verbrauch` | Questions and cost of today and this month, battery level | |
 | `lautstaerke` | Louder, quieter or a fixed value | 0 to 100 |

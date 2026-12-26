@@ -39,6 +39,30 @@ Home Assistant hört nur bei freigegebenen Geräten auf Sprache. Steckdosen, Lam
 
 Meldet Home Assistant „Unsupported device“ mit `TPAP`, ist dieser Schalter aus. Ist er schon an, hilft es manchen, ihn aus- und wieder einzuschalten.
 
+## Musik
+
+Mit [Music Assistant](https://www.music-assistant.io), einem kostenlosen Zusatz zu Home Assistant, startet und steuert der Schlaumeier Musik auf Lautsprechern im Heimnetz, zum Beispiel von Sonos: „Spiel das Album Thriller in der Küche“, „Pausiere die Musik in der Küche“, „Mach die Musik im Wohnzimmer leiser“. Die Musik kommt aus der Box, nicht aus dem Schlaumeier.
+
+> Geprüft ist das mit Home Assistant und einem nachgebauten Lautsprecher, noch nicht mit Spotify und einer echten Box.
+
+Du brauchst Spotify Premium, das kostenlose Spotify reicht nicht.
+
+1. Starte Music Assistant auf demselben Rechner wie Home Assistant. Er sollte mindestens 4 GB Arbeitsspeicher haben und muss im selben Netz sein wie die Boxen:
+   ```
+   mkdir -p ~/musicassistant
+   sudo docker run -d --name musicassistant --restart=unless-stopped \
+     -v ~/musicassistant:/data --network=host ghcr.io/music-assistant/server
+   ```
+2. Öffne `http://localhost:8095` und leg dein Konto an. Füg unter **Settings → Music** Spotify hinzu und folge den Schritten ([Hilfe](https://www.music-assistant.io/music-providers/spotify/)). Sonos-Boxen findet Music Assistant normalerweise selbst ([Hilfe](https://www.music-assistant.io/player-support/sonos/)).
+3. In Home Assistant: **Einstellungen → Geräte & Dienste**. Music Assistant steht meist unter „Entdeckt“, sonst **Integration hinzufügen → Music Assistant** und die IP-Adresse mit Port 8095 eingeben.
+4. Gib jeder Box in Home Assistant ihren Raum (**Bereich**). So wie er dort heißt, sagst du ihn.
+5. Gib je Raum nur **einen** Lautsprecher für Sprache frei, und zwar den von Music Assistant. Ist dieselbe Box auch über die Sonos-Integration da, nimm die unter **Verfügbarkeit** heraus. Sonst weiß Home Assistant nicht, welche gemeint ist, und lehnt alle Musikbefehle für den Raum ab.
+6. Lade auf der Einrichtungsseite im Reiter **Skills** den Skill [Musik](../skills/de/musik.txt) hoch.
+
+**Raum oder Speicherkarte?** Nennst du einen Raum oder Lautsprecher, spielt die Box. Ohne Raum („Spiel Bibi Blocksberg“) spielt der Schlaumeier die MP3s von seiner Speicherkarte.
+
+Nicht möglich sind „Was läuft gerade?“ und mehrere Räume im Takt. Nennst du zwei Räume, startet er sie nacheinander. Auf Französisch und Italienisch versteht Home Assistant 2026.2 das Abspielen noch nicht, nimm dafür die neueste Version.
+
 ## In Skills
 
 Skills können das Smart Home mitbenutzen, auch zu festen Zeiten:
@@ -64,4 +88,6 @@ Adresse und Token bleiben auf dem Gerät, stehen nie im Log und gehen nie an den
 | Unter dieser Adresse antwortet nichts | Läuft Home Assistant? Stimmt die IP-Adresse? Sperrt eine Firewall Port 8123? Hängt der Schlaumeier im Gast-WLAN? |
 | lehnt den Token ab | Neuen Token erstellen und eintragen |
 | … ist nicht freigegeben | Gerät unter „Verfügbarkeit“ freigeben |
+| Musik: „Das habe ich nicht verstanden“ | Hat die Box einen Bereich? Ist je Raum nur ein Lautsprecher freigegeben? |
+| Musik: „Keine passenden Inhalte gefunden“ | Findet Music Assistant das auf seiner eigenen Seite? Ist Spotify dort angemeldet? |
 | … existiert nicht | Name in Home Assistant prüfen oder einen Alias eintragen |

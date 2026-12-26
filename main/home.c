@@ -51,10 +51,10 @@ cJSON *home_tool(void)
     if (!home_ready()) return NULL;
     char d[700];
     snprintf(d, sizeof(d), M(
-        "Smart Home: schaltet Geraete in der Wohnung und fragt ihren Zustand ab (Steckdosen, Lampen, Heizung, Rolllaeden, Szenen). "
+        "Smart Home: schaltet Geraete in der Wohnung und fragt ihren Zustand ab (Steckdosen, Lampen, Heizung, Rolllaeden, Szenen, Lautsprecher). "
         "Fuer jede solche Bitte und Frage aufrufen, auch wenn du das Geraet nicht kennst. Nie sagen, dass etwas geschaltet ist, ohne dass "
         "das Werkzeug es bestaetigt hat.%s",
-        "Smart home: switches devices in the home and asks for their state (plugs, lights, heating, blinds, scenes). "
+        "Smart home: switches devices in the home and asks for their state (plugs, lights, heating, blinds, scenes, speakers). "
         "Call it for every such request or question, even if you do not know the device. Never say that something was switched unless "
         "the tool confirmed it. The sentence must be in %s."), lang() == LANG_DE ? "" : lang_name_en());
     cJSON *t = cJSON_CreateObject();
@@ -208,6 +208,7 @@ bool home_test(char *out, size_t len)
 #include "esp_http_client.h"
 
 #define REPLY_MAX (32 * 1024)      // PSRAM
+#define WAIT_MS 25000              // Musik suchen und starten dauert laenger als schalten
 
 char *home_http(const char *url, const char *body, int *status)
 {
@@ -229,7 +230,8 @@ char *home_http(const char *url, const char *body, int *status)
     esp_http_client_set_header(h, "Authorization", auth);
     if (body) esp_http_client_set_header(h, "Content-Type", "application/json");
     int n = body ? strlen(body) : 0;
-    if (esp_http_client_open(h, n) == ESP_OK && (!n || esp_http_client_write(h, body, n) == n) && esp_http_client_fetch_headers(h) >= 0) {
+    if (esp_http_client_open(h, n) == ESP_OK && (!n || esp_http_client_write(h, body, n) == n)
+        && esp_http_client_set_timeout_ms(h, n ? WAIT_MS : c.timeout_ms) == ESP_OK && esp_http_client_fetch_headers(h) >= 0) {
         *status = esp_http_client_get_status_code(h);
         r = heap_caps_malloc(REPLY_MAX, MALLOC_CAP_SPIRAM);
         int got = 0, k = 0;

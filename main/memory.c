@@ -15,6 +15,7 @@
 #include "cal.h"
 #include "pics.h"
 #include "card.h"
+#include "home.h"
 
 #define HIST_MAX 10          // 5 Wortwechsel
 #define HIST_TEXT 400
@@ -312,6 +313,12 @@ char *memory_build_instructions(bool with_now)
             "rufe sofort abspielen auf, ohne vorher etwas zu sagen. Erzähl die Geschichte nicht selbst.\n",
             "- The memory card holds audio stories or music. If someone wants to listen to something (\"Play ...\", \"continue\", \"What can you play?\"), "
             "call abspielen right away without saying anything first. Don't tell the story yourself.\n"));
+    if (card_tracks() && home_ready())
+        n += snprintf(b + n, cap - n, "%s", M(
+            "- Ausnahme: Nennt jemand dabei einen Raum oder Lautsprecher (\"Spiel ... in der Küche\", \"Pause im Kinderzimmer\"), ist nicht die Speicherkarte "
+            "gemeint. Dann nie abspielen, sondern ein passender Skill, sonst zuhause.\n",
+            "- Exception: If they name a room or a speaker (\"Play ... in the kitchen\", \"Pause in the nursery\"), the memory card is not meant. "
+            "Then never call abspielen, but use a matching skill, otherwise zuhause.\n"));
     if (n >= (int)cap) n = cap - 1;
     char *sk = skills_summary();
     if (sk) n += snprintf(b + n, cap - n, "%s", sk);

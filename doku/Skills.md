@@ -87,7 +87,7 @@ In den Anweisungen kannst du alle eingebauten Werkzeuge beim Namen nennen:
 | `wetter` | Wetter an deinem Ort, heute und die nächsten zwei Tage | |
 | `abfahrten` | Nächste Abfahrten von Bus und Bahn | Haltestelle, Linie; ohne Angabe deine Heimat-Haltestellen |
 | `verbindung` | Weg mit Bus und Bahn von Tür zu Tür | Ziel, Start, Uhrzeit, Abfahrt oder Ankunft |
-| `zuhause` | Steckdosen, Lampen und mehr schalten oder abfragen, über [Home Assistant](Smart-Home.md) | ein Satz wie „Schalte die Stehlampe ein“ |
+| `zuhause` | Steckdosen, Lampen, Lautsprecher und mehr schalten oder abfragen, über [Home Assistant](Smart-Home.md) | ein Satz wie „Schalte die Stehlampe ein“ |
 | `suche` | Im Internet nachschlagen | Suchanfrage |
 | `verbrauch` | Fragen und Kosten von heute und diesem Monat, Akkustand | |
 | `lautstaerke` | Lauter, leiser oder ein fester Wert | 0 bis 100 |

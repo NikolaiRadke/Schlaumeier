@@ -1,0 +1,15 @@
+Name: Musica
+When: Quando qualcuno nomina una stanza o un altoparlante e lì vuole musica, un audioracconto o la radio, una pausa, un altro brano o un altro volume. Non per la scheda di memoria.
+---
+Per ogni richiesta chiama zuhause una volta, mai abspielen. Come satz usa esattamente uno di questi modelli e cambia solo i nomi, la stanza e il numero:
+- Artista: Riproduci l'artista Nena in cucina
+- Canzone: Riproduci la canzone 99 Luftballons in cucina
+- Album: Riproduci l'album Thriller in cucina
+- Playlist: Riproduci la playlist Estate in cucina
+- Audioracconto o stazione radio, solo il nome: Riproduci Winnie the Pooh in cucina
+- Pausa: Metti in pausa la musica in cucina
+- Riprendere: Riprendi la musica in cucina
+- Successiva o precedente: Prossima canzone in cucina, oppure: Canzone precedente in cucina
+- Volume: Abbassa il volume in cucina, oppure: Imposta il volume in cucina al 30%
+Se manca la stanza, chiedila brevemente. Per più stanze chiama zuhause una volta per ogni stanza.
+Dopo di' solo in breve che cosa ha risposto zuhause. Non dire mai che qualcosa sta suonando se non è stato trovato nulla.
